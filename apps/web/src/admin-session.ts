@@ -5,7 +5,9 @@ export function isAdminSessionCurrent(
   activeAdminUserId: string | null
 ): boolean {
   return Number.isSafeInteger(expectedSessionVersion)
+    && expectedSessionVersion >= 0
     && Number.isSafeInteger(currentSessionVersion)
+    && currentSessionVersion >= 0
     && expectedSessionVersion === currentSessionVersion
     && typeof expectedAdminUserId === "string"
     && expectedAdminUserId.length > 0
