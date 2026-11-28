@@ -20,4 +20,10 @@ describe("administrator session generation guard", () => {
     assert.equal(isAdminSessionCurrent(4, 4, "admin-a", null), false);
     assert.equal(isAdminSessionCurrent(4, 4, "", ""), false);
   });
+
+  it("rejects negative, fractional, unsafe, and non-finite session generations", () => {
+    for (const invalid of [-1, 1.5, Number.MAX_SAFE_INTEGER + 1, NaN, Infinity, -Infinity]) {
+      assert.equal(isAdminSessionCurrent(invalid, invalid, "admin-a", "admin-a"), false);
+    }
+  });
 });
