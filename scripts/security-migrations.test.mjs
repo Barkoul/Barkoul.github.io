@@ -462,7 +462,7 @@ describe("administrator actions are bound to the active admin session", () => {
 
 describe("driver document upload is bound to the initiating authenticated session", () => {
   it("wires server-authenticated identity checks around object upload and metadata insertion", () => {
-    const body = workspace.split("async function sendDocument()")[1]?.split("\\n  async function progress(")[0] ?? "";
+    const body = workspace.split("async function sendDocument()")[1]?.split("\n  async function progress(")[0] ?? "";
     assert.ok(body.includes("uploadDriverDocumentForSession(expectedDriverId"));
     assert.ok(body.includes("db.auth.getUser()"));
     assert.ok(body.includes('db.storage.from("driver-documents").upload(path,file'));
