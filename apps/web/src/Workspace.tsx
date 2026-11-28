@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import type { FormEvent } from "react";
 import { getSupabase } from "@barkoul/data";
 import { filterCargosWithoutPendingOffers, validateDriverDocumentFile, validateDriverDocumentFileContent, type Cargo, type ProfileRole } from "@barkoul/domain";
+import { uploadDriverDocumentForSession } from "./driver-document-upload";
 
 type Row = Record<string, any>;
 type OfferRow = Row & { cargo_id: number; status: string };
@@ -136,21 +137,44 @@ export default function Workspace({userId,role,openCargos,onRefreshCargos}:Works
 
   async function sendDocument(){
     if(!db||!file)return;
+    const expectedDriverId=userId;
     const fileError=validateDriverDocumentFile(file);
     if(fileError){setMessage(fileError);return;}
     setBusy(true); setMessage("");
-    const safeName=file.name.replace(/[^a-zA-Z0-9._-]/g,"_").slice(-100);
-    const path=userId+"/"+crypto.randomUUID()+"-"+safeName;
     try{
       const contentError=await validateDriverDocumentFileContent(file);
       if(contentError){setMessage(contentError);return;}
-      const {error:uploadError}=await db.storage.from("driver-documents").upload(path,file,{contentType:file.type,upsert:false});
-      if(uploadError)throw uploadError;
-      const {error:rowError}=await db.from("driver_documents").insert({driver_id:userId,document_type:docType,storage_path:path,review_status:"pending"});
-      if(rowError){await db.storage.from("driver-documents").remove([path]);throw rowError;}
+      const safeName=file.name.replace(/[^a-zA-Z0-9._-]/g,"_").slice(-100);
+      const path=expectedDriverId+"/"+crypto.randomUUID()+"-"+safeName;
+      await uploadDriverDocumentForSession(expectedDriverId,{
+        getAuthenticatedUserId:async()=>{
+          const {data,error}=await db.auth.getUser();
+          if(error)throw error;
+          return data.user?.id??null;
+        },
+        upload:async()=>{
+          const {error}=await db.storage.from("driver-documents").upload(path,file,{contentType:file.type,upsert:false});
+          if(error)throw error;
+        },
+        insertMetadata:async()=>{
+          const {error}=await db.from("driver_documents").insert({
+            driver_id:expectedDriverId,
+            document_type:docType,
+            storage_path:path,
+            review_status:"pending"
+          });
+          if(error)throw error;
+        },
+        removeUploadedObject:async()=>{
+          const {error}=await db.storage.from("driver-documents").remove([path]);
+          if(error)throw error;
+        }
+      });
       setFile(null);
       await refreshAfterMutation("تم رفع الوثيقة الخاصة وإرسالها للمراجعة.","تم رفع الوثيقة وإرسالها للمراجعة، لكن تعذر تحديث قائمة الوثائق. اضغط تحديث البيانات.");
-    }catch{setMessage("تعذر رفع الوثيقة. تأكد من سلامة الملف ونوعه وحجمه (10 ميغابايت كحد أقصى).");}finally{setBusy(false);}
+    }catch{
+      setMessage("تعذر رفع الوثيقة. تأكد من سلامة الملف ونوعه وحجمه (10 ميغابايت كحد أقصى)، وأنك ما زلت مسجلاً بالحساب نفسه.");
+    }finally{setBusy(false);}
   }
 
   async function progress(trip:Row,status:string,withGps=false){
