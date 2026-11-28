@@ -7,6 +7,7 @@ const migration = await readFile(
   "utf8"
 );
 const workspace = await readFile(new URL("../apps/web/src/Workspace.tsx", import.meta.url), "utf8");
+const driverDocumentUpload = await readFile(new URL("../apps/web/src/driver-document-upload.ts", import.meta.url), "utf8");
 const app = await readFile(new URL("../apps/web/src/App.tsx", import.meta.url), "utf8");
 const dataLayer = await readFile(new URL("../packages/data/src/index.ts", import.meta.url), "utf8");
 const rpcValidationMigration = await readFile(
@@ -455,5 +456,20 @@ describe("administrator actions are bound to the active admin session", () => {
       const body = adminRoom.split(marker)[1]?.split("\n  }")[0] ?? "";
       assert.ok(body.includes("isCurrentAdminSession("), marker + " must use the session guard");
     }
+  });
+});
+
+
+describe("driver document upload is bound to the initiating authenticated session", () => {
+  it("wires server-authenticated identity checks around object upload and metadata insertion", () => {
+    const body = workspace.split("async function sendDocument()")[1]?.split("\\n  async function progress(")[0] ?? "";
+    assert.ok(body.includes("uploadDriverDocumentForSession(expectedDriverId"));
+    assert.ok(body.includes("db.auth.getUser()"));
+    assert.ok(body.includes('db.storage.from("driver-documents").upload(path,file'));
+    assert.ok(body.includes('db.from("driver_documents").insert'));
+    assert.ok(body.includes('db.storage.from("driver-documents").remove([path])'));
+    assert.ok(driverDocumentUpload.includes("await assertDriverSession();"));
+    assert.ok(driverDocumentUpload.includes("operations.insertMetadata()"));
+    assert.ok(driverDocumentUpload.includes("operations.removeUploadedObject()"));
   });
 });
