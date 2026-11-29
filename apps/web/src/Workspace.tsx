@@ -3,6 +3,7 @@ import type { FormEvent } from "react";
 import { getSupabase } from "@barkoul/data";
 import { filterCargosWithoutPendingOffers, validateDriverDocumentFile, validateDriverDocumentFileContent, type Cargo, type ProfileRole } from "@barkoul/domain";
 import { uploadDriverDocumentForSession } from "./driver-document-upload";
+import { isMissingCommissionChargesTable } from "./optional-schema";
 
 type Row = Record<string, any>;
 type OfferRow = Row & { cargo_id: number; status: string };
@@ -30,7 +31,7 @@ function OfferCard({cargo,onSent}:{cargo:Cargo;onSent:()=>void}) {
 export default function Workspace({userId,role,openCargos,onRefreshCargos}:WorkspaceProps) {
   const [cargos,setCargos]=useState<Row[]>([]); const [offers,setOffers]=useState<OfferRow[]>([]);
   const [incoming,setIncoming]=useState<Row[]>([]); const [trips,setTrips]=useState<Row[]>([]);
-  const [documents,setDocuments]=useState<Row[]>([]); const [charges,setCharges]=useState<Row[]>([]);
+  const [documents,setDocuments]=useState<Row[]>([]); const [charges,setCharges]=useState<Row[]>([]); const [commissionUnavailable,setCommissionUnavailable]=useState(false);
   const [profile,setProfile]=useState({full_name:"",phone:""});
   const [contacts,setContacts]=useState<Record<number,{full_name:string|null;phone:string|null;role:string|null}>>({});
   const [busy,setBusy]=useState(false); const [message,setMessage]=useState("");
@@ -51,9 +52,10 @@ export default function Workspace({userId,role,openCargos,onRefreshCargos}:Works
       db.from("commission_charges").select("id,trip_id,payer_role,amount_mad,status,payment_method,created_at").eq("payer_id",userId).order("created_at",{ascending:false})
     ]);
     if (requestVersion !== loadVersion.current) return;
-    if(cargoRes.error||offerRes.error||tripRes.error||docRes.error||profileRes.error||chargeRes.error)throw new Error("تعذر تحميل بعض بيانات الحساب.");
+    const chargesUnavailable = isMissingCommissionChargesTable(chargeRes.error);
+    if(cargoRes.error||offerRes.error||tripRes.error||docRes.error||profileRes.error||(chargeRes.error&&!chargesUnavailable))throw new Error("تعذر تحميل بعض بيانات الحساب.");
     const mine=cargoRes.data??[]; setCargos(mine); setOffers(offerRes.data??[]);
-    setTrips(tripRes.data??[]); setDocuments(docRes.data??[]); setCharges(chargeRes.data??[]);
+    setTrips(tripRes.data??[]); setDocuments(docRes.data??[]); setCommissionUnavailable(chargesUnavailable); setCharges(chargesUnavailable?[]:chargeRes.data??[]);
     setProfile({full_name:profileRes.data?.full_name??"",phone:profileRes.data?.phone??""});
     if(mine.length){
       const inc=await db.from("negotiations").select("id,cargo_id,proposer_id,proposed_price_mad,message,status,created_at").in("cargo_id",mine.map((x:any)=>x.id)).order("created_at",{ascending:false});
@@ -73,6 +75,7 @@ export default function Workspace({userId,role,openCargos,onRefreshCargos}:Works
     setTrips([]);
     setDocuments([]);
     setCharges([]);
+    setCommissionUnavailable(false);
     setProfile({full_name:"",phone:""});
     setContacts({});
     setFile(null);
@@ -215,7 +218,7 @@ export default function Workspace({userId,role,openCargos,onRefreshCargos}:Works
         <button className="button button-primary" disabled={busy}>حفظ بياناتي</button></form>
     </div>
     <div className="workspace-block"><h3>العمولات المستحقة</h3>
-      {charges.length===0?<p className="empty">لا توجد عمولات مسجلة بعد. تُسجل العمولة بعد تأكيد تسليم الرحلة.</p>:charges.map(ch=><article className="cargo-card" key={ch.id}>
+      {commissionUnavailable ? <p className="notice notice-warn" role="status">دفتر العمولات غير متاح حالياً لأن جدول العمولات غير موجود في قاعدة البيانات الحالية. ستظهر هذه الميزة بعد تطبيق تحديث قاعدة البيانات المعتمد.</p> : charges.length===0 ? <p className="empty">لا توجد عمولات مسجلة بعد. تُسجل العمولة بعد تأكيد تسليم الرحلة.</p> : charges.map(ch=><article className="cargo-card" key={ch.id}>
         <strong>{Number(ch.amount_mad).toLocaleString("ar-MA")} درهم</strong><p>الرحلة #{ch.trip_id} · {ch.payer_role==="owner"?"عمولة صاحب البضاعة":"عمولة السائق"}</p>
         <p className="muted">{ch.status==="paid"?"تم التحصيل":ch.status==="waived"?"معفاة":"مستحقة"}</p></article>)}
     </div>
