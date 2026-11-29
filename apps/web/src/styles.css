@@ -800,7 +800,7 @@ input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-vis
 .vehicle-category-tab{display:grid;grid-template-columns:76px minmax(0,1fr);grid-template-rows:auto auto;align-items:center;gap:3px 10px;min-height:82px;padding:8px;border:1px solid #d5e5f3;border-radius:13px;background:#fff;color:#16466f;text-align:right;cursor:pointer}
 .vehicle-category-tab img{grid-row:1/3;width:76px;height:62px;object-fit:cover;border-radius:9px}
 .vehicle-category-tab span{font-size:14px;font-weight:950}
-.vehicle-category-tab small{color:#627a90;font-size:11px;line-height:1.5}
+ .vehicle-category-tab small{color:#526a80;font-size:11px;line-height:1.5}
 .vehicle-category-tab.active{border:2px solid #0b65ca;background:#edf6ff;box-shadow:0 0 0 3px #0b65ca16}
 .vehicle-picker-layout .vehicle-subtype-panel{margin:0;min-width:0;padding:14px}
 .vehicle-feature{display:grid;grid-template-columns:minmax(180px,.85fr) minmax(0,1fr);gap:16px;align-items:center;margin-bottom:18px;padding:10px;border-radius:14px;background:#f1f8ff}
