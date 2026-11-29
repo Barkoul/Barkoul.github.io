@@ -55,55 +55,34 @@ const VEHICLE_GROUPS = [
   }
 ] as const;
 
-function vehicleArtwork(type: string): string {
-  const bus = type.includes("حافلة");
-  const schoolBus = type.includes("مدرسية");
-  const cityBus = type.includes("الحضري");
-  const workerBus = type.includes("العمال");
-  const miniBus = type.includes("ميني باص");
-  const tank = type.includes("صهريج");
-  const dump = type.includes("قلاب");
-  const flat = type.includes("مسطحة") || type.includes("سطحة");
-  const reefer = type.includes("تبريد");
-  const semi = type.includes("جرار");
-  const pickup = type === "بيك أب";
-  const covered = type.includes("مغطاة");
-  const closedBox = type.includes("صندوق مغلق");
-  const medium = type.includes("متوسطة");
-  const small = type.includes("صغيرة") || pickup || miniBus;
-  const body = bus
-    ? miniBus
-      ? '<path d="M62 95Q62 72 84 72H195L232 111V176H62Z" fill="#168be2" stroke="#124b80" stroke-width="8"/><path d="M78 88h35v43H78Zm45 0h37v43h-37Zm48 0h22l28 34h-50Z" fill="#dff3ff" stroke="#124b80" stroke-width="5"/>'
-      : schoolBus
-      ? '<path d="M38 92Q38 68 62 68H224Q250 68 250 94V178H38Z" fill="#f6c844" stroke="#124b80" stroke-width="8"/><path d="M54 83h31v48H54Zm42 0h34v48H96Zm45 0h34v48h-34Zm45 0h42v48h-42Z" fill="#dff3ff" stroke="#124b80" stroke-width="5"/><path d="M42 148h204" stroke="#fff" stroke-width="7"/>'
-      : cityBus
-      ? '<path d="M34 92Q34 68 60 68H230Q254 68 254 94V178H34Z" fill="#168be2" stroke="#124b80" stroke-width="8"/><path d="M50 83h42v48H50Zm51 0h42v48h-42Zm51 0h42v48h-42Zm51 0h43v48h-43Z" fill="#dff3ff" stroke="#124b80" stroke-width="5"/><path d="M34 151h220" stroke="#ffd24a" stroke-width="10"/>'
-      : workerBus
-      ? '<path d="M48 88Q48 68 69 68H215Q238 68 238 91V178H48Z" fill="#e9f4fb" stroke="#124b80" stroke-width="8"/><path d="M64 83h33v47H64Zm43 0h33v47h-33Zm43 0h33v47h-33Zm43 0h30v47h-30Z" fill="#168be2" stroke="#124b80" stroke-width="5"/><path d="M48 149h190" stroke="#ffd24a" stroke-width="8"/>'
-      : '<path d="M38 92Q38 68 62 68H224Q250 68 250 94V178H38Z" fill="#168be2" stroke="#124b80" stroke-width="8"/><path d="M54 83h31v48H54Zm42 0h34v48H96Zm45 0h34v48h-34Zm45 0h42v48h-42Z" fill="#dff3ff" stroke="#124b80" stroke-width="5"/><path d="M42 148h204" stroke="#ffd24a" stroke-width="9"/>'
-    : tank
-    ? '<path d="M83 91Q83 66 110 66H194Q221 66 221 91V158H83Z" fill="#d9eaf6" stroke="#155b91" stroke-width="8"/><path d="M100 84h104M100 140h104" stroke="#168be2" stroke-width="7"/><path d="M143 65V52h20v13" stroke="#155b91" stroke-width="7"/>'
-    : dump
-    ? '<path d="M65 91 221 65 232 145 75 171Z" fill="#f5c64a" stroke="#155b91" stroke-width="8" stroke-linejoin="round"/><path d="M76 111 224 87" stroke="#fff1b5" stroke-width="7"/>'
-    : flat
-    ? '<path d="M48 139h188v20H48Z" fill="#b7d0e3" stroke="#155b91" stroke-width="7"/><path d="M64 129v-20m48 20V99m102 30v-20" stroke="#155b91" stroke-width="7"/><rect x="94" y="88" width="82" height="39" rx="5" fill="#d6e9f7" stroke="#168be2" stroke-width="5"/>'
-    : reefer
-    ? '<rect x="52" y="73" width="145" height="88" rx="8" fill="#e9f7ff" stroke="#155b91" stroke-width="8"/><path d="M125 91v52m-25-26h50m-42-18 34 36m0-36-34 36" stroke="#168be2" stroke-width="6" stroke-linecap="round"/><rect x="62" y="83" width="18" height="68" rx="4" fill="#b5dff5"/>'
-    : semi
-    ? '<path d="M28 104h160v54H28Z" fill="#e9f4fb" stroke="#155b91" stroke-width="8"/><path d="M188 115h39l35 34v9h-74Z" fill="#168be2" stroke="#155b91" stroke-width="8"/>'
-    : pickup
-    ? '<path d="M48 104h102v56H48Z" fill="#d9eaf6" stroke="#155b91" stroke-width="8"/><path d="M150 118h42l34 34v8h-76Z" fill="#168be2" stroke="#155b91" stroke-width="8"/><path d="M62 112h72v38H62Z" fill="#f8fcff"/>'
-    : covered
-    ? '<path d="M48 116Q48 65 92 65H188Q230 65 230 116V160H48Z" fill="#c8e5f7" stroke="#155b91" stroke-width="8"/><path d="M70 91q14-16 28-16m10 16q14-16 28-16m10 16q14-16 28-16m10 16q14-16 28-16" stroke="#168be2" stroke-width="5" fill="none"/>'
-    : closedBox
-    ? '<rect x="48" y="67" width="145" height="94" rx="5" fill="#e4edf4" stroke="#155b91" stroke-width="8"/><path d="M172 73v82m13-82v82" stroke="#8baac1" stroke-width="5"/><path d="M193 111h34l34 39v11h-68Z" fill="#168be2" stroke="#155b91" stroke-width="8"/>'
-    : medium
-    ? '<rect x="55" y="84" width="122" height="77" rx="6" fill="#c8e5f7" stroke="#155b91" stroke-width="8"/><path d="M177 113h38l29 36v12h-67Z" fill="#168be2" stroke="#155b91" stroke-width="8"/>'
-    : small
-    ? '<rect x="62" y="103" width="88" height="58" rx="6" fill="#d9eaf6" stroke="#155b91" stroke-width="8"/><path d="M150 117h37l31 34v10h-68Z" fill="#168be2" stroke="#155b91" stroke-width="8"/>'
-    : '<rect x="42" y="75" width="158" height="86" rx="6" fill="#d9eaf6" stroke="#155b91" stroke-width="8"/><path d="M200 112h28l31 38v11h-59Z" fill="#168be2" stroke="#155b91" stroke-width="8"/><path d="M55 88h130" stroke="#fff" stroke-width="6"/>';
-  const svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 290 210"><defs><linearGradient id="vbg" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#f3faff"/><stop offset="1" stop-color="#d9edfc"/></linearGradient></defs><rect width="290" height="210" rx="18" fill="url(#vbg)"/><path d="M18 176h254" stroke="#9abbd5" stroke-width="7" stroke-linecap="round"/>'+body+'<path d="M25 163h242" stroke="#155b91" stroke-width="7" stroke-linecap="round"/><circle cx="88" cy="166" r="18" fill="#233d55" stroke="#fff" stroke-width="6"/><circle cx="88" cy="166" r="6" fill="#d8e9f5"/><circle cx="216" cy="166" r="18" fill="#233d55" stroke="#fff" stroke-width="6"/><circle cx="216" cy="166" r="6" fill="#d8e9f5"/></svg>';
-  return "data:image/svg+xml;charset=UTF-8," + encodeURIComponent(svg);
+function vehiclePhoto(type: string): string {
+  // Small photographic thumbnails help customers recognize the vehicle type at a glance.
+  const photos: Record<string, string> = {
+    "شاحنة كبيرة": "photo-1601584115197-04ecc0da31d7",
+    "جرار ومقطورة": "photo-1519003722824-194d4455a60c",
+    "شاحنة تبريد": "photo-1601584115197-04ecc0da31d7",
+    "شاحنة مسطحة": "photo-1519003722824-194d4455a60c",
+    "شاحنة مغطاة": "photo-1601584115197-04ecc0da31d7",
+    "شاحنة بصندوق مغلق": "photo-1519003722824-194d4455a60c",
+    "شاحنة قلاب": "photo-1601584115197-04ecc0da31d7",
+    "شاحنة صهريج": "photo-1519003722824-194d4455a60c",
+    "شاحنة متوسطة": "photo-1519003722824-194d4455a60c",
+    "شاحنة صغيرة": "photo-1519003722824-194d4455a60c",
+    "شاحنة صغيرة بصندوق مغلق": "photo-1601584115197-04ecc0da31d7",
+    "شاحنة صغيرة سطحة": "photo-1519003722824-194d4455a60c",
+    "شاحنة صغيرة مغطاة": "photo-1601584115197-04ecc0da31d7",
+    "شاحنة صغيرة مبردة": "photo-1519003722824-194d4455a60c",
+    "بيك أب": "photo-1519003722824-194d4455a60c",
+    "شاحنة صغيرة قلاب": "photo-1601584115197-04ecc0da31d7",
+    "حافلة سياحية": "photo-1570125909232-eb263c188f7e",
+    "حافلة بين المدن": "photo-1570125909232-eb263c188f7e",
+    "حافلة النقل الحضري": "photo-1544620347-c4fd4a3d5957",
+    "حافلة مدرسية": "photo-1570125909232-eb263c188f7e",
+    "حافلة نقل العمال": "photo-1544620347-c4fd4a3d5957",
+    "حافلة صغيرة (ميني باص)": "photo-1544620347-c4fd4a3d5957"
+  };
+  const photo = photos[type] || (type.includes("حافلة") ? "photo-1570125909232-eb263c188f7e" : "photo-1601584115197-04ecc0da31d7");
+  return `https://images.unsplash.com/${photo}?auto=format&fit=crop&w=360&q=75`;
 }
 
 function categoryArtwork(kind: "cans" | "plastic" | "paper" | "appliances" | "tractor" | "excavator" | "bricks" | "gravel" | "pipes" | "boxes" | "special" | "generator" | "frozen" | "cement" | "smallTruck") {
@@ -576,7 +555,7 @@ export default function App() {
               <span>خريطة المغرب كاملة</span>
             </div>
             <div className="approved-entry-vehicles">
-              <img src="https://images.unsplash.com/photo-1601584115197-04ecc0da31d7?auto=format&fit=crop&w=1100&q=90" alt="شاحنة نقل بضائع" fetchPriority="high"/>
+              <img src="https://images.unsplash.com/photo-1601584115197-04ecc0da31d7?auto=format&fit=crop&w=1100&q=90" alt="شاحنة نقل بضائع" fetchPriority="high" onError={(event)=>{event.currentTarget.onerror=null;event.currentTarget.style.display="none";}}/>
               <img src="https://images.unsplash.com/photo-1570125909232-eb263c188f7e?auto=format&fit=crop&w=850&q=90" alt="حافلة نقل ركاب" fetchPriority="high"/>
             </div>
             <div className="approved-entry-brand">
@@ -659,21 +638,32 @@ export default function App() {
     <main>
       <section className="approved-services-hero">
         <div className="approved-services-hero-copy"><p className="home-kicker">منصتكم للنقل والشحن في المغرب</p><h1>Barkoul.ma</h1><h2>ربط أصحاب البضائع بسائقي الشاحنات</h2><div className="hero-actions"><a className="button button-primary" href={user ? "?page=publish#publish" : "?page=publish#publish-account"}>أنشر شحنة</a><a className="button button-light" href="#search">أبحث عن شحنة</a></div></div>
-        <div className="approved-services-hero-photo"><img src="https://images.unsplash.com/photo-1601584115197-04ecc0da31d7?auto=format&fit=crop&w=1100&q=90" alt="شاحنة نقل بضائع" fetchPriority="high"/><img src="https://images.unsplash.com/photo-1570125909232-eb263c188f7e?auto=format&fit=crop&w=700&q=85" alt="حافلة نقل" /></div>
+        <div className="approved-services-hero-photo"><img src="https://images.unsplash.com/photo-1601584115197-04ecc0da31d7?auto=format&fit=crop&w=1100&q=90" alt="شاحنة نقل بضائع" fetchPriority="high"/><img src="https://images.unsplash.com/photo-1570125909232-eb263c188f7e?auto=format&fit=crop&w=700&q=85" alt="حافلة نقل" onError={(event)=>{event.currentTarget.onerror=null;event.currentTarget.style.display="none";}}/></div>
       </section>
       <section className="approved-search-panel" id="search"><div className="approved-search-actions"><a className="button button-primary" href={user ? "?page=publish#publish" : "?page=publish#publish-account"}>أنشر شحنة</a><a className="button button-light" href="#available-cargos">أبحث عن شحنة</a></div><div className="filters"><label>من مدينة<input value={origin} onChange={e=>setOrigin(e.target.value)} placeholder="مثلاً الدار البيضاء"/></label><label>إلى مدينة<input value={destination} onChange={e=>setDestination(e.target.value)} placeholder="مثلاً مراكش"/></label><label>نوع المركبة<select value={truck} onChange={e=>setTruck(e.target.value)}><option value="">جميع الأنواع</option>{TRUCK_TYPES.map(t=><option key={t}>{t}</option>)}<optgroup label="الحافلات">{BUS_TYPES.map(t=><option key={t}>{t}</option>)}</optgroup></select></label><button className="button button-primary" onClick={()=>document.getElementById("available-cargos")?.scrollIntoView({behavior:"smooth"})}>بحث الآن</button></div></section>
-      <section className="approved-categories" id="categories" aria-label="جميع أنواع الشحنات"><div className="category-heading"><p className="eyebrow">كل أنواع النقل</p><h2>جميع أنواع الشحنات والبضائع</h2><p>اختر السلعة لعرض الشحنات المطابقة، أو استخدم «شحنات أخرى» إذا لم تجد نوع بضاعتك.</p></div><div className="approved-category-grid">{cargoCategories.map(([name])=><a key={name} href="#available-cargos" onClick={()=>setSelectedGoods(name)}><img src={categoryImages[name] || categoryImages["بضائع متنوعة"]} alt={name} loading="lazy"/><strong>{name}</strong></a>)}</div><div className="approved-other-note"><strong>شحنات أخرى</strong><span>لم تجد السلعة؟ يمكنك كتابة اسمها وإضافة صورتها عند نشر الشحنة.</span><a href={user ? "?page=publish#publish" : "?page=publish#publish-account"}>أضف شحنة أخرى</a></div></section>
+      <section className="approved-categories" id="categories" aria-label="جميع أنواع الشحنات"><div className="category-heading"><p className="eyebrow">كل أنواع النقل</p><h2>جميع أنواع الشحنات والبضائع</h2><p>اختر السلعة لعرض الشحنات المطابقة، أو استخدم «شحنات أخرى» إذا لم تجد نوع بضاعتك.</p></div><div className="approved-category-grid">{cargoCategories.map(([name])=><a key={name} href="#available-cargos" onClick={()=>setSelectedGoods(name)}><img src={categoryImages[name] || categoryImages["بضائع متنوعة"]} alt={name} loading="lazy" decoding="async" onError={(event)=>{event.currentTarget.onerror=null;event.currentTarget.src=categoryImages["بضائع متنوعة"];}}/><strong>{name}</strong></a>)}</div><div className="approved-other-note"><strong>شحنات أخرى</strong><span>لم تجد السلعة؟ يمكنك كتابة اسمها وإضافة صورتها عند نشر الشحنة.</span><a href={user ? "?page=publish#publish" : "?page=publish#publish-account"}>أضف شحنة أخرى</a></div></section>
       <section className="vehicle-category-section" id="vehicle-categories" aria-label="فئات المركبات">
         <div className="category-heading"><p className="eyebrow">اختر نوع المركبة</p><h2>الشاحنات والحافلات</h2><p>اختر فئة المركبة ثم النوع المطلوب لتصفية الشحنات.</p></div>
-        <div className="vehicle-category-grid">{VEHICLE_GROUPS.map(group=><button type="button" className={selectedVehicleCategory===group.key?"vehicle-category-card active":"vehicle-category-card"} key={group.key} onClick={()=>setSelectedVehicleCategory(selectedVehicleCategory===group.key?null:group.key)} aria-expanded={selectedVehicleCategory===group.key}><img src={group.image} alt={group.title} loading="lazy"/><span>{group.title}</span><small>{group.subtitle}</small><b aria-hidden="true">›</b></button>)}</div>
-        {selectedVehicleCategory && <div className="vehicle-subtype-panel" aria-live="polite"><div className="vehicle-subtype-heading"><div><h3>{VEHICLE_GROUPS.find(group=>group.key===selectedVehicleCategory)?.title}</h3><p>اختر النوع المناسب لشحنتك</p></div><button type="button" className="text-button" onClick={()=>setSelectedVehicleCategory(null)}>العودة للفئات</button></div><div className="vehicle-subtype-grid">{VEHICLE_GROUPS.find(group=>group.key===selectedVehicleCategory)?.types.map(vehicle=> <button type="button" className="vehicle-subtype-card" key={vehicle.name} onClick={()=>{setTruck(vehicle.name);document.getElementById("search")?.scrollIntoView({behavior:"smooth"});}}><img src={vehicleArtwork(vehicle.name)} alt={vehicle.name} loading="lazy"/><span><strong>{vehicle.name}</strong><small>{vehicle.detail}</small></span></button>)}</div></div>}
+        <div className="vehicle-picker-layout">
+          <nav className="vehicle-category-list" aria-label="فئات المركبات">
+            {VEHICLE_GROUPS.map(group=><button type="button" className={selectedVehicleCategory===group.key?"vehicle-category-tab active":"vehicle-category-tab"} key={group.key} onClick={()=>setSelectedVehicleCategory(group.key)} aria-pressed={selectedVehicleCategory===group.key}><img src={group.image} alt={group.title} loading="lazy" decoding="async"/><span>{group.title}</span><small>{group.subtitle}</small></button>)}
+          </nav>
+          {selectedVehicleCategory ? (()=>{const group=VEHICLE_GROUPS.find(item=>item.key===selectedVehicleCategory)!;return <div className="vehicle-subtype-panel" aria-live="polite">
+            <div className="vehicle-feature">
+              <img src={group.image} alt={group.title} loading="lazy" decoding="async" onError={event=>{event.currentTarget.onerror=null;event.currentTarget.src=VEHICLE_GROUPS[0].image;}}/>
+              <div><p className="eyebrow">اختيار حسب حاجتك</p><h3>{group.title}</h3><p>{group.subtitle}</p><strong>{group.types.length} أنواع متاحة</strong></div>
+            </div>
+            <div className="vehicle-subtype-heading"><div><h3>اختر النوع المناسب</h3><p>اضغط على الصورة أو الاسم لتحديد المركبة</p></div></div>
+            <div className="vehicle-subtype-grid vehicle-icon-grid">{group.types.map(vehicle=><button type="button" className={truck===vehicle.name?"vehicle-subtype-card vehicle-icon-card selected":"vehicle-subtype-card vehicle-icon-card"} key={vehicle.name} onClick={()=>{setTruck(vehicle.name);document.getElementById("search")?.scrollIntoView({behavior:"smooth"});}}><span className="vehicle-type-picture"><img src={vehiclePhoto(vehicle.name)} alt="" loading="lazy" decoding="async" onError={event=>{event.currentTarget.onerror=null;event.currentTarget.src=group.image;}}/><b aria-hidden="true">{vehicle.name.includes("حافلة")?"🚌":vehicle.name.includes("بيك")?"🛻":vehicle.name.includes("مقطورة")?"🚛":vehicle.name.includes("قلاب")?"🚚":vehicle.name.includes("صهريج")?"🚛":vehicle.name.includes("تبريد")||vehicle.name.includes("مبردة")?"🚚": "🚚"}</b></span><span><strong>{vehicle.name}</strong><small>{vehicle.detail}</small></span>{truck===vehicle.name&&<b className="vehicle-picked-mark">✓ تم الاختيار</b>}</button>)}</div>
+          </div>})() : <div className="vehicle-empty-state"><span>🚚</span><h3>اختر فئة المركبة</h3><p>ستظهر هنا صورة المركبة وأنواعها لتختار ما يناسب بضاعتك.</p></div>}
+        </div>
       </section>
       {!db && <div className="notice notice-warn">الاتصال بقاعدة البيانات غير مضبوط بعد. أضف متغيرات البيئة في إعدادات البناء قبل اختبار الحسابات والشحنات.</div>}
       <section className="section" id="available-cargos"><div className="section-heading"><div><p className="eyebrow">اكتشف الفرص</p><h2>الشحنات المتاحة</h2></div><button className="button button-outline" onClick={refresh} disabled={!db || loading}>تحديث</button></div>
         {selectedGoods && <p className="selected-category">التصنيف المختار: {selectedGoods} <button className="text-button" onClick={()=>setSelectedGoods("")}>إلغاء التصفية</button></p>}
         
         {loading ? <p className="muted">جاري تحميل الشحنات…</p> : error ? <p className="notice notice-warn">{error}</p> : visible.length === 0 ? <p className="empty">لا توجد شحنات مطابقة حالياً.</p> :
-          <div className="cargo-grid">{visible.map(c=>{const space=c.notes?.split(String.fromCharCode(10)).find(note=>note.startsWith("المساحة المطلوبة:"))?.replace("المساحة المطلوبة:","").trim();const publicNotes=c.notes?.split(String.fromCharCode(10)).filter(note=>!note.startsWith("المساحة المطلوبة:")).join(" ").trim();return <article className="cargo-card" key={c.id}><div className="cargo-card-top"><span className="tag">{c.truck_type}</span><span className="muted">{c.loading_date}</span></div><h3>{c.title}</h3><p className="route">{c.origin_city}<span>←</span>{c.destination_city}</p><div className="cargo-facts"><span>{c.goods_type}</span>{c.weight_text&&<span>{c.weight_text}</span>}{space&&<span>{space}</span>}</div><details className="cargo-details"><summary>عرض التفاصيل</summary><div><p><b>نوع المركبة:</b> {c.truck_type}</p><p><b>تاريخ النقل:</b> {c.loading_date}</p>{publicNotes&&<p><b>ملاحظات:</b> {publicNotes}</p>}</div></details></article>})}</div>}
+          <div className="cargo-grid">{visible.map(c=>{const space=c.notes?.split(String.fromCharCode(10)).find(note=>note.startsWith("المساحة المطلوبة:"))?.replace("المساحة المطلوبة:","").trim();const publicNotes=c.notes?.split(String.fromCharCode(10)).filter(note=>!note.startsWith("المساحة المطلوبة:")).join(" ").trim();return <article className="cargo-card" key={c.id}><img className="cargo-card-image" src={categoryImages[c.goods_type] || Object.entries(categoryImages).find(([category])=>Boolean(c.goods_type) && (c.goods_type.includes(category) || category.includes(c.goods_type)))?.[1] || categoryImages["بضائع متنوعة"]} alt={`صورة ${c.goods_type || "البضائع"}`} loading="lazy" decoding="async" onError={(event)=>{event.currentTarget.onerror=null;event.currentTarget.src=categoryImages["بضائع متنوعة"];}}/><div className="cargo-card-top"><span className="tag">{c.truck_type}</span><span className="muted">{c.loading_date}</span></div><h3>{c.title}</h3><p className="route">{c.origin_city}<span>←</span>{c.destination_city}</p><div className="cargo-facts"><span>{c.goods_type}</span>{c.weight_text&&<span>{c.weight_text}</span>}{space&&<span>{space}</span>}</div><details className="cargo-details"><summary>عرض التفاصيل</summary><div><p><b>نوع المركبة:</b> {c.truck_type}</p><p><b>تاريخ النقل:</b> {c.loading_date}</p>{publicNotes&&<p><b>ملاحظات:</b> {publicNotes}</p>}</div></details></article>})}</div>}
       </section>
       {user && (profileRole === "owner" || profileRole === "driver") && <Workspace key={user.id} userId={user.id} role={profileRole} openCargos={cargos}/>}
     </main>

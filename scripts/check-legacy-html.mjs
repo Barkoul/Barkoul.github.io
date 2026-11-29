@@ -12,7 +12,7 @@ assert.match(app, /approved-entry-hero/, "Approved truck, bus and Morocco-map we
 assert.match(app, /approved-login-card/, "Welcome screen login and password recovery must be present");
 assert.match(app, /approved-services-hero/, "Approved services screen hero must be present");
 assert.match(app, /VEHICLE_GROUPS/, "Three vehicle groups must be present");
-assert.match(app, /vehicle-category-card/, "Simplified vehicle category cards must be present");
+assert.match(app, /vehicle-category-tab/, "Simplified vehicle category tabs must be present");
 assert.match(app, /vehicle-subtype-card/, "Vehicle subtype selection must be present");
 assert.match(app, /approved-category-grid/, "Approved cargo catalogue cards must be present");
 assert.match(app, /شحنات أخرى/, "Other cargo category must remain available");

@@ -102,7 +102,7 @@ test("meets automated WCAG 2.2 AA checks across both approved public pages", asy
 
 test("keeps all category image cards descriptive and sourced from the approved image host", async ({ page }) => {
   await page.goto("/?page=services");
-  const cards = page.locator(".vehicle-category-card");
+  const cards = page.locator(".vehicle-category-tab");
   await expect(cards).toHaveCount(3);
   const imageData = await cards.locator("img").evaluateAll(images =>
     images.map(image => ({
