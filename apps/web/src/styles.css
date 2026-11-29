@@ -719,12 +719,12 @@ input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-vis
 .vehicle-subtype-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:12px}
 .vehicle-subtype-card{display:flex;flex-direction:column;gap:7px;min-width:0;padding:8px;border:1px solid #d5e5f3;border-radius:12px;background:#f7fbff;color:#174b78;text-align:right;cursor:pointer;transition:border-color .18s,background .18s}
 .vehicle-subtype-card:hover{border-color:#82b8e2;background:#eff8ff}
-.vehicle-subtype-card img{display:block;width:100%;height:104px;object-fit:contain;border-radius:9px;background:#eaf5fd}
+.vehicle-subtype-card img{display:block;width:100%;height:88px;object-fit:cover;border-radius:9px;background:#eaf5fd}
 .vehicle-subtype-card span{display:grid;gap:4px}
 .vehicle-subtype-card strong{font-size:13px;line-height:1.5}
 .vehicle-subtype-card small{color:#627a90;font-size:11px;line-height:1.6}
 .vehicle-subtype-icon{display:grid;place-items:center;flex:0 0 38px;height:38px;border-radius:10px;background:#e2f0ff;color:#0b5cc1;font-size:22px}
-@media(max-width:640px){.vehicle-category-grid{gap:7px}.vehicle-category-card{border-radius:12px;padding-bottom:7px}.vehicle-category-card img{height:clamp(72px,24vw,112px)}.vehicle-category-card span{padding:8px 3px 2px;font-size:12px}.vehicle-category-card small{font-size:9px;padding:0 3px}.vehicle-category-card b{width:21px;height:21px;inset-inline-end:5px;top:5px;font-size:17px}.vehicle-subtype-panel{padding:10px}.vehicle-subtype-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.vehicle-subtype-card{gap:5px;padding:6px}.vehicle-subtype-card img{height:82px}.vehicle-subtype-card strong{font-size:11px}.vehicle-subtype-card small{font-size:10px}}
+@media(max-width:640px){.vehicle-category-grid{gap:7px}.vehicle-category-card{border-radius:12px;padding-bottom:7px}.vehicle-category-card img{height:clamp(72px,24vw,112px)}.vehicle-category-card span{padding:8px 3px 2px;font-size:12px}.vehicle-category-card small{font-size:9px;padding:0 3px}.vehicle-category-card b{width:21px;height:21px;inset-inline-end:5px;top:5px;font-size:17px}.vehicle-subtype-panel{padding:10px}.vehicle-subtype-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.vehicle-subtype-card{gap:5px;padding:6px}.vehicle-subtype-card img{height:72px}.vehicle-subtype-card strong{font-size:11px}.vehicle-subtype-card small{font-size:10px}}
 
 /* Keep the mobile welcome map and brand in separate, measurable rows. */
 @media(max-width:900px){.approved-entry-map{position:relative!important;inset:auto!important;align-self:flex-end;flex:0 0 auto;margin:12px 12px 0!important;z-index:3}.approved-entry-brand{position:relative!important;inset:auto!important;align-self:flex-start;flex:0 0 auto;margin-top:12px!important;z-index:2}.approved-entry-vehicles{z-index:1}}
