@@ -357,6 +357,37 @@ describe("workspace account isolation", () => {
 });
 
 
+describe("workspace operations are bound to the authenticated account", () => {
+  it("checks the active session immediately before every account-sensitive write or RPC", () => {
+    for (const operation of [
+      'db.rpc("create_negotiation"',
+      'db.rpc("cancel_open_cargo"',
+      'db.from("profiles").update(',
+      'db.rpc("get_trip_contact"',
+      'db.rpc("respond_to_negotiation"',
+      'db.rpc("update_trip_progress"'
+    ]) {
+      const operationIndex = workspace.indexOf(operation);
+      assert.ok(operationIndex >= 0, "missing workspace operation: " + operation);
+      const guardIndex = workspace.lastIndexOf("assertCurrentWorkspaceSession(db,userId)", operationIndex);
+      assert.ok(guardIndex >= 0, "missing session guard before " + operation);
+      assert.ok(operationIndex - guardIndex < 250, "session guard is too far from " + operation);
+    }
+    assert.ok(workspace.includes('<OfferCard key={c.id} cargo={c} userId={userId}'));
+  });
+
+  it("rechecks the account after private contact lookup before displaying the result", () => {
+    const contact = workspace.split("async function revealContact")[1]?.split("async function decideOffer")[0] ?? "";
+    const lookup = contact.indexOf('db.rpc("get_trip_contact"');
+    const recheck = contact.indexOf("assertCurrentWorkspaceSession(db,userId)", lookup);
+    const display = contact.indexOf("setContacts(", recheck);
+    assert.ok(lookup >= 0);
+    assert.ok(recheck > lookup);
+    assert.ok(display > recheck);
+  });
+});
+
+
 const concurrencyHarness = await readFile(
   new URL("../scripts/postgres-concurrency.test.mjs", import.meta.url),
   "utf8"
