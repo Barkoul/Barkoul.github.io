@@ -36,10 +36,10 @@ test("preserves route filters, all cargo categories, vehicle groups and private 
   await expect(page.locator("#search").getByLabel("إلى مدينة")).toBeVisible();
   await expect(page.locator("#search").getByLabel("نوع المركبة")).toBeVisible();
   await expect(page.locator(".approved-category-grid a")).toHaveCount(27);
-  await expect(page.locator("#vehicle-categories .vehicle-category-card")).toHaveCount(3);
+  await expect(page.locator("#vehicle-categories .vehicle-category-tab")).toHaveCount(3);
   await expect(page.getByText("شحنات أخرى", {exact:true})).toBeVisible();
   await expect(page.getByLabel("البريد الإلكتروني")).toHaveCount(0);
-  await page.locator("#vehicle-categories .vehicle-category-card").nth(1).click();
+  await page.locator("#vehicle-categories .vehicle-category-tab").nth(1).click();
   await page.locator("#vehicle-categories .vehicle-subtype-card").nth(1).click();
   await expect(page.locator("#search").getByLabel("نوع المركبة")).toHaveValue("شاحنة صغيرة");
   await page.goto("/?page=publish#publish-account");
@@ -103,7 +103,7 @@ test("keeps the welcome screen focused on direct sign-in and preserves the map a
 
 test("vehicle subtype choices always include a visible photo and update the route filter", async ({ page }) => {
   await page.goto("/?page=services");
-  const groups = page.locator("#vehicle-categories .vehicle-category-card");
+  const groups = page.locator("#vehicle-categories .vehicle-category-tab");
   await expect(groups).toHaveCount(3);
   for (const [index, groupName] of ["شاحنات كبيرة", "شاحنات", "الحافلات"].entries()) {
     await expect(groups.nth(index)).toContainText(groupName);
@@ -154,7 +154,7 @@ test("keeps the complete Morocco map contained and attribution outside the map o
 
 test("uses real photo assets for all three main vehicle groups", async ({ page }) => {
   await page.goto("/?page=services");
-  const images = page.locator("#vehicle-categories .vehicle-category-card img");
+  const images = page.locator("#vehicle-categories .vehicle-category-tab img");
   await expect(images).toHaveCount(3);
   for (let index = 0; index < 3; index += 1) {
     await expect(images.nth(index)).toHaveAttribute("src", /^https:\/\/images\.unsplash\.com\//);
