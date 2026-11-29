@@ -781,3 +781,14 @@ input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-vis
 @media(min-width:901px){
  .approved-entry-map{left:3%;right:auto;top:4%;width:auto;max-width:45%}
 }
+
+
+/* Cargo photo cards: clear, consistent thumbnails across desktop and mobile. */
+.cargo-card{overflow:hidden;min-width:0}
+.cargo-card-image{display:block;width:calc(100% + 34px);height:clamp(132px,18vw,190px);margin:-17px -17px 14px;object-fit:cover;object-position:center;background:#eaf3fc;border-radius:15px 15px 0 0}
+.approved-category-grid img{display:block;width:100%;height:clamp(86px,11vw,132px);object-fit:cover;object-position:center;background:#eaf3fc}
+.approved-category-grid a{min-width:0;overflow:hidden}
+@media(max-width:560px){
+  .cargo-card-image{height:168px}
+  .approved-category-grid img{height:94px}
+}
