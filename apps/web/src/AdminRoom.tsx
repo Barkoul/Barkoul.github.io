@@ -2,6 +2,7 @@ import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react
 import type { ProfileRole } from "@barkoul/domain";
 import { getSupabase } from "@barkoul/data";
 import { isAdminSessionCurrent } from "./admin-session";
+import { isMissingCommissionChargesTable } from "./optional-schema";
 
 interface AdminRoomProps {
   user: { id: string; email?: string } | null;
@@ -42,6 +43,7 @@ export default function AdminRoom({
   const [audit,setAudit]=useState<AuditEntry[]>([]);
   const [adminCargos,setAdminCargos]=useState<AdminCargo[]>([]);
   const [charges,setCharges]=useState<CommissionCharge[]>([]);
+  const [commissionUnavailable,setCommissionUnavailable]=useState(false);
   const [paymentReference,setPaymentReference]=useState("");
   const [adminDataError,setAdminDataError]=useState("");
   const documentLinkTimers = useRef<Record<number, number>>({});
@@ -99,7 +101,8 @@ export default function AdminRoom({
         db.from("cargos").select("id,title,origin_city,destination_city,status,created_at").order("created_at", { ascending: false }).limit(100),
         db.from("commission_charges").select("id,trip_id,payer_id,payer_role,amount_mad,status,payment_method,payment_reference,created_at").order("created_at", { ascending: false }).limit(100)
       ]);
-      if (docsRes.error || auditRes.error || cargoRes.error || chargesRes.error) {
+      const chargesUnavailable = isMissingCommissionChargesTable(chargesRes.error);
+      if (docsRes.error || auditRes.error || cargoRes.error || (chargesRes.error && !chargesUnavailable)) {
         throw new Error("Admin data read failed");
       }
       if (!isCurrentAdminSession(sessionVersion, expectedAdminUserId)) return;
@@ -109,7 +112,8 @@ export default function AdminRoom({
       setDocumentLinkErrors({});
       setAudit((auditRes.data ?? []) as AuditEntry[]);
       setAdminCargos((cargoRes.data ?? []) as AdminCargo[]);
-      setCharges((chargesRes.data ?? []) as CommissionCharge[]);
+      setCommissionUnavailable(chargesUnavailable);
+      setCharges(chargesUnavailable ? [] : (chargesRes.data ?? []) as CommissionCharge[]);
     } catch {
       if (isCurrentAdminSession(sessionVersion, expectedAdminUserId)) {
         setAdminDataError("تعذر تحميل بيانات الإدارة. تحقق من سياسات القراءة والاتصال.");
@@ -232,6 +236,7 @@ export default function AdminRoom({
     setAudit([]);
     setAdminCargos([]);
     setCharges([]);
+    setCommissionUnavailable(false);
     setPaymentReference("");
     setRequestError("");
     setAdminDataError("");
@@ -367,13 +372,13 @@ export default function AdminRoom({
       <section className="admin-section">
         <div className="section-heading"><div><p className="eyebrow">العمولات والتحصيل</p><h2>مستحقات النقل</h2></div></div>
         <p className="muted">تُنشأ عمولة 10 دراهم على صاحب البضاعة و20 درهماً على السائق بعد تأكيد التسليم. سجّل التحصيل فقط بعد استلام النقد أو التحقق من الدفع الإلكتروني خارج المنصة.</p>
-        {charges.length===0?<p className="empty">لا توجد عمولات مسجلة حالياً.</p>:<div className="admin-grid">{charges.map(ch=><article className="admin-card" key={ch.id}>
+        {commissionUnavailable ? <p className="notice notice-warn" role="status">دفتر العمولات غير متاح لأن جدول العمولات غير موجود في قاعدة البيانات الحالية. يلزم تطبيق تحديث قاعدة البيانات المعتمد قبل تفعيل التحصيل.</p> : charges.length===0 ? <p className="empty">لا توجد عمولات مسجلة حالياً.</p> : <div className="admin-grid">{charges.map(ch=><article className="admin-card" key={ch.id}>
           <h2>{Number(ch.amount_mad).toLocaleString("ar-MA")} درهم</h2><p>الرحلة #{ch.trip_id} · {ch.payer_role==="owner"?"صاحب البضاعة":"السائق"}</p>
           <p>الحالة: {ch.status==="due"?"مستحقة":ch.status==="paid"?"تم التحصيل":"معفاة"}</p><p className="muted">الحساب: <bdi>{ch.payer_id}</bdi></p>
           {ch.status==="due"&&<div className="hero-actions"><button className="button button-primary" disabled={busyId!==null} onClick={()=>void recordCommission(ch.id,"cash")}>تسجيل نقدي</button>
             <button className="button button-outline" disabled={busyId!==null} onClick={()=>void recordCommission(ch.id,"electronic")}>تسجيل إلكتروني</button></div>}
         </article>)}</div>}
-        <label>مرجع الدفع الإلكتروني<input value={paymentReference} onChange={e=>setPaymentReference(e.target.value)} maxLength={120} placeholder="أدخل المرجع بعد التحقق من التحويل"/></label>
+        {!commissionUnavailable && <label>مرجع الدفع الإلكتروني<input value={paymentReference} onChange={e=>setPaymentReference(e.target.value)} maxLength={120} placeholder="أدخل المرجع بعد التحقق من التحويل"/></label>}
       </section>
       <section className="admin-section">
         <div className="section-heading"><div><p className="eyebrow">الأمان والمساءلة</p><h2>سجل التدقيق</h2></div></div>
