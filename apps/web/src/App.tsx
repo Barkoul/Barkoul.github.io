@@ -646,7 +646,7 @@ export default function App() {
         <div className="category-heading"><p className="eyebrow">اختر نوع المركبة</p><h2>الشاحنات والحافلات</h2><p>اختر فئة المركبة ثم النوع المطلوب لتصفية الشحنات.</p></div>
         <div className="vehicle-picker-layout">
           <nav className="vehicle-category-list" aria-label="فئات المركبات">
-            {VEHICLE_GROUPS.map(group=><button type="button" className={selectedVehicleCategory===group.key?"vehicle-category-tab active":"vehicle-category-tab"} key={group.key} onClick={()=>setSelectedVehicleCategory(group.key)} aria-pressed={selectedVehicleCategory===group.key}><img src={group.image} alt="" loading="lazy" decoding="async"/><span>{group.title}</span><small>{group.subtitle}</small></button>)}
+            {VEHICLE_GROUPS.map(group=><button type="button" className={selectedVehicleCategory===group.key?"vehicle-category-tab active":"vehicle-category-tab"} key={group.key} onClick={()=>setSelectedVehicleCategory(group.key)} aria-pressed={selectedVehicleCategory===group.key}><img src={group.image} alt={group.title} loading="lazy" decoding="async"/><span>{group.title}</span><small>{group.subtitle}</small></button>)}
           </nav>
           {selectedVehicleCategory ? (()=>{const group=VEHICLE_GROUPS.find(item=>item.key===selectedVehicleCategory)!;return <div className="vehicle-subtype-panel" aria-live="polite">
             <div className="vehicle-feature">
