@@ -1059,3 +1059,48 @@ input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-vis
   .vehicle-picker-layout .vehicle-feature>img{height:132px}
   .vehicle-picker-layout .vehicle-icon-card .vehicle-type-picture{height:82px}
 }
+
+
+/* 2026-11-30: fit every vehicle photo fully inside its card (no cropping). */
+.vehicle-category-tab img{
+  object-fit:contain!important;
+  object-position:center;
+  padding:5px;
+  background:#f2f8fd;
+}
+.vehicle-picker-layout .vehicle-feature>img{
+  height:clamp(112px,17vw,170px)!important;
+  object-fit:contain!important;
+  object-position:center;
+  padding:8px;
+  background:#f2f8fd;
+}
+.vehicle-picker-layout .vehicle-icon-card .vehicle-type-picture{
+  height:clamp(76px,10vw,112px)!important;
+  background:#f2f8fd;
+}
+.vehicle-picker-layout .vehicle-icon-card .vehicle-type-picture img{
+  object-fit:contain!important;
+  object-position:center;
+  padding:5px;
+  background:#f2f8fd;
+}
+.approved-hero-vehicle-card img,
+.approved-services-hero-photo.approved-hero-vehicle-showcase .approved-hero-vehicle-card img,
+.approved-services-hero-photo.approved-hero-vehicle-showcase .approved-hero-vehicle-card img+img{
+  object-fit:contain!important;
+  object-position:center;
+  padding:5px;
+  background:#f2f8fd;
+}
+@media(max-width:900px){
+  .vehicle-picker-layout .vehicle-feature>img{height:clamp(105px,20vw,145px)!important}
+  .vehicle-picker-layout .vehicle-icon-card .vehicle-type-picture{height:clamp(68px,17vw,96px)!important}
+}
+@media(max-width:600px){
+  .vehicle-picker-layout .vehicle-feature>img{height:112px!important;padding:6px}
+  .vehicle-picker-layout .vehicle-icon-card .vehicle-type-picture{height:74px!important}
+  .vehicle-picker-layout .vehicle-icon-card .vehicle-type-picture img{padding:4px}
+  .approved-services-hero-photo.approved-hero-vehicle-showcase{height:clamp(118px,34vw,145px)}
+  .approved-hero-vehicle-card img{padding:3px}
+}
