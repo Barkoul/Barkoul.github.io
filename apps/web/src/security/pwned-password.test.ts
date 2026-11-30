@@ -27,7 +27,7 @@ test("HIBP lookup sends only the five-character hash prefix and detects a breach
 
   assert.equal(await isPasswordBreached("password"), true);
   assert.equal(requestedUrl, "https://api.pwnedpasswords.com/range/5BAA6");
-  assert.equal(requestedUrl.includes("password"), false);
+  assert.equal(requestedUrl.includes("1E4C9B93F3F0682250B6CF8331B7EE68FD8"), false);
   assert.equal(requestInit?.credentials, "omit");
   assert.equal(requestInit?.cache, "no-store");
   assert.equal(requestInit?.referrerPolicy, "no-referrer");
