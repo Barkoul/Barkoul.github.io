@@ -49,6 +49,12 @@ test("welcome hero has no map, brand or vehicle overlap and all hero images load
   for (const viewport of viewports) {
     await page.setViewportSize({ width: viewport.width, height: viewport.height });
     await page.goto("/");
+    await page.locator(".approved-entry-vehicles img").first().waitFor();
+    await page.evaluate(async () => {
+      await Promise.all(Array.from(document.querySelectorAll(".approved-entry-vehicles img"), image =>
+        (image as HTMLImageElement).decode().catch(() => undefined)
+      ));
+    });
     const map = await page.locator(".approved-entry-map").boundingBox();
     const brand = await page.locator(".approved-entry-brand").boundingBox();
     const vehicles = await page.locator(".approved-entry-vehicles").boundingBox();
