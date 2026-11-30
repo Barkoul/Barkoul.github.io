@@ -21,7 +21,7 @@ test("HIBP lookup sends only the five-character hash prefix and detects a breach
   let requestInit: RequestInit = {};
   globalThis.fetch = (async (input, init) => {
     requestedUrl = String(input);
-    requestInit = init;
+    requestInit = init ?? {};
     return new Response("1E4C9B93F3F0682250B6CF8331B7EE68FD8:3\r\n", { status: 200 });
   }) as typeof fetch;
 
