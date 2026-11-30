@@ -1124,3 +1124,122 @@ input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-vis
   .approved-entry-vehicles img+img{padding:3px}
   .vehicle-subtype-card img{padding:3px}
 }
+
+
+/* 2026-11-30: clearer, more touch-friendly vehicle subtype cards on mobile and desktop. */
+.vehicle-picker-layout .vehicle-subtype-heading{
+  margin:4px 0 12px;
+  padding:12px 14px;
+  border:1px solid #d7e8f6;
+  border-radius:14px;
+  background:linear-gradient(110deg,#f3f9ff,#fff);
+}
+.vehicle-picker-layout .vehicle-subtype-heading h3{
+  margin:0;
+  color:#103f70;
+  font-size:clamp(18px,2.2vw,23px);
+  line-height:1.45;
+}
+.vehicle-picker-layout .vehicle-subtype-heading p{
+  margin:5px 0 0;
+  color:#49647e;
+  font-size:13px;
+  line-height:1.8;
+}
+.vehicle-picker-layout .vehicle-icon-grid{
+  grid-template-columns:repeat(3,minmax(0,1fr));
+  gap:12px;
+  margin-top:12px;
+}
+.vehicle-picker-layout .vehicle-icon-card{
+  position:relative;
+  display:flex;
+  flex-direction:column;
+  align-items:stretch;
+  gap:9px;
+  min-height:0;
+  padding:10px;
+  border:1px solid #d5e4f0;
+  border-radius:16px;
+  background:#fff;
+  box-shadow:0 3px 12px #123f690d;
+  text-align:center;
+  transition:transform .18s,border-color .18s,box-shadow .18s,background .18s;
+}
+.vehicle-picker-layout .vehicle-icon-card:hover{
+  transform:translateY(-2px);
+  border-color:#83b9e2;
+  box-shadow:0 9px 20px #123f6916;
+}
+.vehicle-picker-layout .vehicle-icon-card:focus-visible{
+  outline:3px solid #f1bd35;
+  outline-offset:3px;
+}
+.vehicle-picker-layout .vehicle-icon-card .vehicle-type-picture{
+  height:clamp(112px,13vw,154px)!important;
+  border:1px solid #e3edf5;
+  border-radius:12px;
+  background:#f2f8fd;
+}
+.vehicle-picker-layout .vehicle-icon-card .vehicle-type-picture img{
+  padding:7px;
+  object-fit:contain!important;
+}
+.vehicle-picker-layout .vehicle-icon-card>span:nth-child(2){
+  display:grid;
+  gap:5px;
+  min-height:62px;
+  align-content:start;
+  padding:2px 4px;
+}
+.vehicle-picker-layout .vehicle-icon-card strong{
+  color:#103f70;
+  font-size:clamp(13px,1.3vw,16px);
+  font-weight:950;
+  line-height:1.55;
+}
+.vehicle-picker-layout .vehicle-icon-card small{
+  color:#526b83;
+  font-size:12px;
+  line-height:1.7;
+}
+.vehicle-picker-layout .vehicle-icon-card.selected{
+  border:2px solid #0878c9;
+  background:#f0f8ff;
+  box-shadow:0 0 0 3px #0878c91a,0 8px 18px #0878c914;
+}
+.vehicle-picker-layout .vehicle-icon-card .vehicle-picked-mark{
+  display:block;
+  margin-top:0;
+  padding:7px 9px;
+  border-radius:9px;
+  background:#e1f5e9;
+  color:#087344;
+  font-size:12px;
+  font-weight:900;
+}
+@media(max-width:700px){
+  .vehicle-picker-layout .vehicle-icon-grid{
+    grid-template-columns:repeat(2,minmax(0,1fr));
+    gap:10px;
+  }
+  .vehicle-picker-layout .vehicle-icon-card{
+    gap:8px;
+    padding:8px;
+    border-radius:14px;
+  }
+  .vehicle-picker-layout .vehicle-icon-card .vehicle-type-picture{
+    height:clamp(104px,30vw,136px)!important;
+  }
+  .vehicle-picker-layout .vehicle-icon-card>span:nth-child(2){
+    min-height:66px;
+    padding:1px 2px;
+  }
+  .vehicle-picker-layout .vehicle-icon-card strong{font-size:13px}
+  .vehicle-picker-layout .vehicle-icon-card small{font-size:11px}
+}
+@media(max-width:360px){
+  .vehicle-picker-layout .vehicle-icon-card .vehicle-type-picture{height:94px!important}
+  .vehicle-picker-layout .vehicle-icon-card strong{font-size:12px}
+  .vehicle-picker-layout .vehicle-icon-card small{font-size:10px}
+}
