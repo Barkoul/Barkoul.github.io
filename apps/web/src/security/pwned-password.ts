@@ -23,7 +23,7 @@ export async function isPasswordBreached(password: string): Promise<boolean> {
     });
     if (!response.ok) throw new Error("تعذر الوصول إلى خدمة فحص كلمات المرور المسرّبة.");
 
-    const matches = (await response.text()).split(/\\r?\\n/);
+    const matches = (await response.text()).split(/\r?\n/);
     return matches.some((line) => {
       const [candidate, count] = line.trim().split(":");
       return candidate?.toUpperCase() === suffix && Number(count) > 0;
@@ -37,6 +37,6 @@ export function meetsBarkoulPasswordPolicy(password: string): boolean {
   return password.length >= 12
     && /[a-z]/.test(password)
     && /[A-Z]/.test(password)
-    && /\\d/.test(password)
+    && /\d/.test(password)
     && /[^A-Za-z0-9]/.test(password);
 }
