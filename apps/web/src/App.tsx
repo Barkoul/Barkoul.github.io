@@ -60,16 +60,16 @@ function vehiclePhoto(type: string): string {
     "شاحنة كبيرة": "https://upload.wikimedia.org/wikipedia/commons/thumb/f/f1/Volvo_FH_%282024%29.jpg/960px-Volvo_FH_%282024%29.jpg",
     "جرار ومقطورة": "https://upload.wikimedia.org/wikipedia/commons/thumb/5/5e/Volvo_FH_Gas_Powered_2023.jpg/960px-Volvo_FH_Gas_Powered_2023.jpg",
     "شاحنة تبريد": "https://upload.wikimedia.org/wikipedia/commons/thumb/3/36/2023_Hino_S5_Day_Cab_Refrigerator_Box_Truck_in_White%2C_Front_Right%2C_07-13-2023.jpg/960px-2023_Hino_S5_Day_Cab_Refrigerator_Box_Truck_in_White%2C_Front_Right%2C_07-13-2023.jpg",
-    "شاحنة مسطحة": "https://upload.wikimedia.org/wikipedia/commons/thumb/5/5e/Volvo_FH_Gas_Powered_2023.jpg/960px-Volvo_FH_Gas_Powered_2023.jpg",
-    "شاحنة مغطاة": "https://upload.wikimedia.org/wikipedia/commons/thumb/5/5e/Volvo_FH_Gas_Powered_2023.jpg/960px-Volvo_FH_Gas_Powered_2023.jpg",
-    "شاحنة بصندوق مغلق": "https://upload.wikimedia.org/wikipedia/commons/thumb/3/36/2023_Hino_S5_Day_Cab_Refrigerator_Box_Truck_in_White%2C_Front_Right%2C_07-13-2023.jpg/960px-2023_Hino_S5_Day_Cab_Refrigerator_Box_Truck_in_White%2C_Front_Right%2C_07-13-2023.jpg",
-    "شاحنة قلاب": "https://upload.wikimedia.org/wikipedia/commons/thumb/e/e7/DAF_XB%2C_IAA_2024%2C_Hanover_%28P1190880%29.jpg/960px-DAF_XB%2C_IAA_2024%2C_Hanover_%28P1190880%29.jpg",
+    "شاحنة مسطحة": "https://upload.wikimedia.org/wikipedia/commons/thumb/5/5e/International_MV_Flatbed_Truck_Roseville_2025.jpg/960px-International_MV_Flatbed_Truck_Roseville_2025.jpg",
+    "شاحنة مغطاة": "https://upload.wikimedia.org/wikipedia/commons/thumb/e/e7/DAF_XB%2C_IAA_2024%2C_Hanover_%28P1190880%29.jpg/960px-DAF_XB%2C_IAA_2024%2C_Hanover_%28P1190880%29.jpg",
+    "شاحنة بصندوق مغلق": "https://commons.wikimedia.org/wiki/Special:FilePath/2024_Isuzu_NPR-HD_Box_Truck_in_Mineral_White,_front_left,_2026-05-09.jpg?width=960",
+    "شاحنة قلاب": "https://upload.wikimedia.org/wikipedia/commons/thumb/4/46/FAW_Tiger_V_4x2_dump_truck.jpg/960px-FAW_Tiger_V_4x2_dump_truck.jpg",
     "شاحنة صهريج": "https://upload.wikimedia.org/wikipedia/commons/thumb/f/fc/Tanker-truck.jpeg/960px-Tanker-truck.jpeg",
     "شاحنة متوسطة": "https://upload.wikimedia.org/wikipedia/commons/thumb/e/e7/DAF_XB%2C_IAA_2024%2C_Hanover_%28P1190880%29.jpg/960px-DAF_XB%2C_IAA_2024%2C_Hanover_%28P1190880%29.jpg",
-    "شاحنة صغيرة": "https://upload.wikimedia.org/wikipedia/commons/thumb/3/36/2023_Hino_S5_Day_Cab_Refrigerator_Box_Truck_in_White%2C_Front_Right%2C_07-13-2023.jpg/960px-2023_Hino_S5_Day_Cab_Refrigerator_Box_Truck_in_White%2C_Front_Right%2C_07-13-2023.jpg",
-    "شاحنة صغيرة بصندوق مغلق": "https://upload.wikimedia.org/wikipedia/commons/thumb/3/36/2023_Hino_S5_Day_Cab_Refrigerator_Box_Truck_in_White%2C_Front_Right%2C_07-13-2023.jpg/960px-2023_Hino_S5_Day_Cab_Refrigerator_Box_Truck_in_White%2C_Front_Right%2C_07-13-2023.jpg",
-    "شاحنة صغيرة سطحة": "https://upload.wikimedia.org/wikipedia/commons/thumb/4/46/FAW_Tiger_V_4x2_dump_truck.jpg/960px-FAW_Tiger_V_4x2_dump_truck.jpg",
-    "شاحنة صغيرة مغطاة": "https://upload.wikimedia.org/wikipedia/commons/thumb/3/36/2023_Hino_S5_Day_Cab_Refrigerator_Box_Truck_in_White%2C_Front_Right%2C_07-13-2023.jpg/960px-2023_Hino_S5_Day_Cab_Refrigerator_Box_Truck_in_White%2C_Front_Right%2C_07-13-2023.jpg",
+    "شاحنة صغيرة": "https://commons.wikimedia.org/wiki/Special:FilePath/2024_Isuzu_NPR-HD_Box_Truck_in_Mineral_White,_front_left,_2026-05-09.jpg?width=960",
+    "شاحنة صغيرة بصندوق مغلق": "https://commons.wikimedia.org/wiki/Special:FilePath/2024_Isuzu_NPR-HD_Box_Truck_in_Mineral_White,_front_left,_2026-05-09.jpg?width=960",
+    "شاحنة صغيرة سطحة": "https://upload.wikimedia.org/wikipedia/commons/thumb/5/5e/International_MV_Flatbed_Truck_Roseville_2025.jpg/960px-International_MV_Flatbed_Truck_Roseville_2025.jpg",
+    "شاحنة صغيرة مغطاة": "https://upload.wikimedia.org/wikipedia/commons/thumb/e/e7/DAF_XB%2C_IAA_2024%2C_Hanover_%28P1190880%29.jpg/960px-DAF_XB%2C_IAA_2024%2C_Hanover_%28P1190880%29.jpg",
     "شاحنة صغيرة مبردة": "https://upload.wikimedia.org/wikipedia/commons/thumb/3/36/2023_Hino_S5_Day_Cab_Refrigerator_Box_Truck_in_White%2C_Front_Right%2C_07-13-2023.jpg/960px-2023_Hino_S5_Day_Cab_Refrigerator_Box_Truck_in_White%2C_Front_Right%2C_07-13-2023.jpg",
     "بيك أب": "https://upload.wikimedia.org/wikipedia/commons/thumb/4/46/FAW_Tiger_V_4x2_dump_truck.jpg/960px-FAW_Tiger_V_4x2_dump_truck.jpg",
     "شاحنة صغيرة قلاب": "https://upload.wikimedia.org/wikipedia/commons/thumb/4/46/FAW_Tiger_V_4x2_dump_truck.jpg/960px-FAW_Tiger_V_4x2_dump_truck.jpg",
@@ -77,7 +77,7 @@ function vehiclePhoto(type: string): string {
     "حافلة بين المدن": "https://upload.wikimedia.org/wikipedia/commons/thumb/1/17/Newer_Prevost_H3-45_coach_bus_at_Mercyhurst_University.jpg/960px-Newer_Prevost_H3-45_coach_bus_at_Mercyhurst_University.jpg",
     "حافلة النقل الحضري": "https://upload.wikimedia.org/wikipedia/commons/thumb/2/27/Hyundai_HD50s_GT_Class_2_Modern_Mini_Bus_2025.jpg/960px-Hyundai_HD50s_GT_Class_2_Modern_Mini_Bus_2025.jpg",
     "حافلة مدرسية": "https://upload.wikimedia.org/wikipedia/commons/thumb/2/27/Hyundai_HD50s_GT_Class_2_Modern_Mini_Bus_2025.jpg/960px-Hyundai_HD50s_GT_Class_2_Modern_Mini_Bus_2025.jpg",
-    "حافلة نقل العمال": "https://upload.wikimedia.org/wikipedia/commons/thumb/1/17/Newer_Prevost_H3-45_coach_bus_at_Mercyhurst_University.jpg/960px-Newer_Prevost_H3-45_coach_bus_at_Mercyhurst_University.jpg",
+    "حافلة نقل العمال": "https://upload.wikimedia.org/wikipedia/commons/thumb/6/60/Mercedes-Benz_Sprinter_City_65_minibus_of_EMT_M%C3%A1laga_01.jpg/960px-Mercedes-Benz_Sprinter_City_65_minibus_of_EMT_M%C3%A1laga_01.jpg",
     "حافلة صغيرة (ميني باص)": "https://upload.wikimedia.org/wikipedia/commons/thumb/6/60/Mercedes-Benz_Sprinter_City_65_minibus_of_EMT_M%C3%A1laga_01.jpg/960px-Mercedes-Benz_Sprinter_City_65_minibus_of_EMT_M%C3%A1laga_01.jpg"
   };
   return photos[type] || (type.includes("حافلة") ? photos["حافلة سياحية"] : photos["شاحنة كبيرة"]);
@@ -652,7 +652,7 @@ export default function App() {
               <div><p className="eyebrow">اختيار حسب حاجتك</p><h3>{group.title}</h3><p>{group.subtitle}</p><strong>{group.types.length} أنواع متاحة</strong></div>
             </div>
             <div className="vehicle-subtype-heading"><div><h3>اختر النوع المناسب</h3><p>اضغط على الصورة أو الاسم لتحديد المركبة</p></div></div>
-            <div className="vehicle-subtype-grid vehicle-icon-grid">{group.types.map(vehicle=><button type="button" className={truck===vehicle.name?"vehicle-subtype-card vehicle-icon-card selected":"vehicle-subtype-card vehicle-icon-card"} key={vehicle.name} onClick={()=>{setTruck(vehicle.name);document.getElementById("search")?.scrollIntoView({behavior:"smooth"});}}><span className="vehicle-type-picture"><img src={vehiclePhoto(vehicle.name)} alt={`صورة ${vehicle.name}`} title={vehicle.name} loading="lazy" decoding="async" onError={event=>{event.currentTarget.onerror=null;event.currentTarget.src=group.image;}}/><b aria-hidden="true">{vehicle.name.includes("حافلة")?"🚌":vehicle.name.includes("بيك")?"🛻":vehicle.name.includes("مقطورة")?"🚛":vehicle.name.includes("قلاب")?"🚚":vehicle.name.includes("صهريج")?"🚛":vehicle.name.includes("تبريد")||vehicle.name.includes("مبردة")?"🚚": "🚚"}</b></span><span><strong>{vehicle.name}</strong><small>{vehicle.detail}</small></span>{truck===vehicle.name&&<b className="vehicle-picked-mark">✓ تم الاختيار</b>}</button>)}</div>
+            <div className="vehicle-subtype-grid vehicle-icon-grid">{group.types.map(vehicle=><button type="button" className={truck===vehicle.name?"vehicle-subtype-card vehicle-icon-card selected":"vehicle-subtype-card vehicle-icon-card"} key={vehicle.name} onClick={()=>{setTruck(vehicle.name);document.getElementById("search")?.scrollIntoView({behavior:"smooth"});}}><span className="vehicle-type-picture"><img src={vehiclePhoto(vehicle.name)} alt={`صورة ${vehicle.name}`} title={vehicle.name} loading="lazy" decoding="async" onError={event=>{event.currentTarget.onerror=null;event.currentTarget.src=group.image;}}/></span><span><strong>{vehicle.name}</strong><small>{vehicle.detail}</small></span>{truck===vehicle.name&&<b className="vehicle-picked-mark">✓ تم الاختيار</b>}</button>)}</div>
           </div>})() : <div className="vehicle-empty-state"><span>🚚</span><h3>اختر فئة المركبة</h3><p>ستظهر هنا صورة المركبة وأنواعها لتختار ما يناسب بضاعتك.</p></div>}
         </div>
       </section>
