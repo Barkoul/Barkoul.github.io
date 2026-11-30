@@ -42,7 +42,7 @@ const VEHICLE_GROUPS = [
     ]
   },
   {
-    key: "bus", title: "حافلة", subtitle: "لنقل الركاب بمختلف المسافات",
+    key: "bus", title: "الحافلات", subtitle: "حافلة لنقل الركاب بمختلف المسافات",
     image: "https://upload.wikimedia.org/wikipedia/commons/thumb/1/17/Newer_Prevost_H3-45_coach_bus_at_Mercyhurst_University.jpg/960px-Newer_Prevost_H3-45_coach_bus_at_Mercyhurst_University.jpg",
     types: [
       { name: "حافلة سياحية", detail: "رحلات سياحية • مقاعد مريحة" },
