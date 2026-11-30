@@ -15,7 +15,7 @@ const initialDraft: CargoDraft = {
 const VEHICLE_GROUPS = [
   {
     key: "large", title: "شاحنات كبيرة", subtitle: "للحمولات الثقيلة والمسافات الطويلة",
-    image: "https://images.unsplash.com/photo-1601584115197-04ecc0da31d7?auto=format&fit=crop&w=900&q=85",
+    image: "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f1/Volvo_FH_%282024%29.jpg/960px-Volvo_FH_%282024%29.jpg",
     types: [
       { name: "شاحنة كبيرة", detail: "حمولات كبيرة • نقل بين المدن" },
       { name: "جرار ومقطورة", detail: "حمولات ثقيلة • مقطورة طويلة" },
@@ -29,7 +29,7 @@ const VEHICLE_GROUPS = [
   },
   {
     key: "truck", title: "شاحنات", subtitle: "للنقل المتوسط والتوصيل داخل المدن",
-    image: "https://images.unsplash.com/photo-1519003722824-194d4455a60c?auto=format&fit=crop&w=900&q=85",
+    image: "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e7/DAF_XB%2C_IAA_2024%2C_Hanover_%28P1190880%29.jpg/960px-DAF_XB%2C_IAA_2024%2C_Hanover_%28P1190880%29.jpg",
     types: [
       { name: "شاحنة متوسطة", detail: "حمولة متوسطة • توزيع جهوي" },
       { name: "شاحنة صغيرة", detail: "حمولات خفيفة • شوارع المدن" },
@@ -43,7 +43,7 @@ const VEHICLE_GROUPS = [
   },
   {
     key: "bus", title: "الحافلات", subtitle: "لنقل الركاب بمختلف المسافات",
-    image: "https://images.unsplash.com/photo-1570125909232-eb263c188f7e?auto=format&fit=crop&w=900&q=85",
+    image: "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/17/Newer_Prevost_H3-45_coach_bus_at_Mercyhurst_University.jpg/960px-Newer_Prevost_H3-45_coach_bus_at_Mercyhurst_University.jpg",
     types: [
       { name: "حافلة سياحية", detail: "رحلات سياحية • مقاعد مريحة" },
       { name: "حافلة بين المدن", detail: "خطوط طويلة • نقل بين المدن" },
@@ -56,33 +56,31 @@ const VEHICLE_GROUPS = [
 ] as const;
 
 function vehiclePhoto(type: string): string {
-  // Distinct, category-matched Unsplash photographs; related subtypes share only their parent vehicle class.
   const photos: Record<string, string> = {
-    "شاحنة كبيرة": "photo-1711942179703-fce59b6afac6",
-    "جرار ومقطورة": "photo-1519003722824-194d4455a60c",
-    "شاحنة تبريد": "photo-1601584115197-04ecc0da31d7",
-    "شاحنة مسطحة": "photo-1774133665983-5bb126f59bd1",
-    "شاحنة مغطاة": "photo-1711942179703-fce59b6afac6",
-    "شاحنة بصندوق مغلق": "photo-1582078883103-eb5418073d3f",
-    "شاحنة قلاب": "photo-1671022412547-75c4cb01f47e",
-    "شاحنة صهريج": "photo-1636364247421-bf6d912e74bb",
-    "شاحنة متوسطة": "photo-1582078883103-eb5418073d3f",
-    "شاحنة صغيرة": "photo-1519003722824-194d4455a60c",
-    "شاحنة صغيرة بصندوق مغلق": "photo-1582078883103-eb5418073d3f",
-    "شاحنة صغيرة سطحة": "photo-1774133665983-5bb126f59bd1",
-    "شاحنة صغيرة مغطاة": "photo-1711942179703-fce59b6afac6",
-    "شاحنة صغيرة مبردة": "photo-1601584115197-04ecc0da31d7",
-    "بيك أب": "photo-1519003722824-194d4455a60c",
-    "شاحنة صغيرة قلاب": "photo-1671022412547-75c4cb01f47e",
-    "حافلة سياحية": "photo-1570125909232-eb263c188f7e",
-    "حافلة بين المدن": "photo-1570125909232-eb263c188f7e",
-    "حافلة النقل الحضري": "photo-1544620347-c4fd4a3d5957",
-    "حافلة مدرسية": "photo-1570125909232-eb263c188f7e",
-    "حافلة نقل العمال": "photo-1544620347-c4fd4a3d5957",
-    "حافلة صغيرة (ميني باص)": "photo-1544620347-c4fd4a3d5957"
+    "شاحنة كبيرة": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f1/Volvo_FH_%282024%29.jpg/960px-Volvo_FH_%282024%29.jpg",
+    "جرار ومقطورة": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/5e/Volvo_FH_Gas_Powered_2023.jpg/960px-Volvo_FH_Gas_Powered_2023.jpg",
+    "شاحنة تبريد": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/36/2023_Hino_S5_Day_Cab_Refrigerator_Box_Truck_in_White%2C_Front_Right%2C_07-13-2023.jpg/960px-2023_Hino_S5_Day_Cab_Refrigerator_Box_Truck_in_White%2C_Front_Right%2C_07-13-2023.jpg",
+    "شاحنة مسطحة": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/5e/Volvo_FH_Gas_Powered_2023.jpg/960px-Volvo_FH_Gas_Powered_2023.jpg",
+    "شاحنة مغطاة": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/5e/Volvo_FH_Gas_Powered_2023.jpg/960px-Volvo_FH_Gas_Powered_2023.jpg",
+    "شاحنة بصندوق مغلق": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/36/2023_Hino_S5_Day_Cab_Refrigerator_Box_Truck_in_White%2C_Front_Right%2C_07-13-2023.jpg/960px-2023_Hino_S5_Day_Cab_Refrigerator_Box_Truck_in_White%2C_Front_Right%2C_07-13-2023.jpg",
+    "شاحنة قلاب": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e7/DAF_XB%2C_IAA_2024%2C_Hanover_%28P1190880%29.jpg/960px-DAF_XB%2C_IAA_2024%2C_Hanover_%28P1190880%29.jpg",
+    "شاحنة صهريج": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/fc/Tanker-truck.jpeg/960px-Tanker-truck.jpeg",
+    "شاحنة متوسطة": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e7/DAF_XB%2C_IAA_2024%2C_Hanover_%28P1190880%29.jpg/960px-DAF_XB%2C_IAA_2024%2C_Hanover_%28P1190880%29.jpg",
+    "شاحنة صغيرة": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/36/2023_Hino_S5_Day_Cab_Refrigerator_Box_Truck_in_White%2C_Front_Right%2C_07-13-2023.jpg/960px-2023_Hino_S5_Day_Cab_Refrigerator_Box_Truck_in_White%2C_Front_Right%2C_07-13-2023.jpg",
+    "شاحنة صغيرة بصندوق مغلق": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/36/2023_Hino_S5_Day_Cab_Refrigerator_Box_Truck_in_White%2C_Front_Right%2C_07-13-2023.jpg/960px-2023_Hino_S5_Day_Cab_Refrigerator_Box_Truck_in_White%2C_Front_Right%2C_07-13-2023.jpg",
+    "شاحنة صغيرة سطحة": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/46/FAW_Tiger_V_4x2_dump_truck.jpg/960px-FAW_Tiger_V_4x2_dump_truck.jpg",
+    "شاحنة صغيرة مغطاة": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/36/2023_Hino_S5_Day_Cab_Refrigerator_Box_Truck_in_White%2C_Front_Right%2C_07-13-2023.jpg/960px-2023_Hino_S5_Day_Cab_Refrigerator_Box_Truck_in_White%2C_Front_Right%2C_07-13-2023.jpg",
+    "شاحنة صغيرة مبردة": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/36/2023_Hino_S5_Day_Cab_Refrigerator_Box_Truck_in_White%2C_Front_Right%2C_07-13-2023.jpg/960px-2023_Hino_S5_Day_Cab_Refrigerator_Box_Truck_in_White%2C_Front_Right%2C_07-13-2023.jpg",
+    "بيك أب": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/46/FAW_Tiger_V_4x2_dump_truck.jpg/960px-FAW_Tiger_V_4x2_dump_truck.jpg",
+    "شاحنة صغيرة قلاب": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/46/FAW_Tiger_V_4x2_dump_truck.jpg/960px-FAW_Tiger_V_4x2_dump_truck.jpg",
+    "حافلة سياحية": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/17/Newer_Prevost_H3-45_coach_bus_at_Mercyhurst_University.jpg/960px-Newer_Prevost_H3-45_coach_bus_at_Mercyhurst_University.jpg",
+    "حافلة بين المدن": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/17/Newer_Prevost_H3-45_coach_bus_at_Mercyhurst_University.jpg/960px-Newer_Prevost_H3-45_coach_bus_at_Mercyhurst_University.jpg",
+    "حافلة النقل الحضري": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/27/Hyundai_HD50s_GT_Class_2_Modern_Mini_Bus_2025.jpg/960px-Hyundai_HD50s_GT_Class_2_Modern_Mini_Bus_2025.jpg",
+    "حافلة مدرسية": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/27/Hyundai_HD50s_GT_Class_2_Modern_Mini_Bus_2025.jpg/960px-Hyundai_HD50s_GT_Class_2_Modern_Mini_Bus_2025.jpg",
+    "حافلة نقل العمال": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/17/Newer_Prevost_H3-45_coach_bus_at_Mercyhurst_University.jpg/960px-Newer_Prevost_H3-45_coach_bus_at_Mercyhurst_University.jpg",
+    "حافلة صغيرة (ميني باص)": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/60/Mercedes-Benz_Sprinter_City_65_minibus_of_EMT_M%C3%A1laga_01.jpg/960px-Mercedes-Benz_Sprinter_City_65_minibus_of_EMT_M%C3%A1laga_01.jpg"
   };
-  const photo = photos[type] || (type.includes("حافلة") ? photos["حافلة سياحية"] : photos["شاحنة كبيرة"]);
-  return `https://images.unsplash.com/${photo}?auto=format&fit=crop&w=480&q=80`;
+  return photos[type] || (type.includes("حافلة") ? photos["حافلة سياحية"] : photos["شاحنة كبيرة"]);
 }
 
 function categoryArtwork(kind: "cans" | "plastic" | "paper" | "appliances" | "tractor" | "excavator" | "bricks" | "gravel" | "pipes" | "boxes" | "special" | "generator" | "frozen" | "cement" | "smallTruck") {
@@ -555,7 +553,7 @@ export default function App() {
               <span>خريطة المغرب كاملة</span>
             </div>
             <div className="approved-entry-vehicles">
-              <img src="https://images.unsplash.com/photo-1601584115197-04ecc0da31d7?auto=format&fit=crop&w=1100&q=90" alt="شاحنة نقل بضائع" fetchPriority="high" onError={(event)=>{event.currentTarget.onerror=null;event.currentTarget.style.display="none";}}/>
+              <img src="https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f1/Volvo_FH_%282024%29.jpg/960px-Volvo_FH_%282024%29.jpg" alt="شاحنة نقل بضائع" fetchPriority="high" onError={(event)=>{event.currentTarget.onerror=null;event.currentTarget.style.display="none";}}/>
               <img src="https://images.unsplash.com/photo-1570125909232-eb263c188f7e?auto=format&fit=crop&w=850&q=90" alt="حافلة نقل ركاب" fetchPriority="high"/>
             </div>
             <div className="approved-entry-brand">
@@ -638,7 +636,7 @@ export default function App() {
     <main>
       <section className="approved-services-hero">
         <div className="approved-services-hero-copy"><p className="home-kicker">منصتكم للنقل والشحن في المغرب</p><h1>Barkoul.ma</h1><h2>ربط أصحاب البضائع بسائقي الشاحنات</h2><div className="hero-actions"><a className="button button-primary" href={user ? "?page=publish#publish" : "?page=publish#publish-account"}>أنشر شحنة</a><a className="button button-light" href="#search">أبحث عن شحنة</a></div></div>
-        <div className="approved-services-hero-photo"><img src="https://images.unsplash.com/photo-1601584115197-04ecc0da31d7?auto=format&fit=crop&w=1100&q=90" alt="شاحنة نقل بضائع" fetchPriority="high"/><img src="https://images.unsplash.com/photo-1570125909232-eb263c188f7e?auto=format&fit=crop&w=700&q=85" alt="حافلة نقل" onError={(event)=>{event.currentTarget.onerror=null;event.currentTarget.style.display="none";}}/></div>
+        <div className="approved-services-hero-photo"><img src="https://images.unsplash.com/photo-1601584115197-04ecc0da31d7?auto=format&fit=crop&w=1100&q=90" alt="شاحنة نقل بضائع" fetchPriority="high"/><img src="https://thumb.wikimedia.org/wikipedia/commons/thumb/1/17/Newer_Prevost_H3-45_coach_bus_at_Mercyhurst_University.jpg/960px-Newer_Prevost_H3-45_coach_bus_at_Mercyhurst_University.jpg" alt="حافلة نقل" onError={(event)=>{event.currentTarget.onerror=null;event.currentTarget.style.display="none";}}/></div>
       </section>
       <section className="approved-search-panel" id="search"><div className="approved-search-actions"><a className="button button-primary" href={user ? "?page=publish#publish" : "?page=publish#publish-account"}>أنشر شحنة</a><a className="button button-light" href="#available-cargos">أبحث عن شحنة</a></div><div className="filters"><label>من مدينة<input value={origin} onChange={e=>setOrigin(e.target.value)} placeholder="مثلاً الدار البيضاء"/></label><label>إلى مدينة<input value={destination} onChange={e=>setDestination(e.target.value)} placeholder="مثلاً مراكش"/></label><label>نوع المركبة<select value={truck} onChange={e=>setTruck(e.target.value)}><option value="">جميع الأنواع</option>{TRUCK_TYPES.map(t=><option key={t}>{t}</option>)}<optgroup label="الحافلات">{BUS_TYPES.map(t=><option key={t}>{t}</option>)}</optgroup></select></label><button className="button button-primary" onClick={()=>document.getElementById("available-cargos")?.scrollIntoView({behavior:"smooth"})}>بحث الآن</button></div></section>
       <section className="approved-categories" id="categories" aria-label="جميع أنواع الشحنات"><div className="category-heading"><p className="eyebrow">كل أنواع النقل</p><h2>جميع أنواع الشحنات والبضائع</h2><p>اختر السلعة لعرض الشحنات المطابقة، أو استخدم «شحنات أخرى» إذا لم تجد نوع بضاعتك.</p></div><div className="approved-category-grid">{cargoCategories.map(([name])=><a key={name} href="#available-cargos" onClick={()=>setSelectedGoods(name)}><img src={categoryImages[name] || categoryImages["بضائع متنوعة"]} alt={name} loading="lazy" decoding="async" onError={(event)=>{event.currentTarget.onerror=null;event.currentTarget.src=categoryImages["بضائع متنوعة"];}}/><strong>{name}</strong></a>)}</div><div className="approved-other-note"><strong>شحنات أخرى</strong><span>لم تجد السلعة؟ يمكنك كتابة اسمها وإضافة صورتها عند نشر الشحنة.</span><a href={user ? "?page=publish#publish" : "?page=publish#publish-account"}>أضف شحنة أخرى</a></div></section>
@@ -667,7 +665,7 @@ export default function App() {
       </section>
       {user && (profileRole === "owner" || profileRole === "driver") && <Workspace key={user.id} userId={user.id} role={profileRole} openCargos={cargos}/>}
     </main>
-    <footer className="reference-footer" id="footer"><div className="social-links" aria-label="روابط التواصل"><a href="https://wa.me/" aria-label="واتساب">◉</a><a href="https://facebook.com/" aria-label="فيسبوك">f</a><a href="https://youtube.com/" aria-label="يوتيوب">▶</a><a href="https://linkedin.com/" aria-label="لينكدإن">in</a><a href="https://x.com/" aria-label="X">𝕏</a></div><strong>Barkoul.ma — نقل آمن، تجارتك في أمان</strong><p className="footer-contact"><span>فريق Barkoul.ma</span> · <span>سيتم إضافة بريد التواصل الرسمي بعد إنشائه</span></p></footer>
+    <footer className="reference-footer" id="footer"><div className="social-links" aria-label="روابط التواصل"><a href="https://wa.me/" aria-label="واتساب">◉</a><a href="https://facebook.com/" aria-label="فيسبوك">f</a><a href="https://youtube.com/" aria-label="يوتيوب">▶</a><a href="https://linkedin.com/" aria-label="لينكدإن">in</a><a href="https://x.com/" aria-label="X">𝕏</a></div><small className="vehicle-photo-credits">صور المركبات: <a href="https://commons.wikimedia.org/wiki/File:Volvo_FH_(2024).jpg" target="_blank" rel="noreferrer">Volvo Trucks / Lars Ardarve</a> · <a href="https://commons.wikimedia.org/wiki/File:Volvo_FH_Gas_Powered_2023.jpg" target="_blank" rel="noreferrer">Volvo Trucks DE</a> · <a href="https://commons.wikimedia.org/wiki/File:2023_Hino_S5_Day_Cab_Refrigerator_Box_Truck_in_White,_Front_Right,_07-13-2023.jpg" target="_blank" rel="noreferrer">Elise240SX</a> · <a href="https://commons.wikimedia.org/wiki/File:DAF_XB,_IAA_2024,_Hanover_(P1190880).jpg" target="_blank" rel="noreferrer">Matti Blume</a> · <a href="https://commons.wikimedia.org/wiki/File:FAW_Tiger_V_4x2_dump_truck.jpg" target="_blank" rel="noreferrer">Jamshid Nurkulov</a> · <a href="https://commons.wikimedia.org/wiki/File:Tanker-truck.jpeg" target="_blank" rel="noreferrer">Grandmaster Huon</a> · <a href="https://commons.wikimedia.org/wiki/File:Newer_Prevost_H3-45_coach_bus_at_Mercyhurst_University.jpg" target="_blank" rel="noreferrer">Baron Maddock</a> · <a href="https://commons.wikimedia.org/wiki/File:Hyundai_HD50s_GT_Class_2_Modern_Mini_Bus_2025.jpg" target="_blank" rel="noreferrer">Captainmorlypogi1959</a> · <a href="https://commons.wikimedia.org/wiki/File:Mercedes-Benz_Sprinter_City_65_minibus_of_EMT_Málaga_01.jpg" target="_blank" rel="noreferrer">Daniel Capilla</a> · <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noreferrer">CC BY-SA 4.0</a> / <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noreferrer">CC BY 4.0</a> / CC0.</small><strong>Barkoul.ma — نقل آمن، تجارتك في أمان</strong><p className="footer-contact"><span>فريق Barkoul.ma</span> · <span>سيتم إضافة بريد التواصل الرسمي بعد إنشائه</span></p></footer>
   </div>;
 
 }
