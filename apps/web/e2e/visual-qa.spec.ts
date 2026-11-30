@@ -66,7 +66,7 @@ test("welcome hero has no map, brand or vehicle overlap and all hero images load
     const images = await page.locator(".approved-entry-vehicles img").evaluateAll(nodes =>
       nodes.map(node => ({ complete: (node as HTMLImageElement).complete, width: (node as HTMLImageElement).naturalWidth }))
     );
-    expect(images).toHaveLength(2);
+    expect(images).toHaveLength(3);
     expect(images.every(image => image.complete && image.width > 0), viewport.name + " hero photos load").toBe(true);
   }
 });
