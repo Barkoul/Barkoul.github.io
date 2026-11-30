@@ -153,7 +153,8 @@ jobs:
           $graphics.Dispose()
           $bitmap.Dispose()
       - name: Build Tauri executable without installer bundling
-        run: npm run build --workspace @barkoul/desktop -- --no-bundle
+        working-directory: apps/desktop
+        run: npm run build -- --no-bundle
         env:
           VITE_SUPABASE_URL: https://ajvpinnumhazuyziphwn.supabase.co
           VITE_SUPABASE_ANON_KEY: sb_publishable_kuEvoxEh2a0AAt8IMS5CWg_5oEO6gKn
