@@ -413,7 +413,7 @@ export default function App() {
       }
       // Passkey sign-in always lands on the services hub. Publishing remains
       // available there through the existing role-aware publish entry point.
-      window.location.assign(role === "admin" ? "./#admin" : role === "owner" ? "?page=publish#publish" : "?page=services");
+      window.location.assign("?page=services");
     } catch (error) {
       setPasskeyMessage(passkeyErrorMessage(error));
     } finally { setPasskeyBusy(false); }
