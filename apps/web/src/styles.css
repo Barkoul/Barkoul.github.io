@@ -939,3 +939,37 @@ input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-vis
   .approved-hero-vehicle-card{border-width:3px;border-radius:13px}
   .approved-hero-vehicle-card figcaption{padding:20px 5px 8px;font-size:12px}
 }
+
+
+/* Homepage must always display the three main vehicle categories. */
+.approved-services-hero-photo.approved-hero-vehicle-showcase{
+  grid-template-columns:repeat(3,minmax(0,1fr));
+  height:clamp(250px,30vw,390px);
+  gap:10px;
+}
+.approved-hero-vehicle-card{min-width:0}
+.approved-entry-vehicles{
+  display:grid!important;
+  grid-template-columns:repeat(3,minmax(0,1fr))!important;
+  gap:8px!important;
+}
+.approved-entry-vehicles img{
+  width:100%!important;
+  min-width:0!important;
+  height:clamp(110px,15vw,190px)!important;
+  object-fit:cover!important;
+  border-radius:12px!important;
+}
+@media(max-width:600px){
+  .approved-services-hero-photo.approved-hero-vehicle-showcase{
+    grid-template-columns:repeat(3,minmax(0,1fr));
+    height:clamp(145px,43vw,220px);
+    gap:6px;
+  }
+  .approved-hero-vehicle-card{border-width:2px;border-radius:10px}
+  .approved-hero-vehicle-card figcaption{padding:18px 3px 7px;font-size:clamp(9px,2.8vw,12px)}
+}
+@media(max-width:900px){
+  .approved-entry-vehicles{grid-template-columns:repeat(3,minmax(0,1fr))!important;min-height:0!important}
+  .approved-entry-vehicles img,.approved-entry-vehicles img+img{height:clamp(95px,29vw,155px)!important;max-height:none!important}
+}
