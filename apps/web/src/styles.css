@@ -884,3 +884,8 @@ input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-vis
  .vehicle-picker-layout .vehicle-icon-card strong{font-size:12px}
  .vehicle-picker-layout .vehicle-icon-card small{font-size:10px}
 }
+
+
+/* Real-photo subtype cards: show the full vehicle image without emoji overlays. */
+.vehicle-picker-layout .vehicle-icon-card .vehicle-type-picture img{opacity:1;filter:none}
+.vehicle-picker-layout .vehicle-icon-card .vehicle-type-picture>b{display:none!important}
