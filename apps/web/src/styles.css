@@ -1039,3 +1039,23 @@ input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-vis
     height:calc(100% - 28px);
   }
 }
+
+
+/* 2026-11-30: compact the second-screen vehicle gallery on phones without hiding any category. */
+@media(max-width:900px){
+  .approved-services-hero-photo.approved-hero-vehicle-showcase{
+    height:clamp(128px,23vw,170px);
+    gap:6px;
+  }
+  .vehicle-picker-layout .vehicle-feature>img{height:clamp(132px,25vw,190px)}
+  .vehicle-picker-layout .vehicle-icon-card .vehicle-type-picture{height:clamp(82px,22vw,112px)}
+}
+@media(max-width:600px){
+  .approved-services-hero-photo.approved-hero-vehicle-showcase{height:128px;gap:5px}
+  .approved-hero-vehicle-card figcaption{min-height:26px;font-size:9px}
+  .approved-hero-vehicle-card img,
+  .approved-services-hero-photo.approved-hero-vehicle-showcase .approved-hero-vehicle-card img,
+  .approved-services-hero-photo.approved-hero-vehicle-showcase .approved-hero-vehicle-card img+img{height:calc(100% - 26px)}
+  .vehicle-picker-layout .vehicle-feature>img{height:132px}
+  .vehicle-picker-layout .vehicle-icon-card .vehicle-type-picture{height:82px}
+}
