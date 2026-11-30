@@ -29,7 +29,7 @@ const VEHICLE_GROUPS = [
   },
   {
     key: "truck", title: "شاحنات", subtitle: "للنقل المتوسط والتوصيل داخل المدن",
-    image: "https://upload.wikimedia.org/wikipedia/commons/thumb/7/75/2012_Hyundai_Porter_2_Hi-Super.jpg/1280px-2012_Hyundai_Porter_2_Hi-Super.jpg",
+    image: "https://upload.wikimedia.org/wikipedia/commons/thumb/4/4c/Isuzu_ELFmio_Front_view%2C_at_Japan_Truck_Show_2024.jpg/768px-Isuzu_ELFmio_Front_view%2C_at_Japan_Truck_Show_2024.jpg",
     types: [
       { name: "شاحنة متوسطة", detail: "حمولة متوسطة • توزيع جهوي" },
       { name: "شاحنة صغيرة", detail: "حمولات خفيفة • شوارع المدن" },
@@ -66,7 +66,7 @@ function vehiclePhoto(type: string): string {
     "شاحنة قلاب": "https://upload.wikimedia.org/wikipedia/commons/thumb/4/46/FAW_Tiger_V_4x2_dump_truck.jpg/960px-FAW_Tiger_V_4x2_dump_truck.jpg",
     "شاحنة صهريج": "https://upload.wikimedia.org/wikipedia/commons/thumb/f/fc/Tanker-truck.jpeg/960px-Tanker-truck.jpeg",
     "شاحنة متوسطة": "https://upload.wikimedia.org/wikipedia/commons/thumb/e/e7/DAF_XB%2C_IAA_2024%2C_Hanover_%28P1190880%29.jpg/960px-DAF_XB%2C_IAA_2024%2C_Hanover_%28P1190880%29.jpg",
-    "شاحنة صغيرة": "https://upload.wikimedia.org/wikipedia/commons/thumb/7/75/2012_Hyundai_Porter_2_Hi-Super.jpg/1280px-2012_Hyundai_Porter_2_Hi-Super.jpg",
+    "شاحنة صغيرة": "https://upload.wikimedia.org/wikipedia/commons/thumb/4/4c/Isuzu_ELFmio_Front_view%2C_at_Japan_Truck_Show_2024.jpg/768px-Isuzu_ELFmio_Front_view%2C_at_Japan_Truck_Show_2024.jpg",
     "شاحنة صغيرة بصندوق مغلق": "https://upload.wikimedia.org/wikipedia/commons/thumb/0/06/Isuzu_NMR_Aluminum_Closed_Van_2024.jpg/960px-Isuzu_NMR_Aluminum_Closed_Van_2024.jpg",
     "شاحنة صغيرة سطحة": "https://upload.wikimedia.org/wikipedia/commons/thumb/8/8e/Moscow%2C_Hyundai_PorterII%2C_July_2025_02.jpg/960px-Moscow%2C_Hyundai_PorterII%2C_July_2025_02.jpg",
     "شاحنة صغيرة مغطاة": "https://upload.wikimedia.org/wikipedia/commons/thumb/0/06/Isuzu_NMR_Aluminum_Closed_Van_2024.jpg/960px-Isuzu_NMR_Aluminum_Closed_Van_2024.jpg",
