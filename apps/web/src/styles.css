@@ -719,7 +719,7 @@ input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-vis
 .vehicle-subtype-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:12px}
 .vehicle-subtype-card{display:flex;flex-direction:column;gap:7px;min-width:0;padding:8px;border:1px solid #d5e5f3;border-radius:12px;background:#f7fbff;color:#174b78;text-align:right;cursor:pointer;transition:border-color .18s,background .18s}
 .vehicle-subtype-card:hover{border-color:#82b8e2;background:#eff8ff}
-.vehicle-subtype-card img{display:block;width:100%;height:88px;object-fit:cover;border-radius:9px;background:#eaf5fd}
+.vehicle-subtype-card img{display:block;width:100%;height:76px;object-fit:cover;border-radius:9px;background:#eaf5fd}
 .vehicle-subtype-card span{display:grid;gap:4px}
 .vehicle-subtype-card strong{font-size:13px;line-height:1.5}
 .vehicle-subtype-card small{color:#627a90;font-size:11px;line-height:1.6}
