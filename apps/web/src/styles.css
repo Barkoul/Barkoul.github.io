@@ -863,3 +863,24 @@ input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-vis
  .vehicle-picker-layout .vehicle-icon-card .vehicle-type-picture{height:88px}
  .vehicle-picker-layout .vehicle-icon-card strong{font-size:11px}
 }
+
+
+/* Vehicle photo gallery refinement: every subtype thumbnail is labelled and easy to compare. */
+.vehicle-picker-layout .vehicle-icon-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.vehicle-picker-layout .vehicle-icon-card{position:relative;min-width:0;padding:9px;border:1px solid #d7e7f5;border-radius:15px;background:#fff;box-shadow:0 5px 16px #123f690c;transition:transform .18s,border-color .18s,box-shadow .18s}
+.vehicle-picker-layout .vehicle-icon-card:hover{transform:translateY(-3px);border-color:#80b9e4;box-shadow:0 10px 22px #123f6918}
+.vehicle-picker-layout .vehicle-icon-card.selected{border:2px solid #0878c9;background:#f0f8ff;box-shadow:0 0 0 3px #0878c91a}
+.vehicle-picker-layout .vehicle-icon-card .vehicle-type-picture{position:relative;width:100%;height:clamp(118px,16vw,178px);overflow:hidden;border-radius:11px;background:#eaf4fc}
+.vehicle-picker-layout .vehicle-icon-card .vehicle-type-picture img{display:block;width:100%;height:100%;object-fit:cover;object-position:center}
+.vehicle-picker-layout .vehicle-icon-card .vehicle-type-picture>b{inset-inline-start:9px;inset-inline-end:auto;bottom:9px;top:auto;width:36px;height:36px;background:#ffffffed;font-size:21px}
+.vehicle-picker-layout .vehicle-icon-card>span:nth-child(2){display:grid;gap:5px;padding:3px 4px 5px;text-align:center}
+.vehicle-picker-layout .vehicle-icon-card strong{font-size:14px;line-height:1.5;color:#104879}
+.vehicle-picker-layout .vehicle-icon-card small{font-size:11px;line-height:1.6;color:#60788e}
+.vehicle-picker-layout .vehicle-icon-card .vehicle-picked-mark{display:block;padding:5px 8px;border-radius:8px;background:#e0f4e9;color:#087a43;text-align:center}
+@media(max-width:640px){
+ .vehicle-picker-layout .vehicle-icon-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+ .vehicle-picker-layout .vehicle-icon-card{padding:6px;border-radius:12px}
+ .vehicle-picker-layout .vehicle-icon-card .vehicle-type-picture{height:clamp(92px,29vw,132px)}
+ .vehicle-picker-layout .vehicle-icon-card strong{font-size:12px}
+ .vehicle-picker-layout .vehicle-icon-card small{font-size:10px}
+}
