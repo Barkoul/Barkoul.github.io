@@ -29,7 +29,7 @@ const VEHICLE_GROUPS = [
   },
   {
     key: "truck", title: "شاحنات", subtitle: "للنقل المتوسط والتوصيل داخل المدن",
-    image: "https://www.isuzu.co.ma/tmc_images/5891f73e64493.jpg",
+    image: "https://upload.wikimedia.org/wikipedia/commons/thumb/0/06/Isuzu_NMR_Aluminum_Closed_Van_2024.jpg/960px-Isuzu_NMR_Aluminum_Closed_Van_2024.jpg",
     types: [
       { name: "شاحنة متوسطة", detail: "حمولة متوسطة • توزيع جهوي" },
       { name: "شاحنة صغيرة", detail: "حمولات خفيفة • شوارع المدن" },
@@ -66,10 +66,10 @@ function vehiclePhoto(type: string): string {
     "شاحنة قلاب": "https://upload.wikimedia.org/wikipedia/commons/thumb/4/46/FAW_Tiger_V_4x2_dump_truck.jpg/960px-FAW_Tiger_V_4x2_dump_truck.jpg",
     "شاحنة صهريج": "https://upload.wikimedia.org/wikipedia/commons/thumb/f/fc/Tanker-truck.jpeg/960px-Tanker-truck.jpeg",
     "شاحنة متوسطة": "https://upload.wikimedia.org/wikipedia/commons/thumb/e/e7/DAF_XB%2C_IAA_2024%2C_Hanover_%28P1190880%29.jpg/960px-DAF_XB%2C_IAA_2024%2C_Hanover_%28P1190880%29.jpg",
-    "شاحنة صغيرة": "https://www.isuzu.co.ma/tmc_images/5891f73e64493.jpg",
-    "شاحنة صغيرة بصندوق مغلق": "https://www.isuzu.co.ma/tmc_images/5891f73e64493.jpg",
+    "شاحنة صغيرة": "https://upload.wikimedia.org/wikipedia/commons/thumb/0/06/Isuzu_NMR_Aluminum_Closed_Van_2024.jpg/960px-Isuzu_NMR_Aluminum_Closed_Van_2024.jpg",
+    "شاحنة صغيرة بصندوق مغلق": "https://upload.wikimedia.org/wikipedia/commons/thumb/0/06/Isuzu_NMR_Aluminum_Closed_Van_2024.jpg/960px-Isuzu_NMR_Aluminum_Closed_Van_2024.jpg",
     "شاحنة صغيرة سطحة": "https://upload.wikimedia.org/wikipedia/commons/thumb/8/8e/Moscow%2C_Hyundai_PorterII%2C_July_2025_02.jpg/960px-Moscow%2C_Hyundai_PorterII%2C_July_2025_02.jpg",
-    "شاحنة صغيرة مغطاة": "https://www.isuzu.co.ma/tmc_images/5891f73e64493.jpg",
+    "شاحنة صغيرة مغطاة": "https://upload.wikimedia.org/wikipedia/commons/thumb/0/06/Isuzu_NMR_Aluminum_Closed_Van_2024.jpg/960px-Isuzu_NMR_Aluminum_Closed_Van_2024.jpg",
     "شاحنة صغيرة مبردة": "https://upload.wikimedia.org/wikipedia/commons/thumb/3/36/2023_Hino_S5_Day_Cab_Refrigerator_Box_Truck_in_White%2C_Front_Right%2C_07-13-2023.jpg/960px-2023_Hino_S5_Day_Cab_Refrigerator_Box_Truck_in_White%2C_Front_Right%2C_07-13-2023.jpg",
     "بيك أب": "https://upload.wikimedia.org/wikipedia/commons/thumb/8/8e/Moscow%2C_Hyundai_PorterII%2C_July_2025_02.jpg/960px-Moscow%2C_Hyundai_PorterII%2C_July_2025_02.jpg",
     "شاحنة صغيرة قلاب": "https://upload.wikimedia.org/wikipedia/commons/thumb/4/46/FAW_Tiger_V_4x2_dump_truck.jpg/960px-FAW_Tiger_V_4x2_dump_truck.jpg",
