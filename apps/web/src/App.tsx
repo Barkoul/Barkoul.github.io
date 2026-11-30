@@ -43,7 +43,7 @@ const VEHICLE_GROUPS = [
   },
   {
     key: "bus", title: "الحافلات", subtitle: "حافلة لنقل الركاب بمختلف المسافات",
-    image: "https://upload.wikimedia.org/wikipedia/commons/thumb/1/17/Newer_Prevost_H3-45_coach_bus_at_Mercyhurst_University.jpg/960px-Newer_Prevost_H3-45_coach_bus_at_Mercyhurst_University.jpg",
+    image: "https://upload.wikimedia.org/wikipedia/commons/6/67/Irizar_i6.jpg",
     types: [
       { name: "حافلة سياحية", detail: "رحلات سياحية • مقاعد مريحة" },
       { name: "حافلة بين المدن", detail: "خطوط طويلة • نقل بين المدن" },
@@ -73,8 +73,8 @@ function vehiclePhoto(type: string): string {
     "شاحنة صغيرة مبردة": "https://upload.wikimedia.org/wikipedia/commons/thumb/3/36/2023_Hino_S5_Day_Cab_Refrigerator_Box_Truck_in_White%2C_Front_Right%2C_07-13-2023.jpg/960px-2023_Hino_S5_Day_Cab_Refrigerator_Box_Truck_in_White%2C_Front_Right%2C_07-13-2023.jpg",
     "بيك أب": "https://upload.wikimedia.org/wikipedia/commons/thumb/8/8e/Moscow%2C_Hyundai_PorterII%2C_July_2025_02.jpg/960px-Moscow%2C_Hyundai_PorterII%2C_July_2025_02.jpg",
     "شاحنة صغيرة قلاب": "https://upload.wikimedia.org/wikipedia/commons/thumb/4/46/FAW_Tiger_V_4x2_dump_truck.jpg/960px-FAW_Tiger_V_4x2_dump_truck.jpg",
-    "حافلة سياحية": "https://upload.wikimedia.org/wikipedia/commons/thumb/1/17/Newer_Prevost_H3-45_coach_bus_at_Mercyhurst_University.jpg/960px-Newer_Prevost_H3-45_coach_bus_at_Mercyhurst_University.jpg",
-    "حافلة بين المدن": "https://upload.wikimedia.org/wikipedia/commons/thumb/1/17/Newer_Prevost_H3-45_coach_bus_at_Mercyhurst_University.jpg/960px-Newer_Prevost_H3-45_coach_bus_at_Mercyhurst_University.jpg",
+    "حافلة سياحية": "https://upload.wikimedia.org/wikipedia/commons/6/67/Irizar_i6.jpg",
+    "حافلة بين المدن": "https://upload.wikimedia.org/wikipedia/commons/6/67/Irizar_i6.jpg",
     "حافلة النقل الحضري": "https://upload.wikimedia.org/wikipedia/commons/thumb/2/27/Hyundai_HD50s_GT_Class_2_Modern_Mini_Bus_2025.jpg/960px-Hyundai_HD50s_GT_Class_2_Modern_Mini_Bus_2025.jpg",
     "حافلة مدرسية": "https://upload.wikimedia.org/wikipedia/commons/thumb/2/27/Hyundai_HD50s_GT_Class_2_Modern_Mini_Bus_2025.jpg/960px-Hyundai_HD50s_GT_Class_2_Modern_Mini_Bus_2025.jpg",
     "حافلة نقل العمال": "https://upload.wikimedia.org/wikipedia/commons/thumb/6/60/Mercedes-Benz_Sprinter_City_65_minibus_of_EMT_M%C3%A1laga_01.jpg/960px-Mercedes-Benz_Sprinter_City_65_minibus_of_EMT_M%C3%A1laga_01.jpg",
@@ -554,7 +554,7 @@ export default function App() {
             </div>
             <div className="approved-entry-vehicles">
               <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/f/f1/Volvo_FH_%282024%29.jpg/960px-Volvo_FH_%282024%29.jpg" alt="شاحنة نقل بضائع" fetchPriority="high" onError={(event)=>{event.currentTarget.onerror=null;event.currentTarget.style.display="none";}}/>
-              <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/1/17/Newer_Prevost_H3-45_coach_bus_at_Mercyhurst_University.jpg/960px-Newer_Prevost_H3-45_coach_bus_at_Mercyhurst_University.jpg" alt="حافلة نقل ركاب" fetchPriority="high"/>
+              <img src="https://upload.wikimedia.org/wikipedia/commons/6/67/Irizar_i6.jpg" alt="حافلة نقل ركاب" fetchPriority="high"/>
             </div>
             <div className="approved-entry-brand">
               <BrandTruck/><strong>Barkoul<span>.ma</span></strong>
@@ -589,7 +589,7 @@ export default function App() {
         </section>
         <a className="approved-guest-entry" href="?page=services">تصفح خدمات الموقع كزائر <span>←</span></a>
       </main>
-      <footer className="approved-entry-footer"><span>♧ دعم فني ومساعدة</span><span>✓ أمان وموثوقية</span><span>♧ سهولة في الاستخدام</span><span>▣ نقل سريع ومضمون</span><strong>Barkoul.ma — نقل آمن، تجارتك في أمان</strong><small className="approved-map-attribution">مصدر خريطة المغرب: <a href="https://commons.wikimedia.org/wiki/File:Morocco_full_map.svg" target="_blank" rel="noreferrer">Vegeta228</a>  · <a href="https://commons.wikimedia.org/wiki/File:Moscow,_Hyundai_PorterII,_July_2025_02.jpg" target="_blank" rel="noreferrer">Hyundai Porter II (2025)</a> · <a href="https://commons.wikimedia.org/wiki/File:Isuzu_NMR_Aluminum_Closed_Van_2024.jpg" target="_blank" rel="noreferrer">Isuzu NMR (2024)</a>  · <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noreferrer">CC BY-SA 4.0</a></small></footer>
+      <footer className="approved-entry-footer"><span>♧ دعم فني ومساعدة</span><span>✓ أمان وموثوقية</span><span>♧ سهولة في الاستخدام</span><span>▣ نقل سريع ومضمون</span><strong>Barkoul.ma — نقل آمن، تجارتك في أمان</strong><small className="approved-map-attribution">مصدر خريطة المغرب: <a href="https://commons.wikimedia.org/wiki/File:Morocco_full_map.svg" target="_blank" rel="noreferrer">Vegeta228</a>  · <a href="https://commons.wikimedia.org/wiki/File:Moscow,_Hyundai_PorterII,_July_2025_02.jpg" target="_blank" rel="noreferrer">Hyundai Porter II (2025)</a> · <a href="https://commons.wikimedia.org/wiki/File:Isuzu_NMR_Aluminum_Closed_Van_2024.jpg" target="_blank" rel="noreferrer">Isuzu NMR (2024)</a>   · <a href="https://commons.wikimedia.org/wiki/File:Irizar_i6.jpg" target="_blank" rel="noreferrer">Irizar i6 con chasis Volvo — Jaime Collado Roldán (CC BY-SA 3.0)</a> · <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noreferrer">CC BY-SA 4.0</a></small></footer>
     </div>;
   }
 
@@ -636,7 +636,7 @@ export default function App() {
     <main>
       <section className="approved-services-hero">
         <div className="approved-services-hero-copy"><p className="home-kicker">منصتكم للنقل والشحن في المغرب</p><h1>Barkoul.ma</h1><h2>ربط أصحاب البضائع بسائقي الشاحنات</h2><div className="hero-actions"><a className="button button-primary" href={user ? "?page=publish#publish" : "?page=publish#publish-account"}>أنشر شحنة</a><a className="button button-light" href="#search">أبحث عن شحنة</a></div></div>
-        <div className="approved-services-hero-photo"><img src="https://upload.wikimedia.org/wikipedia/commons/thumb/f/f1/Volvo_FH_%282024%29.jpg/960px-Volvo_FH_%282024%29.jpg" alt="شاحنة نقل بضائع حديثة" fetchPriority="high"/><img src="https://upload.wikimedia.org/wikipedia/commons/thumb/1/17/Newer_Prevost_H3-45_coach_bus_at_Mercyhurst_University.jpg/960px-Newer_Prevost_H3-45_coach_bus_at_Mercyhurst_University.jpg" alt="حافلة نقل" onError={(event)=>{event.currentTarget.onerror=null;event.currentTarget.style.display="none";}}/></div>
+        <div className="approved-services-hero-photo"><img src="https://upload.wikimedia.org/wikipedia/commons/thumb/f/f1/Volvo_FH_%282024%29.jpg/960px-Volvo_FH_%282024%29.jpg" alt="شاحنة نقل بضائع حديثة" fetchPriority="high"/><img src="https://upload.wikimedia.org/wikipedia/commons/6/67/Irizar_i6.jpg" alt="حافلة نقل" onError={(event)=>{event.currentTarget.onerror=null;event.currentTarget.style.display="none";}}/></div>
       </section>
       <section className="approved-search-panel" id="search"><div className="approved-search-actions"><a className="button button-primary" href={user ? "?page=publish#publish" : "?page=publish#publish-account"}>أنشر شحنة</a><a className="button button-light" href="#available-cargos">أبحث عن شحنة</a></div><div className="filters"><label>من مدينة<input value={origin} onChange={e=>setOrigin(e.target.value)} placeholder="مثلاً الدار البيضاء"/></label><label>إلى مدينة<input value={destination} onChange={e=>setDestination(e.target.value)} placeholder="مثلاً مراكش"/></label><label>نوع المركبة<select value={truck} onChange={e=>setTruck(e.target.value)}><option value="">جميع الأنواع</option>{TRUCK_TYPES.map(t=><option key={t}>{t}</option>)}<optgroup label="الحافلات">{BUS_TYPES.map(t=><option key={t}>{t}</option>)}</optgroup></select></label><button className="button button-primary" onClick={()=>document.getElementById("available-cargos")?.scrollIntoView({behavior:"smooth"})}>بحث الآن</button></div></section>
       <section className="approved-categories" id="categories" aria-label="جميع أنواع الشحنات"><div className="category-heading"><p className="eyebrow">كل أنواع النقل</p><h2>جميع أنواع الشحنات والبضائع</h2><p>اختر السلعة لعرض الشحنات المطابقة، أو استخدم «شحنات أخرى» إذا لم تجد نوع بضاعتك.</p></div><div className="approved-category-grid">{cargoCategories.map(([name])=><a key={name} href="#available-cargos" onClick={()=>setSelectedGoods(name)}><img src={categoryImages[name] || categoryImages["بضائع متنوعة"]} alt={name} loading="lazy" decoding="async" onError={(event)=>{event.currentTarget.onerror=null;event.currentTarget.src=categoryImages["بضائع متنوعة"];}}/><strong>{name}</strong></a>)}</div><div className="approved-other-note"><strong>شحنات أخرى</strong><span>لم تجد السلعة؟ يمكنك كتابة اسمها وإضافة صورتها عند نشر الشحنة.</span><a href={user ? "?page=publish#publish" : "?page=publish#publish-account"}>أضف شحنة أخرى</a></div></section>
