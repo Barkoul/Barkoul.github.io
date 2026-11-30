@@ -359,7 +359,7 @@ export default function App() {
         } catch {
           // A confirmed session is sufficient to enter the public services area.
         }
-        window.location.assign(role === "admin" ? "./#admin" : role === "owner" ? "?page=publish#publish" : "?page=services");
+        window.location.assign("?page=services");
         return;
       }
       setAuthMessage("تم إنشاء الحساب. تحقق من بريدك الإلكتروني لإكمال التسجيل والدخول.");
