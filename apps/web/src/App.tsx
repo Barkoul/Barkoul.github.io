@@ -75,10 +75,10 @@ function vehiclePhoto(type: string): string {
     "شاحنة صغيرة قلاب": "https://upload.wikimedia.org/wikipedia/commons/thumb/4/46/FAW_Tiger_V_4x2_dump_truck.jpg/960px-FAW_Tiger_V_4x2_dump_truck.jpg",
     "حافلة سياحية": "https://upload.wikimedia.org/wikipedia/commons/6/67/Irizar_i6.jpg",
     "حافلة بين المدن": "https://upload.wikimedia.org/wikipedia/commons/6/67/Irizar_i6.jpg",
-    "حافلة النقل الحضري": "https://upload.wikimedia.org/wikipedia/commons/thumb/2/27/Hyundai_HD50s_GT_Class_2_Modern_Mini_Bus_2025.jpg/960px-Hyundai_HD50s_GT_Class_2_Modern_Mini_Bus_2025.jpg",
-    "حافلة مدرسية": "https://upload.wikimedia.org/wikipedia/commons/thumb/2/27/Hyundai_HD50s_GT_Class_2_Modern_Mini_Bus_2025.jpg/960px-Hyundai_HD50s_GT_Class_2_Modern_Mini_Bus_2025.jpg",
-    "حافلة نقل العمال": "https://upload.wikimedia.org/wikipedia/commons/thumb/6/60/Mercedes-Benz_Sprinter_City_65_minibus_of_EMT_M%C3%A1laga_01.jpg/960px-Mercedes-Benz_Sprinter_City_65_minibus_of_EMT_M%C3%A1laga_01.jpg",
-    "حافلة صغيرة (ميني باص)": "https://upload.wikimedia.org/wikipedia/commons/thumb/6/60/Mercedes-Benz_Sprinter_City_65_minibus_of_EMT_M%C3%A1laga_01.jpg/960px-Mercedes-Benz_Sprinter_City_65_minibus_of_EMT_M%C3%A1laga_01.jpg"
+    "حافلة النقل الحضري": "https://commons.wikimedia.org/wiki/Special:FilePath/Superbus_Golden_Dragon_electric_city_bus.jpg?width=960",
+    "حافلة مدرسية": "https://commons.wikimedia.org/wiki/Special:FilePath/Hyundai_County_New_Breeze_2025.jpg?width=960",
+    "حافلة نقل العمال": "https://commons.wikimedia.org/wiki/Special:FilePath/Hyundai_HD50s_GT_Class_2_Modern_Mini_Bus_2025.jpg?width=960",
+    "حافلة صغيرة (ميني باص)": "https://commons.wikimedia.org/wiki/Special:FilePath/Hyundai_H350_Solati_2025.jpg?width=960"
   };
   return photos[type] || (type.includes("حافلة") ? photos["حافلة سياحية"] : photos["شاحنة كبيرة"]);
 }
