@@ -113,6 +113,32 @@ const todayLocal = () => {
   return [now.getFullYear(), String(now.getMonth()+1).padStart(2,"0"), String(now.getDate()).padStart(2,"0")].join("-");
 };
 
+type PasskeyAvailability = "available" | "insecure" | "unsupported";
+
+function getPasskeyAvailability(): PasskeyAvailability {
+  if (typeof window === "undefined" || typeof navigator === "undefined") return "unsupported";
+  if (!window.isSecureContext) return "insecure";
+  const credentialApi = navigator.credentials;
+  if (
+    typeof window.PublicKeyCredential === "undefined" ||
+    !credentialApi ||
+    typeof credentialApi.get !== "function" ||
+    typeof credentialApi.create !== "function"
+  ) return "unsupported";
+  return "available";
+}
+
+function passkeyUnavailableMessage(): string {
+  const availability = getPasskeyAvailability();
+  if (availability === "insecure") {
+    return "الاتصال الحالي غير آمن. افتح Barkoul.ma من رابطه الرسمي الذي يبدأ بـ HTTPS.";
+  }
+  if (availability === "unsupported") {
+    return "نافذة التصفح الحالية لا تدعم مفاتيح المرور. افتح رابط Barkoul.ma مباشرة في Google Chrome محدّث، وليس من داخل تطبيق آخر.";
+  }
+  return "";
+}
+
 function passkeyErrorMessage(error: unknown): string {
   const e = error as { code?: string; error_code?: string; message?: string; name?: string };
   const code = String(e?.code ?? e?.error_code ?? "").toLowerCase();
@@ -128,7 +154,7 @@ function passkeyErrorMessage(error: unknown): string {
   if (code.includes("cancel") || code === "error_ceremony_aborted" || message.includes("cancel")) return "أُلغيت عملية التحقق. يمكنك إعادة المحاولة أو الدخول بالبريد وكلمة المرور.";
   if (e?.name === "NotAllowedError") return "لم يكتمل التحقق: ربما لا يوجد مفتاح مسجل لهذا النطاق، أو أُلغيت العملية/انتهت مهلتها. استخدم البريد وكلمة المرور ثم سجّل مفتاحاً جديداً من عنوان الموقع نفسه.";
   if (message.includes("not supported") || e?.name === "NotSupportedError") return "هذا المتصفح أو الجهاز لا يدعم مفاتيح المرور. افتح الموقع في Chrome محدّثاً عبر HTTPS.";
-  if (message.includes("secure context") || e?.name === "SecurityError") return "رفض المتصفح نطاق مفتاح المرور. يجب أن يطابق نطاق الاعتماد إعدادات WebAuthn في Supabase وأن يُفتح الموقع عبر HTTPS.";
+  if (message.includes("secure context") || e?.name === "SecurityError") return "رفض المتصفح طلب مفتاح المرور. تحقق من فتح الموقع عبر HTTPS ومن تطابق نطاق Barkoul.ma مع إعدادات WebAuthn في Supabase.";
   return "تعذر إتمام مفتاح المرور. استخدم البريد وكلمة المرور مؤقتاً. إذا استمر الخطأ، سجّل مفتاحاً جديداً على نطاق Barkoul.ma الحالي بعد ضبط إعدادات WebAuthn.";
 }
 
@@ -389,8 +415,9 @@ export default function App() {
 
   async function signInWithPasskey() {
     if (!db) { setPasskeyMessage("خدمة الحسابات غير متاحة حالياً."); return; }
-    if (!window.isSecureContext || !("credentials" in navigator) || !("PublicKeyCredential" in window)) {
-      setPasskeyMessage("هذا المتصفح لا يدعم مفاتيح المرور هنا. افتح الموقع عبر HTTPS في متصفح حديث.");
+    const unavailableMessage = passkeyUnavailableMessage();
+    if (unavailableMessage) {
+      setPasskeyMessage(unavailableMessage);
       return;
     }
     setPasskeyBusy(true); setPasskeyMessage("");
@@ -422,8 +449,9 @@ export default function App() {
   async function registerPasskey() {
     if (!db || !user) { setPasskeyMessage("سجّل الدخول أولاً قبل إضافة مفتاح المرور."); return; }
     if (passkeyStatus === "registered") { setPasskeyMessage("مفتاح المرور مسجّل بالفعل لهذا الحساب. يمكنك استخدام زر الدخول بالبصمة."); return; }
-    if (!window.isSecureContext || !("credentials" in navigator) || !("PublicKeyCredential" in window)) {
-      setPasskeyMessage("هذا المتصفح لا يدعم مفاتيح المرور هنا. افتح الموقع عبر HTTPS في متصفح حديث.");
+    const unavailableMessage = passkeyUnavailableMessage();
+    if (unavailableMessage) {
+      setPasskeyMessage(unavailableMessage);
       return;
     }
     setPasskeyBusy(true); setPasskeyMessage("");
