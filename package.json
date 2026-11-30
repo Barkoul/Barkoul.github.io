@@ -29,7 +29,8 @@
     "@capacitor/android": "^7.6.10",
     "@capacitor/ios": "^7.6.10",
     "@playwright/test": "^1.56.1",
-    "esbuild": "^0.25.12"
+    "esbuild": "^0.25.12",
+    "tsx": "^4.23.15"
   },
   "dependencies": {
     "@capacitor/core": "^7.6.10"
