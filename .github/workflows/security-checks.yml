@@ -1,0 +1,37 @@
+name: Barkoul security checks
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  schedule:
+    - cron: "17 3 * * 1"
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: security-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  security:
+    name: Dependency and source security
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+      - name: Install locked dependencies without lifecycle scripts
+        run: npm ci --ignore-scripts
+      - name: Audit dependency vulnerabilities
+        run: npm audit --audit-level=high
+      - name: Check runtime dependency boundaries
+        run: npm run security:runtime-deps
+      - name: Scan application source for unsafe sinks
+        run: npm run security:source
+      - name: Test Shield X offline detection and recovery model
+        run: node --test scripts/shield-x-lab.test.mjs shield-x/inspection-engine.test.mjs
