@@ -9,6 +9,11 @@ updates:
       timezone: Africa/Casablanca
     open-pull-requests-limit: 5
     groups:
+      capacitor-major-updates:
+        patterns:
+          - "@capacitor/*"
+        update-types:
+          - major
       npm-minor-and-patch:
         update-types:
           - minor
