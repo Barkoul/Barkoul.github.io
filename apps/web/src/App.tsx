@@ -56,24 +56,24 @@ const VEHICLE_GROUPS = [
 ] as const;
 
 function vehiclePhoto(type: string): string {
-  // Small photographic thumbnails help customers recognize the vehicle type at a glance.
+  // Distinct, category-matched Unsplash photographs; related subtypes share only their parent vehicle class.
   const photos: Record<string, string> = {
-    "شاحنة كبيرة": "photo-1601584115197-04ecc0da31d7",
+    "شاحنة كبيرة": "photo-1711942179703-fce59b6afac6",
     "جرار ومقطورة": "photo-1519003722824-194d4455a60c",
     "شاحنة تبريد": "photo-1601584115197-04ecc0da31d7",
-    "شاحنة مسطحة": "photo-1519003722824-194d4455a60c",
-    "شاحنة مغطاة": "photo-1601584115197-04ecc0da31d7",
-    "شاحنة بصندوق مغلق": "photo-1519003722824-194d4455a60c",
-    "شاحنة قلاب": "photo-1601584115197-04ecc0da31d7",
-    "شاحنة صهريج": "photo-1519003722824-194d4455a60c",
-    "شاحنة متوسطة": "photo-1519003722824-194d4455a60c",
+    "شاحنة مسطحة": "photo-1774133665983-5bb126f59bd1",
+    "شاحنة مغطاة": "photo-1711942179703-fce59b6afac6",
+    "شاحنة بصندوق مغلق": "photo-1582078883103-eb5418073d3f",
+    "شاحنة قلاب": "photo-1671022412547-75c4cb01f47e",
+    "شاحنة صهريج": "photo-1636364247421-bf6d912e74bb",
+    "شاحنة متوسطة": "photo-1582078883103-eb5418073d3f",
     "شاحنة صغيرة": "photo-1519003722824-194d4455a60c",
-    "شاحنة صغيرة بصندوق مغلق": "photo-1601584115197-04ecc0da31d7",
-    "شاحنة صغيرة سطحة": "photo-1519003722824-194d4455a60c",
-    "شاحنة صغيرة مغطاة": "photo-1601584115197-04ecc0da31d7",
-    "شاحنة صغيرة مبردة": "photo-1519003722824-194d4455a60c",
+    "شاحنة صغيرة بصندوق مغلق": "photo-1582078883103-eb5418073d3f",
+    "شاحنة صغيرة سطحة": "photo-1774133665983-5bb126f59bd1",
+    "شاحنة صغيرة مغطاة": "photo-1711942179703-fce59b6afac6",
+    "شاحنة صغيرة مبردة": "photo-1601584115197-04ecc0da31d7",
     "بيك أب": "photo-1519003722824-194d4455a60c",
-    "شاحنة صغيرة قلاب": "photo-1601584115197-04ecc0da31d7",
+    "شاحنة صغيرة قلاب": "photo-1671022412547-75c4cb01f47e",
     "حافلة سياحية": "photo-1570125909232-eb263c188f7e",
     "حافلة بين المدن": "photo-1570125909232-eb263c188f7e",
     "حافلة النقل الحضري": "photo-1544620347-c4fd4a3d5957",
@@ -81,8 +81,8 @@ function vehiclePhoto(type: string): string {
     "حافلة نقل العمال": "photo-1544620347-c4fd4a3d5957",
     "حافلة صغيرة (ميني باص)": "photo-1544620347-c4fd4a3d5957"
   };
-  const photo = photos[type] || (type.includes("حافلة") ? "photo-1570125909232-eb263c188f7e" : "photo-1601584115197-04ecc0da31d7");
-  return `https://images.unsplash.com/${photo}?auto=format&fit=crop&w=360&q=75`;
+  const photo = photos[type] || (type.includes("حافلة") ? photos["حافلة سياحية"] : photos["شاحنة كبيرة"]);
+  return `https://images.unsplash.com/${photo}?auto=format&fit=crop&w=480&q=80`;
 }
 
 function categoryArtwork(kind: "cans" | "plastic" | "paper" | "appliances" | "tractor" | "excavator" | "bricks" | "gravel" | "pipes" | "boxes" | "special" | "generator" | "frozen" | "cement" | "smallTruck") {
@@ -654,7 +654,7 @@ export default function App() {
               <div><p className="eyebrow">اختيار حسب حاجتك</p><h3>{group.title}</h3><p>{group.subtitle}</p><strong>{group.types.length} أنواع متاحة</strong></div>
             </div>
             <div className="vehicle-subtype-heading"><div><h3>اختر النوع المناسب</h3><p>اضغط على الصورة أو الاسم لتحديد المركبة</p></div></div>
-            <div className="vehicle-subtype-grid vehicle-icon-grid">{group.types.map(vehicle=><button type="button" className={truck===vehicle.name?"vehicle-subtype-card vehicle-icon-card selected":"vehicle-subtype-card vehicle-icon-card"} key={vehicle.name} onClick={()=>{setTruck(vehicle.name);document.getElementById("search")?.scrollIntoView({behavior:"smooth"});}}><span className="vehicle-type-picture"><img src={vehiclePhoto(vehicle.name)} alt="" loading="lazy" decoding="async" onError={event=>{event.currentTarget.onerror=null;event.currentTarget.src=group.image;}}/><b aria-hidden="true">{vehicle.name.includes("حافلة")?"🚌":vehicle.name.includes("بيك")?"🛻":vehicle.name.includes("مقطورة")?"🚛":vehicle.name.includes("قلاب")?"🚚":vehicle.name.includes("صهريج")?"🚛":vehicle.name.includes("تبريد")||vehicle.name.includes("مبردة")?"🚚": "🚚"}</b></span><span><strong>{vehicle.name}</strong><small>{vehicle.detail}</small></span>{truck===vehicle.name&&<b className="vehicle-picked-mark">✓ تم الاختيار</b>}</button>)}</div>
+            <div className="vehicle-subtype-grid vehicle-icon-grid">{group.types.map(vehicle=><button type="button" className={truck===vehicle.name?"vehicle-subtype-card vehicle-icon-card selected":"vehicle-subtype-card vehicle-icon-card"} key={vehicle.name} onClick={()=>{setTruck(vehicle.name);document.getElementById("search")?.scrollIntoView({behavior:"smooth"});}}><span className="vehicle-type-picture"><img src={vehiclePhoto(vehicle.name)} alt={`صورة ${vehicle.name}`} title={vehicle.name} loading="lazy" decoding="async" onError={event=>{event.currentTarget.onerror=null;event.currentTarget.src=group.image;}}/><b aria-hidden="true">{vehicle.name.includes("حافلة")?"🚌":vehicle.name.includes("بيك")?"🛻":vehicle.name.includes("مقطورة")?"🚛":vehicle.name.includes("قلاب")?"🚚":vehicle.name.includes("صهريج")?"🚛":vehicle.name.includes("تبريد")||vehicle.name.includes("مبردة")?"🚚": "🚚"}</b></span><span><strong>{vehicle.name}</strong><small>{vehicle.detail}</small></span>{truck===vehicle.name&&<b className="vehicle-picked-mark">✓ تم الاختيار</b>}</button>)}</div>
           </div>})() : <div className="vehicle-empty-state"><span>🚚</span><h3>اختر فئة المركبة</h3><p>ستظهر هنا صورة المركبة وأنواعها لتختار ما يناسب بضاعتك.</p></div>}
         </div>
       </section>
