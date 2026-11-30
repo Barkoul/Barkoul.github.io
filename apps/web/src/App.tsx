@@ -56,33 +56,35 @@ const VEHICLE_GROUPS = [
 ] as const;
 
 function vehiclePhoto(type: string): string {
-  // Small photographic thumbnails help customers recognize the vehicle type at a glance.
+  // Each subtype uses its own matching Wikimedia Commons photograph.
+  // The file-path endpoint keeps the image URLs readable and requests a compact thumbnail.
   const photos: Record<string, string> = {
-    "شاحنة كبيرة": "photo-1601584115197-04ecc0da31d7",
-    "جرار ومقطورة": "photo-1519003722824-194d4455a60c",
-    "شاحنة تبريد": "photo-1601584115197-04ecc0da31d7",
-    "شاحنة مسطحة": "photo-1519003722824-194d4455a60c",
-    "شاحنة مغطاة": "photo-1601584115197-04ecc0da31d7",
-    "شاحنة بصندوق مغلق": "photo-1519003722824-194d4455a60c",
-    "شاحنة قلاب": "photo-1601584115197-04ecc0da31d7",
-    "شاحنة صهريج": "photo-1519003722824-194d4455a60c",
-    "شاحنة متوسطة": "photo-1519003722824-194d4455a60c",
-    "شاحنة صغيرة": "photo-1519003722824-194d4455a60c",
-    "شاحنة صغيرة بصندوق مغلق": "photo-1601584115197-04ecc0da31d7",
-    "شاحنة صغيرة سطحة": "photo-1519003722824-194d4455a60c",
-    "شاحنة صغيرة مغطاة": "photo-1601584115197-04ecc0da31d7",
-    "شاحنة صغيرة مبردة": "photo-1519003722824-194d4455a60c",
-    "بيك أب": "photo-1519003722824-194d4455a60c",
-    "شاحنة صغيرة قلاب": "photo-1601584115197-04ecc0da31d7",
-    "حافلة سياحية": "photo-1570125909232-eb263c188f7e",
-    "حافلة بين المدن": "photo-1570125909232-eb263c188f7e",
-    "حافلة النقل الحضري": "photo-1544620347-c4fd4a3d5957",
-    "حافلة مدرسية": "photo-1570125909232-eb263c188f7e",
-    "حافلة نقل العمال": "photo-1544620347-c4fd4a3d5957",
-    "حافلة صغيرة (ميني باص)": "photo-1544620347-c4fd4a3d5957"
+    "شاحنة كبيرة": "Renault T-Truck, Orlen, Wichrów, 2024 (01).jpg",
+    "جرار ومقطورة": "Hino 700 Profia Tractor Head 2018 with Container Van Trailer.jpg",
+    "شاحنة تبريد": "Isuzu EXZ Tractor Head 2022 with Refrigerated Van Trailer (1).jpg",
+    "شاحنة مسطحة": "1992 Mitsubishi Fuso The Great FV-R heavy flatbed-trailer truck.jpg",
+    "شاحنة مغطاة": "Isuzu Giga CYL Wing Van 8 Wheeler Truck 2020.jpg",
+    "شاحنة بصندوق مغلق": "Isuzu NMR Aluminum Closed Van 2024.jpg",
+    "شاحنة قلاب": "MAN TGS 33.460 with Trailer Dumper.jpg",
+    "شاحنة صهريج": "Isuzu EXZ Tractor Head 2019 with Fuel Tanker Trailer.jpg",
+    "شاحنة متوسطة": "Isuzu NQR Closed Van 2021.jpg",
+    "شاحنة صغيرة": "Hyundai Porter (3rd gen).jpg",
+    "شاحنة صغيرة بصندوق مغلق": "2016 Mitsubishi Fuso Canter FE71 closed van.jpg",
+    "شاحنة صغيرة سطحة": "Isuzu QLR FB Van 2024.jpg",
+    "شاحنة صغيرة مغطاة": "1995 Mitsubishi L300 2.5L service truck, 06-21-2024.jpg",
+    "شاحنة صغيرة مبردة": "2007 Mitsubishi Fuso FM61F refrigerated truck, front left.jpg",
+    "بيك أب": "Toyota pickup.jpg",
+    "شاحنة صغيرة قلاب": "Mitsubishi Fuso Canter FE83 Dump Truck 2024.jpg",
+    "حافلة سياحية": "Baliwag Transit 1314 (1).jpg",
+    "حافلة بين المدن": "Five Star Bus 3236.jpg",
+    "حافلة النقل الحضري": "MAN A23 Lion's City, VVT, 4189, route 6G, Vilnius, Žygimantų gatvė.jpg",
+    "حافلة مدرسية": "Iraqi School Bus.jpg",
+    "حافلة نقل العمال": "Hino 300 Dutro Mordenized PUV (Cabanatuan Rizal Route) 2021.jpg",
+    "حافلة صغيرة (ميني باص)": "Toyota Coaster 2020 (1).jpg"
   };
-  const photo = photos[type] || (type.includes("حافلة") ? "photo-1570125909232-eb263c188f7e" : "photo-1601584115197-04ecc0da31d7");
-  return `https://images.unsplash.com/${photo}?auto=format&fit=crop&w=360&q=75`;
+  const file = photos[type];
+  if (!file) return `https://images.unsplash.com/photo-1601584115197-04ecc0da31d7?auto=format&fit=crop&w=480&q=75`;
+  return `https://commons.wikimedia.org/wiki/Special:FilePath/${encodeURIComponent(file)}?width=480`;
 }
 
 function categoryArtwork(kind: "cans" | "plastic" | "paper" | "appliances" | "tractor" | "excavator" | "bricks" | "gravel" | "pipes" | "boxes" | "special" | "generator" | "frozen" | "cement" | "smallTruck") {
