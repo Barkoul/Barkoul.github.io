@@ -1104,3 +1104,23 @@ input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-vis
   .approved-services-hero-photo.approved-hero-vehicle-showcase{height:clamp(118px,34vw,145px)}
   .approved-hero-vehicle-card img{padding:3px}
 }
+
+
+/* 2026-11-30: prevent cropping in the remaining vehicle-photo entry points. */
+.approved-entry-vehicles img,
+.approved-entry-vehicles img+img,
+.vehicle-category-card img,
+.vehicle-subtype-card img,
+.approved-bus-categories .approved-category-grid img,
+.approved-small-truck-category .approved-category-grid img{
+  object-fit:contain!important;
+  object-position:center;
+  padding:5px;
+  background:#f2f8fd;
+}
+.approved-entry-vehicles img{border-radius:12px!important}
+@media(max-width:600px){
+  .approved-entry-vehicles img,
+  .approved-entry-vehicles img+img{padding:3px}
+  .vehicle-subtype-card img{padding:3px}
+}
