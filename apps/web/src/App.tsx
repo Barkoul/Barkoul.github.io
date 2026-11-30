@@ -671,7 +671,7 @@ export default function App() {
               <img src={group.image} alt={group.title} loading="lazy" decoding="async" onError={event=>{event.currentTarget.onerror=null;event.currentTarget.src=VEHICLE_GROUPS[0].image;}}/>
               <div><p className="eyebrow">اختيار حسب حاجتك</p><h3>{group.title}</h3><p>{group.subtitle}</p><strong>{group.types.length} أنواع متاحة</strong></div>
             </div>
-            <div className="vehicle-subtype-heading"><div><h3>اختر النوع المناسب</h3><p>اضغط على الصورة أو الاسم لتحديد المركبة</p></div></div>
+            <div className="vehicle-subtype-heading"><div><h3>اختر النوع المناسب</h3><p>اختر الصورة الأقرب للشاحنة التي تحتاجها. وإذا لم تجد النوع المناسب، اختر الأقرب واكتب التفاصيل في وصف الشحنة.</p></div></div>
             <div className="vehicle-subtype-grid vehicle-icon-grid">{group.types.map(vehicle=><button type="button" className={truck===vehicle.name?"vehicle-subtype-card vehicle-icon-card selected":"vehicle-subtype-card vehicle-icon-card"} key={vehicle.name} onClick={()=>{setTruck(vehicle.name);document.getElementById("search")?.scrollIntoView({behavior:"smooth"});}}><span className="vehicle-type-picture"><img src={vehiclePhoto(vehicle.name)} alt={`صورة ${vehicle.name}`} title={vehicle.name} loading="lazy" decoding="async" onError={event=>{event.currentTarget.onerror=null;event.currentTarget.src=group.image;}}/></span><span><strong>{vehicle.name}</strong><small>{vehicle.detail}</small></span>{truck===vehicle.name&&<b className="vehicle-picked-mark">✓ تم الاختيار</b>}</button>)}</div>
           </div>})() : <div className="vehicle-empty-state"><span>🚚</span><h3>اختر فئة المركبة</h3><p>ستظهر هنا صورة المركبة وأنواعها لتختار ما يناسب بضاعتك.</p></div>}
         </div>
