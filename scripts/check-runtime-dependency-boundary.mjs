@@ -3,6 +3,20 @@ import fs from "node:fs";
 const lock = JSON.parse(fs.readFileSync("package-lock.json", "utf8"));
 if (lock.lockfileVersion !== 3) throw new Error("Expected npm lockfile version 3.");
 
+const crossSpawn = lock.packages["node_modules/cross-spawn"];
+const versionAtLeast = (actual, minimum) => {
+  const left = actual.split(".").map(Number);
+  const right = minimum.split(".").map(Number);
+  for (let index = 0; index < 3; index += 1) {
+    if (left[index] > right[index]) return true;
+    if (left[index] < right[index]) return false;
+  }
+  return true;
+};
+if (!crossSpawn?.version || !versionAtLeast(crossSpawn.version, "7.1.2")) {
+  throw new Error(`cross-spawn must remain at or above the patched 7.1.2 release; found ${crossSpawn?.version ?? "missing"}.`);
+}
+
 const forbiddenPackages = new Set(["picomatch", "vite", "vite-plugin-pwa", "vitest", "workbox-build"]);
 const found = Object.entries(lock.packages ?? {}).filter(([path]) => {
   const name = path.split("node_modules/").at(-1);
@@ -24,4 +38,4 @@ for (const [workspace, entry] of [["apps/web", web], ["packages/domain", domain]
   }
 }
 
-console.log("Dependency boundary passed: picomatch, Vite, Vitest and Workbox are absent from the resolved tree.");
+console.log("Dependency boundary passed: removed build packages are absent and cross-spawn is at least 7.1.2.");
