@@ -41,3 +41,5 @@ CI must confirm these package names are absent and that a full dependency audit 
 - No external penetration test, DAST against a deployed environment, load test, backup-restore drill, or independent ISO/OWASP certification has been performed.
 
 A green CI run means only that the configured automated checks passed for that commit. It is not a claim of production readiness or standards certification.
+
+15. New-account passwords require at least 12 characters and mixed character classes. Signup performs an additional Have I Been Pwned (HIBP) Pwned Passwords k-anonymity lookup: only the first five hexadecimal characters of the SHA-1 password hash are sent, with padding, no credentials, no referrer, and no-store caching. The raw password and full hash are not sent. Signup fails closed if screening is unavailable. This is a browser-side safeguard only; it does not replace Supabase Auth's server-side leaked-password protection, and it requires the HIBP endpoint in the Content Security Policy. Unit tests mock the lookup and verify the request privacy controls without sending a real password to the service.

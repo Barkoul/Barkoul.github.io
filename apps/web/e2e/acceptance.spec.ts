@@ -55,6 +55,7 @@ test("ships a restrictive browser security policy and referrer policy", async ({
   expect(csp).toContain("object-src 'none'");
   expect(csp).toContain("script-src 'self'");
   expect(csp).toContain("https://*.supabase.co");
+  expect(csp).toContain("https://api.pwnedpasswords.com");
   expect(csp).not.toContain("'unsafe-eval'");
   await expect(page.locator('meta[name="referrer"]')).toHaveAttribute("content", "strict-origin-when-cross-origin");
 });

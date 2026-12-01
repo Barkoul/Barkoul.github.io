@@ -34,10 +34,12 @@ test("allows switching between login, signup, and password recovery views", asyn
   await expect(page.getByRole("heading", { name: "أنشئ حسابك" })).toBeVisible();
   await expect(page.getByLabel("الاسم الكامل")).toBeVisible();
   await expect(page.getByLabel("كلمة المرور")).toHaveAttribute("autocomplete", "new-password");
+  await expect(page.getByLabel("كلمة المرور")).toHaveAttribute("minlength", "12");
 
   await page.getByRole("button", { name: "لديك حساب؟ سجل الدخول" }).click();
   await expect(page.getByRole("heading", { name: "مرحباً بعودتك" })).toBeVisible();
   await expect(page.getByLabel("الاسم الكامل")).toHaveCount(0);
+  await expect(page.getByLabel("كلمة المرور")).toHaveAttribute("minlength", "6");
 
   await page.getByRole("button", { name: "نسيت كلمة المرور؟" }).click();
   await expect(page.getByRole("heading", { name: "استعادة كلمة المرور" })).toBeVisible();
