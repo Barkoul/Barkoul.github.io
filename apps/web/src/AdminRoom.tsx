@@ -202,6 +202,54 @@ export default function AdminRoom({
         {homeLink}<button className="button button-outline" onClick={onSignOut}>تسجيل الخروج</button></div>
     </header>
     <main className="admin-main">
+      <section className="owner-dashboard-hero">
+        <div className="owner-hero-copy">
+          <p className="eyebrow">لوحة التحكم الشاملة</p><h1>غرفة المدير <span aria-hidden="true">👑</span></h1>
+          <p>مركز مراقبة Barkoul.ma وإدارة عمليات النقل في المغرب</p>
+        </div>
+        <div className="owner-hero-vehicles" aria-label="مركبات النقل">
+          <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/f/f1/Volvo_FH_%282024%29.jpg/960px-Volvo_FH_%282024%29.jpg" alt="شاحنة كبيرة"/>
+          <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/b/bb/2024_Isuzu_NPR-HD_Box_Truck_in_Mineral_White%2C_front_left%2C_2026-05-09.jpg/960px-2024_Isuzu_NPR-HD_Box_Truck_in_Mineral_White%2C_front_left%2C_2026-05-09.jpg" alt="شاحنة متوسطة"/>
+          <img src="https://upload.wikimedia.org/wikipedia/commons/6/67/Irizar_i6.jpg" alt="حافلة"/>
+        </div>
+      </section>
+      <section className="owner-kpi-grid" aria-label="ملخص المنصة">
+        <article className="owner-kpi owner-kpi-blue"><span>💰</span><div><small>إجمالي العمولات المسجلة</small><strong>{charges.reduce((sum, charge) => sum + Number(charge.amount_mad || 0), 0).toLocaleString("ar-MA")} د.م</strong><small>حسب سجلات العمولات الحالية</small></div></article>
+        <article className="owner-kpi owner-kpi-green"><span>🤝</span><div><small>الشحنات المنشورة</small><strong>{adminCargos.length.toLocaleString("ar-MA")}</strong><small>المعروضة في سجل المنصة</small></div></article>
+        <article className="owner-kpi owner-kpi-orange"><span>🚚</span><div><small>وثائق السائقين</small><strong>{documents.length.toLocaleString("ar-MA")}</strong><small>ملفات محمّلة للمراجعة</small></div></article>
+        <article className="owner-kpi owner-kpi-purple"><span>📦</span><div><small>طلبات تفعيل جديدة</small><strong>{requests.length.toLocaleString("ar-MA")}</strong><small>طلبات معلقة حالياً</small></div></article>
+      </section>
+      <section className="owner-dashboard-grid">
+        <article className="owner-panel owner-recent-panel">
+          <header><h2>آخر الشحنات</h2><span>🚛</span></header>
+          {adminCargos.length === 0 ? <p className="empty">لا توجد شحنات مسجلة حالياً.</p> : adminCargos.slice(0,5).map(cargo => <div className="owner-cargo-row" key={cargo.id}>
+            <div className="owner-cargo-thumb">🚚</div><div className="owner-cargo-info"><strong>{cargo.title}</strong><small>{cargo.origin_city} ← {cargo.destination_city}</small><small>الحالة: {cargo.status}</small></div><bdi>#{cargo.id}</bdi>
+          </div>)}
+          <a className="button button-light" href="#owner-cargos">عرض جميع الشحنات</a>
+        </article>
+        <article className="owner-panel owner-map-panel">
+          <header><h2>خريطة المغرب – مسارات الشحن</h2><span>📍</span></header>
+          <div className="owner-route-visual" role="img" aria-label="رسم توضيحي لمسارات الشحن بين مدن المغرب">
+            <div className="owner-route-water">المحيط الأطلسي</div><div className="owner-route-land"></div>
+            <span className="owner-city owner-city-casa">الدار البيضاء</span><span className="owner-city owner-city-tanger">طنجة</span><span className="owner-city owner-city-marrakech">مراكش</span>
+            <svg viewBox="0 0 600 320" preserveAspectRatio="none" aria-hidden="true"><path d="M160 238 C205 205 218 165 290 158 S360 100 390 55" fill="none" stroke="#ffd12b" strokeWidth="6" strokeLinecap="round" strokeDasharray="10 8"/></svg>
+          </div>
+          <small className="owner-map-note">رسم توضيحي فقط؛ لا يعرض تتبع GPS حياً في هذه النسخة.</small>
+        </article>
+        <article className="owner-panel owner-selected-panel">
+          <header><h2>تفاصيل الشحنات والعمليات</h2><span>🔎</span></header>
+          <p>تُعرض بيانات الزبون والسائق عند توفر ربطها بسجل الشحنة.</p>
+          <div className="owner-detail-line"><span>الشحنات المنشورة</span><strong>{adminCargos.length}</strong></div>
+          <div className="owner-detail-line"><span>العمولات المسجلة</span><strong>{charges.length}</strong></div>
+          <div className="owner-detail-line"><span>وثائق السائقين</span><strong>{documents.length}</strong></div>
+          <div className="owner-detail-line"><span>طلبات تفعيل معلقة</span><strong>{requests.length}</strong></div>
+          <a className="button button-primary" href="#owner-cargos">فتح سجل الشحنات</a>
+        </article>
+      </section>
+      <section className="owner-owner-controls">
+        <div><small>صلاحية المالك الحصرية</small><h2>إدارة الحسابات والأمان</h2><p>حذف الحسابات متاح للمالك الموثق وحده، مع سجل تدقيق وحماية الحسابات المرتبطة بعمليات.</p></div>
+        <a className="button button-primary" href="#owner-account-control-title">إدارة الحسابات</a>
+      </section>
       <section className="admin-welcome"><p className="eyebrow">مساحة الإدارة الخاصة</p><h1>غرفة المدير</h1>
         <p>مركز مراقبة Barkoul.ma وإدارة العمليات والصلاحيات.</p></section>
       {isSoleOwner && <section className="admin-section" aria-labelledby="owner-account-control-title">
