@@ -172,6 +172,17 @@ export default function AdminRoom({
       <div className="admin-gate-actions"><button className="button button-primary" onClick={onRefreshRole}>إعادة التحقق</button>{homeLink}</div>
     </section></main>;
   }
+  if (user.id !== "a3b23013-76e3-4132-9983-c30230b859b0") {
+    return <main className="admin-gate" dir="rtl"><section className="admin-gate-card" role="alert">
+      <div className="admin-lock" aria-hidden="true">🔒</div><p className="eyebrow">صلاحية المالك الحصرية</p>
+      <h1>الدخول إلى غرفة المدير مخصص لمالك المنصة</h1>
+      <p>لا يمكن لأي مدير آخر الدخول إلى غرفة المدير الرئيسية أو استخدام صلاحيات المالك.</p>
+      <div className="admin-gate-actions">
+        <button className="button button-primary" onClick={onSignOut}>تسجيل الخروج</button>
+        {homeLink}
+      </div>
+    </section></main>;
+  }
   if (profileRole !== "admin") {
     return <main className="admin-gate" dir="rtl"><section className="admin-gate-card" role="alert">
       <div className="admin-lock" aria-hidden="true">⛔</div><p className="eyebrow">وصول مرفوض</p>
