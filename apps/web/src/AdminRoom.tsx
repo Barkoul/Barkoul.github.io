@@ -134,7 +134,7 @@ export default function AdminRoom({
   useEffect(() => {
     if (user && profileRole === "admin") { void loadRequests(); void loadAdminData(); }
     if (user?.id === "a3b23013-76e3-4132-9983-c30230b859b0") { void loadOwnerAccounts(); }
-  }, [user?.id, profileRole, loadRequests, loadAdminData]);
+  }, [user?.id, profileRole, loadRequests, loadAdminData, loadOwnerAccounts]);
 
   async function reviewRequest(id: number, approve: boolean) {
     const db = getSupabase();
