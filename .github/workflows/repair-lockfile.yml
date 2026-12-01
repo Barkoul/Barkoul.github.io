@@ -24,7 +24,7 @@ jobs:
           node-version: 20
           cache: npm
       - name: Update vulnerable transitive dependencies safely
-        run: npm audit fix --ignore-scripts
+        run: npm install --package-lock-only --ignore-scripts
       - name: Verify clean install and security audit
         run: |
           npm ci --ignore-scripts
