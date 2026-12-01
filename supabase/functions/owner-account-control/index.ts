@@ -65,7 +65,7 @@ Deno.serve(async (req: Request) => {
   const checks = [
     ["cargos", "owner_id"], ["trips", "owner_id"], ["trips", "driver_id"],
     ["negotiations", "proposer_id"], ["commission_charges", "payer_id"],
-    ["profile_role_requests", "user_id"],
+    ["profile_role_requests", "user_id"], ["profile_role_requests", "reviewed_by"],
   ] as const;
   const linked: string[] = [];
   for (const [table, column] of checks) {
