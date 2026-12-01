@@ -39,6 +39,12 @@ export default function AdminRoom({
   const [charges,setCharges]=useState<CommissionCharge[]>([]);
   const [paymentReference,setPaymentReference]=useState("");
   const [adminDataError,setAdminDataError]=useState("");
+  const [ownerAccounts, setOwnerAccounts] = useState<Array<{id:string;full_name:string|null;phone:string|null;role:string;created_at:string}>>([]);
+  const [selectedAccountId, setSelectedAccountId] = useState("");
+  const [deleteConfirmation, setDeleteConfirmation] = useState("");
+  const [accountControlMessage, setAccountControlMessage] = useState("");
+  const [accountControlBusy, setAccountControlBusy] = useState(false);
+  const isSoleOwner = user?.id === "a3b23013-76e3-4132-9983-c30230b859b0";
   const homeLink = <a className="button button-light" href="#">العودة إلى المنصة</a>;
   const loadRequests = useCallback(async () => {
     const db = getSupabase();
@@ -91,8 +97,43 @@ export default function AdminRoom({
     }catch{setActionMessage("تعذر تحديث حالة الوثيقة.");}finally{setBusyId(null);}
   }
 
+  const loadOwnerAccounts = useCallback(async () => {
+    const db = getSupabase();
+    if (!db || !isSoleOwner) return;
+    setAccountControlBusy(true); setAccountControlMessage("");
+    try {
+      const { data, error } = await db.functions.invoke("owner-account-control", { body: { action: "list" } });
+      if (error) throw error;
+      setOwnerAccounts((data?.accounts ?? []) as typeof ownerAccounts);
+    } catch {
+      setAccountControlMessage("تعذر تحميل الحسابات. تأكد من تسجيل الدخول ثم أعد المحاولة.");
+    } finally { setAccountControlBusy(false); }
+  }, [isSoleOwner]);
+
+  async function permanentlyDeleteAccount() {
+    const db = getSupabase();
+    if (!db || !isSoleOwner || !selectedAccountId || deleteConfirmation !== "حذف نهائياً") return;
+    setAccountControlBusy(true); setAccountControlMessage("");
+    try {
+      const { data, error } = await db.functions.invoke("owner-account-control", {
+        body: { action: "delete", userId: selectedAccountId, confirmation: deleteConfirmation }
+      });
+      if (error) throw error;
+      if (data?.error) throw new Error(data.error);
+      setAccountControlMessage("تم حذف الحساب نهائياً.");
+      setSelectedAccountId(""); setDeleteConfirmation("");
+      await loadOwnerAccounts();
+    } catch (error) {
+      const message = error instanceof Error ? error.message : "";
+      setAccountControlMessage(message.includes("409") || message.includes("linked") || message.includes("مرتبط")
+        ? "لم يُحذف الحساب: لديه شحنات أو رحلات أو مفاوضات أو عمولات مرتبطة. حُفظت البيانات لحمايتها."
+        : "لم يكتمل الحذف. لم نعرض صلاحية الحذف لأي حساب آخر؛ حدّث القائمة وحاول بعد مراجعة السبب.");
+    } finally { setAccountControlBusy(false); }
+  }
+
   useEffect(() => {
     if (user && profileRole === "admin") { void loadRequests(); void loadAdminData(); }
+    if (user?.id === "a3b23013-76e3-4132-9983-c30230b859b0") { void loadOwnerAccounts(); }
   }, [user?.id, profileRole, loadRequests, loadAdminData]);
 
   async function reviewRequest(id: number, approve: boolean) {
@@ -152,6 +193,26 @@ export default function AdminRoom({
     <main className="admin-main">
       <section className="admin-welcome"><p className="eyebrow">مساحة الإدارة الخاصة</p><h1>غرفة المدير</h1>
         <p>مركز مراقبة Barkoul.ma وإدارة العمليات والصلاحيات.</p></section>
+      {isSoleOwner && <section className="admin-section" aria-labelledby="owner-account-control-title">
+        <div className="section-heading"><div><p className="eyebrow">صلاحية المالك الحصرية</p><h2 id="owner-account-control-title">حذف حساب نهائياً</h2></div>
+          <button className="button button-outline" onClick={()=>void loadOwnerAccounts()} disabled={accountControlBusy}>تحديث الحسابات</button></div>
+        <p className="notice notice-warn">هذه الصلاحية تخص مالك المنصة وحده. لا يمكن حذف حسابك أو حسابات الإدارة. الحسابات المرتبطة بشحنات أو رحلات أو مفاوضات أو عمولات تُحمى من الحذف حتى لا تضيع السجلات.</p>
+        <label>اختر حساباً
+          <select value={selectedAccountId} onChange={e=>setSelectedAccountId(e.target.value)} disabled={accountControlBusy}>
+            <option value="">— اختر حساباً —</option>
+            {ownerAccounts.map(account=><option key={account.id} value={account.id}>
+              {(account.full_name || account.phone || "حساب بدون اسم") + " · " + (account.role==="driver"?"سائق":account.role==="owner"?"صاحب بضائع":"مستخدم") + " · " + account.id.slice(0,8)}
+            </option>)}
+          </select>
+        </label>
+        <label>اكتب للتأكيد: حذف نهائياً
+          <input value={deleteConfirmation} onChange={e=>setDeleteConfirmation(e.target.value)} placeholder="حذف نهائياً" autoComplete="off" />
+        </label>
+        <button className="button button-primary" disabled={accountControlBusy || !selectedAccountId || deleteConfirmation!=="حذف نهائياً"} onClick={()=>void permanentlyDeleteAccount()}>
+          {accountControlBusy?"جارٍ التنفيذ…":"حذف الحساب المحدد نهائياً"}
+        </button>
+        {accountControlMessage && <p className="form-message" role="status">{accountControlMessage}</p>}
+      </section>}
       <section className="admin-section">
         <div className="section-heading"><div><p className="eyebrow">طلبات الحسابات</p><h2>طلبات تفعيل الأدوار</h2></div>
           <button className="button button-outline" onClick={()=>void loadRequests()} disabled={loadingRequests}>تحديث القائمة</button></div>
