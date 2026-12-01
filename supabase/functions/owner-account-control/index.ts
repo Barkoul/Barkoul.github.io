@@ -79,9 +79,11 @@ Deno.serve(async (req: Request) => {
   }, origin);
 
   const { data: docs, error: docsError } = await admin.from("driver_documents")
-    .select("storage_path").eq("driver_id", body.userId);
+    .select("id,driver_id,document_type,storage_path,review_status,uploaded_at")
+    .eq("driver_id", body.userId);
   if (docsError) return reply(500, { error: "تعذر فحص وثائق الحساب؛ لم يتم الحذف." }, origin);
-  const documentPaths = (docs ?? []).map((d: { storage_path: string }) => d.storage_path);
+  const documentRows = docs ?? [];
+  const documentPaths = documentRows.map((d: { storage_path: string }) => d.storage_path);
 
   const { data: auditEntry, error: auditError } = await admin.from("admin_audit_log")
     .insert({
@@ -89,13 +91,31 @@ Deno.serve(async (req: Request) => {
       target_table: "auth.users", target_id: body.userId,
     })
     .select("id").single();
-  if (auditError || !auditEntry) return reply(500, { error: "تعذر تسجيل العملية؛ لم يتم حذف الحساب." });
+  if (auditError || !auditEntry) return reply(500, { error: "تعذر تسجيل العملية؛ لم يتم حذف الحساب." }, origin);
 
-  // profiles and admin_users cascade from auth.users; keep Auth deletion atomic.
+  // driver_documents has a restrictive Auth FK, so remove its rows first.
+  // Keep storage objects until Auth deletion succeeds; restore rows if it does not.
+  if (documentRows.length) {
+    const { error: docsDeleteError } = await admin.from("driver_documents").delete().eq("driver_id", body.userId);
+    if (docsDeleteError) {
+      await admin.from("admin_audit_log").update({ action: "account_deletion_failed" }).eq("id", auditEntry.id);
+      return reply(500, { error: "تعذر تجهيز وثائق الحساب؛ لم يتم الحذف." }, origin);
+    }
+  }
+
+  // profiles and admin_users cascade from auth.users.
   const { error: deleteError } = await admin.auth.admin.deleteUser(body.userId);
   if (deleteError) {
-    await admin.from("admin_audit_log").update({ action: "account_deletion_failed" }).eq("id", auditEntry.id);
-    return reply(500, { error: "تعذر حذف حساب الدخول. لم يتم تأكيد الحذف." }, origin);
+    let restoreWarning: string | undefined;
+    if (documentRows.length) {
+      const { error: restoreError } = await admin.from("driver_documents").insert(documentRows);
+      if (restoreError) restoreWarning = "تعذر استرجاع سجلات الوثائق تلقائياً؛ يلزم تدخل إداري.";
+    }
+    await admin.from("admin_audit_log").update({ action: restoreWarning ? "account_deletion_restore_required" : "account_deletion_failed" }).eq("id", auditEntry.id);
+    return reply(500, {
+      error: "تعذر حذف حساب الدخول. لم يتم تأكيد الحذف.",
+      ...(restoreWarning ? { restoreWarning } : {}),
+    }, origin);
   }
   let cleanupWarning: string | undefined;
   if (documentPaths.length) {
