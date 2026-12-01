@@ -7,6 +7,7 @@ const crossSpawn = lock.packages["node_modules/cross-spawn"];
 const versionAtLeast = (actual, minimum) => {
   const left = actual.split(".").map(Number);
   const right = minimum.split(".").map(Number);
+  if (left.length !== 3 || right.length !== 3 || !left.every(Number.isInteger) || !right.every(Number.isInteger)) return false;
   for (let index = 0; index < 3; index += 1) {
     if (left[index] > right[index]) return true;
     if (left[index] < right[index]) return false;
