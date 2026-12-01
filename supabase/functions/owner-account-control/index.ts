@@ -82,14 +82,25 @@ Deno.serve(async (req: Request) => {
     if (docDeleteError) return reply(500, { error: "تعذر تنظيف سجل الوثائق؛ لم يتم حذف الحساب." });
   }
 
-  const { error: auditError } = await admin.from("admin_audit_log").insert({
-    admin_id: OWNER_ID, action: "account_permanently_deleted", target_table: "auth.users", target_id: body.userId,
-  });
-  if (auditError) return reply(500, { error: "تعذر تسجيل العملية؛ لم يتم حذف الحساب." });
-  const { error: profileError } = await admin.from("profiles").delete().eq("id", body.userId);
-  if (profileError) return reply(500, { error: "تعذر حذف ملف المنصة؛ لم يتم حذف حساب الدخول." });
-  await admin.from("admin_users").delete().eq("user_id", body.userId);
+  const { data: auditEntry, error: auditError } = await admin.from("admin_audit_log")
+    .insert({
+      admin_id: OWNER_ID, action: "account_deletion_started",
+      target_table: "auth.users", target_id: body.userId,
+    })
+    .select("id").single();
+  if (auditError || !auditEntry) return reply(500, { error: "تعذر تسجيل العملية؛ لم يتم حذف الحساب." });
+
+  // profiles and admin_users cascade from auth.users; keep Auth deletion atomic.
   const { error: deleteError } = await admin.auth.admin.deleteUser(body.userId);
-  if (deleteError) return reply(500, { error: "تعذر حذف حساب الدخول. راجع سجل الإدارة قبل إعادة المحاولة." });
+  if (deleteError) {
+    await admin.from("admin_audit_log").update({ action: "account_deletion_failed" }).eq("id", auditEntry.id);
+    return reply(500, { error: "تعذر حذف حساب الدخول. لم يتم تأكيد الحذف." });
+  }
+  const { error: auditUpdateError } = await admin.from("admin_audit_log")
+    .update({ action: "account_permanently_deleted" }).eq("id", auditEntry.id);
+  if (auditUpdateError) return reply(200, {
+    success: true, deletedUserId: body.userId,
+    auditWarning: "تم حذف الحساب، لكن تعذر تحديث سجل التدقيق.",
+  });
   return reply(200, { success: true, deletedUserId: body.userId });
 });
