@@ -152,6 +152,9 @@ export default function AdminRoom({
     <main className="admin-main">
       <section className="admin-welcome"><p className="eyebrow">مساحة الإدارة الخاصة</p><h1>غرفة المدير</h1>
         <p>مركز مراقبة Barkoul.ma وإدارة العمليات والصلاحيات.</p></section>
+      <section className="admin-section" aria-label="حدود صلاحيات حسابات السائقين">
+        <p className="notice notice-warn" role="note"><strong>حماية حسابات السائقين:</strong> لا تتوفر في غرفة المدير صلاحية حذف حساب أي سائق نهائياً. تقتصر الإجراءات المعروضة هنا على مراجعة وثائق السائقين.</p>
+      </section>
       <section className="admin-section">
         <div className="section-heading"><div><p className="eyebrow">طلبات الحسابات</p><h2>طلبات تفعيل الأدوار</h2></div>
           <button className="button button-outline" onClick={()=>void loadRequests()} disabled={loadingRequests}>تحديث القائمة</button></div>
