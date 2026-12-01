@@ -1,0 +1,42 @@
+name: Repair vulnerable npm lockfile
+on:
+  push:
+    branches:
+      - owner-only-account-deletion-20261201
+    paths:
+      - .github/workflows/repair-lockfile.yml
+permissions:
+  contents: write
+concurrency:
+  group: repair-lockfile-owner-only-account-deletion-20261201
+  cancel-in-progress: true
+jobs:
+  repair:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: owner-only-account-deletion-20261201
+          token: ${{ secrets.GITHUB_TOKEN }}
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+      - name: Update vulnerable transitive dependencies safely
+        run: npm audit fix --package-lock-only --ignore-scripts
+      - name: Verify clean install and security audit
+        run: |
+          npm ci --ignore-scripts
+          npm audit --audit-level=high
+      - name: Commit regenerated lockfile
+        run: |
+          if git diff --quiet -- package-lock.json; then
+            echo "No lockfile changes were needed."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add package-lock.json
+          git commit -m "fix: update vulnerable npm transitive dependencies"
+          git push origin HEAD:owner-only-account-deletion-20261201
