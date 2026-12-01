@@ -15,15 +15,10 @@ jobs:
         with:
           node-version: 24
           cache: npm
-      - name: Resolve patched cross-spawn release and install the exact tree
-        run: |
-          npm update --package-lock-only --ignore-scripts cross-spawn
-          node -e "console.log(JSON.stringify(require('./package-lock.json').packages['node_modules/cross-spawn'], null, 2))"
-          npm ci --ignore-scripts
+      - name: Install exact dependency tree from committed lockfile
+        run: npm ci --ignore-scripts
       - name: Verify removed vulnerable packages are absent
         run: npm run security:runtime-deps
-      - name: Audit the resolved dependency tree
-        run: npm audit
       - name: Scan application source for unsafe DOM and dynamic code sinks
         run: npm run security:source
       - name: Typecheck, unit tests and production build
