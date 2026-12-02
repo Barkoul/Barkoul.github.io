@@ -1124,3 +1124,33 @@ input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-vis
   .approved-entry-vehicles img+img{padding:3px}
   .vehicle-subtype-card img{padding:3px}
 }
+
+/* Approved owner dashboard visual direction – 2026-12-01 */
+.admin-shell{background:#eef4ff;color:#102b50}
+.admin-topbar{background:#06295b;min-height:64px}
+.admin-main{max-width:1500px;padding:18px clamp(12px,2vw,28px)}
+.owner-dashboard-hero{display:grid;grid-template-columns:1fr 1.4fr;align-items:center;gap:16px;min-height:145px;padding:20px 24px;border-radius:18px;background:linear-gradient(105deg,#e9f3ff,#fff 52%,#d9eaff);border:1px solid #c8dcf6;overflow:hidden}
+.owner-hero-copy h1{margin:4px 0;color:#07469a;font-size:clamp(28px,3vw,42px);font-weight:1000}
+.owner-hero-copy p:last-child{margin:0;color:#365a80;font-weight:800}
+.owner-hero-vehicles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;height:110px}
+.owner-hero-vehicles img{width:100%;height:100%;object-fit:contain;border-radius:12px;background:#fff;border:1px solid #d8e6f6}
+.owner-kpi-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:16px 0}
+.owner-kpi{display:flex;align-items:center;gap:12px;min-height:96px;padding:14px;border-radius:14px;color:#fff;box-shadow:0 5px 14px #0b32651a}
+.owner-kpi>span{font-size:34px}.owner-kpi div{display:grid;gap:3px}.owner-kpi small{font-size:11px;opacity:.92}.owner-kpi strong{font-size:25px;font-weight:1000}
+.owner-kpi-blue{background:linear-gradient(135deg,#0878df,#063d8a)}.owner-kpi-green{background:linear-gradient(135deg,#0ba76a,#006341)}.owner-kpi-orange{background:linear-gradient(135deg,#ff9a08,#d65a00)}.owner-kpi-purple{background:linear-gradient(135deg,#913ee8,#40168e)}
+.owner-dashboard-grid{display:grid;grid-template-columns:minmax(240px,.9fr) minmax(340px,1.55fr) minmax(250px,1fr);gap:12px;align-items:stretch}
+.owner-panel{min-width:0;padding:12px;border:1px solid #cbdcf3;border-radius:14px;background:#fff;box-shadow:0 4px 15px #153b6c0d}
+.owner-panel>header{display:flex;justify-content:space-between;align-items:center;margin:-12px -12px 10px;padding:11px 13px;border-bottom:1px solid #dce8f7;background:#eaf3ff;border-radius:14px 14px 0 0;color:#082f67}
+.owner-panel>header h2{margin:0;font-size:16px;font-weight:950}.owner-cargo-row{display:flex;align-items:center;gap:9px;padding:9px 0;border-bottom:1px solid #e5edf8}.owner-cargo-thumb{display:grid;place-items:center;width:58px;height:52px;border-radius:9px;background:#eaf3ff;font-size:27px}.owner-cargo-info{display:grid;gap:3px;flex:1;min-width:0}.owner-cargo-info strong{font-size:12px}.owner-cargo-info small{font-size:10px;color:#60758c}.owner-cargo-row>bdi{font-size:10px;color:#60758c}
+.owner-route-visual{position:relative;height:260px;overflow:hidden;border-radius:10px;background:linear-gradient(145deg,#0b5790,#072e68 60%,#0b5484)}.owner-route-water{position:absolute;inset:14px auto auto 14px;color:#b8e5ff;font-size:12px;font-style:italic}.owner-route-land{position:absolute;inset:18% 20% 8% 20%;background:linear-gradient(135deg,#e4c98b,#78b96b 45%,#d4b37b);clip-path:polygon(28% 0,78% 5%,94% 40%,72% 60%,65% 100%,28% 82%,14% 47%);opacity:.92}.owner-route-visual svg{position:absolute;inset:0;width:100%;height:100%}.owner-city{position:absolute;z-index:2;padding:5px 9px;border-radius:18px;background:#092c62;color:#fff;font-size:11px;font-weight:900}.owner-city-casa{left:28%;top:48%}.owner-city-tanger{left:59%;top:12%}.owner-city-marrakech{left:17%;top:72%}.owner-map-note{display:block;margin-top:8px;color:#71849a;font-size:10px}.owner-selected-panel>p{font-size:12px;line-height:1.8;color:#60758c}.owner-detail-line{display:flex;justify-content:space-between;padding:10px 0;border-bottom:1px solid #e5edf8;font-size:12px}.owner-detail-line strong{color:#087b43}.owner-owner-controls{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-top:14px;padding:16px;border:1px solid #cbdcf3;border-radius:14px;background:#eaf2ff}.owner-owner-controls h2{margin:3px 0;color:#092f68;font-size:18px}.owner-owner-controls p{margin:0;color:#526b85;font-size:12px;line-height:1.7}.owner-owner-controls>div>small{color:#0b7b4c;font-weight:900}
+#owner-cargos{scroll-margin-top:16px}#owner-account-control-title{scroll-margin-top:16px}
+@media(max-width:1000px){.owner-dashboard-grid{grid-template-columns:1fr 1.4fr}.owner-selected-panel{grid-column:1/-1}}
+@media(max-width:680px){.owner-dashboard-hero{grid-template-columns:1fr;padding:14px}.owner-hero-vehicles{height:85px}.owner-kpi-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.owner-kpi{min-height:82px;padding:10px}.owner-kpi strong{font-size:20px}.owner-dashboard-grid{grid-template-columns:1fr}.owner-selected-panel{grid-column:auto}.owner-route-visual{height:210px}.owner-owner-controls{align-items:flex-start;flex-direction:column}.admin-main{padding:12px}}
+
+
+/* Owner dashboard: ten responsive navigation destinations */
+.owner-admin-nav{position:sticky;top:8px;z-index:5;display:flex;flex-wrap:wrap;gap:7px;margin:12px 0 18px;padding:10px;border:1px solid #d7e4f3;border-radius:14px;background:rgba(255,255,255,.96);box-shadow:0 8px 24px rgba(16,48,88,.08);backdrop-filter:blur(12px)}
+.owner-admin-nav a{display:inline-flex;align-items:center;justify-content:center;padding:8px 12px;border-radius:9px;background:#edf4fc;color:#123c70;text-decoration:none;font-size:12px;font-weight:850;white-space:nowrap}
+.owner-admin-nav a:hover,.owner-admin-nav a:focus-visible{background:#d8eaff;outline:2px solid #2876c8;outline-offset:2px}
+#owner-overview,#owner-accounts,#owner-users,#owner-requests,#owner-documents,#owner-cargos,#owner-trips,#owner-negotiations,#owner-commissions,#owner-audit{scroll-margin-top:100px}
+@media(max-width:680px){.owner-admin-nav{position:static;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;padding:8px}.owner-admin-nav a{white-space:normal;text-align:center;padding:9px 5px;font-size:11px}}

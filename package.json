@@ -33,5 +33,9 @@
   },
   "dependencies": {
     "@capacitor/core": "^7.6.10"
+  },
+  "overrides": {
+    "cross-spawn": "^7.1.0",
+    "tar": "^8.0.0"
   }
 }
