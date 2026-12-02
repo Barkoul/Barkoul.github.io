@@ -20,3 +20,24 @@ export function ownerDashboardCorsHeaders(origin: string | null): Record<string,
     "Vary": "Origin",
   };
 }
+
+export function ownerDashboardPreflightResponse(origin: string | null): Response {
+  if (!isAllowedOwnerDashboardOrigin(origin)) {
+    return new Response("Origin not allowed", { status: 403, headers: { "Vary": "Origin" } });
+  }
+  return new Response(null, { status: 204, headers: ownerDashboardCorsHeaders(origin) });
+}
+
+export function ownerDashboardJsonResponse(
+  body: unknown,
+  status: number,
+  origin: string | null,
+): Response {
+  return new Response(JSON.stringify(body), {
+    status,
+    headers: {
+      ...ownerDashboardCorsHeaders(origin),
+      "Content-Type": "application/json; charset=utf-8",
+    },
+  });
+}
