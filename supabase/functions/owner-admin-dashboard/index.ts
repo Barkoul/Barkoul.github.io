@@ -1,15 +1,12 @@
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 import { createClient } from "npm:@supabase/supabase-js@2";
 
-import { isAllowedOwnerDashboardOrigin, ownerDashboardCorsHeaders } from "./cors.ts";
+import { isAllowedOwnerDashboardOrigin, ownerDashboardJsonResponse, ownerDashboardPreflightResponse } from "./cors.ts";
 
 const OWNER_ID = "a3b23013-76e3-4132-9983-c30230b859b0";
 
 function json(body: unknown, status = 200, origin: string | null = null) {
-  return new Response(JSON.stringify(body), {
-    status,
-    headers: { ...ownerDashboardCorsHeaders(origin), "Content-Type": "application/json; charset=utf-8" },
-  });
+  return ownerDashboardJsonResponse(body, status, origin);
 }
 
 Deno.serve(async (req: Request) => {
@@ -17,7 +14,7 @@ Deno.serve(async (req: Request) => {
   if (!isAllowedOwnerDashboardOrigin(origin)) {
     return new Response("Origin not allowed", { status: 403, headers: { "Vary": "Origin" } });
   }
-  if (req.method === "OPTIONS") return new Response(null, { status: 204, headers: ownerDashboardCorsHeaders(origin) });
+  if (req.method === "OPTIONS") return ownerDashboardPreflightResponse(origin);
   if (req.method !== "POST") return json({ error: "Method not allowed" }, 405, origin);
 
   const authHeader = req.headers.get("Authorization") ?? "";
