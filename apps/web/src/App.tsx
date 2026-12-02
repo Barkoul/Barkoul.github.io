@@ -388,7 +388,7 @@ export default function App() {
   }, [user?.id, refreshPasskeyStatus]);
 
   async function signInWithPasskey() {
-    if (!db) { setPasskeyMessage("خدمة الحسابات غير متاحة حالياً."); return; }
+    if (!db) { setPasskeyMessage("هذه معاينة للواجهة فقط. لم تُربط بعد بخدمة حسابات اختبارية؛ لذلك لا يعمل الدخول بالبصمة أو بكلمة المرور هنا. لم يتم الاتصال بقاعدة بيانات الإنتاج حفاظاً على بياناتك. سيتم تفعيل تسجيل الدخول بعد تجهيز مشروع اختبار منفصل وآمن."); return; }
     if (!window.isSecureContext || !("credentials" in navigator) || !("PublicKeyCredential" in window)) {
       setPasskeyMessage("هذا المتصفح لا يدعم مفاتيح المرور هنا. افتح الموقع عبر HTTPS في متصفح حديث.");
       return;
@@ -413,7 +413,7 @@ export default function App() {
       }
       // Passkey sign-in always lands on the services hub. Publishing remains
       // available there through the existing role-aware publish entry point.
-      window.location.assign("?page=services");
+      window.location.assign(adminRoute ? "./#admin" : "?page=services");
     } catch (error) {
       setPasskeyMessage(passkeyErrorMessage(error));
     } finally { setPasskeyBusy(false); }
@@ -479,6 +479,9 @@ export default function App() {
       profileError={profileError}
       onRefreshRole={() => void refreshProfileRole()}
       onSignOut={async () => { const { error } = db ? await db.auth.signOut() : { error: null }; if (error) { setAuthMessage("تعذر تسجيل الخروج. تحقق من الاتصال ثم حاول مجدداً."); return; } window.location.assign("./"); }}
+      onSignInWithPasskey={() => void signInWithPasskey()}
+      passkeyBusy={passkeyBusy}
+      passkeyMessage={passkeyMessage}
     />;
   }
 
