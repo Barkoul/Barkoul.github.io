@@ -4,8 +4,10 @@ import { buildCargoInsertPayload, canPublishCargo, type Cargo, type CargoDraft, 
 let client: SupabaseClient | null = null;
 
 export function getSupabase(): SupabaseClient | null {
-  const url = import.meta.env.VITE_SUPABASE_URL as string | undefined;
-  const key = import.meta.env.VITE_SUPABASE_ANON_KEY as string | undefined;
+  const previewHost = typeof window !== "undefined" && window.location.hostname === "feat-test-admin-auth-connect.barkoul-ma-3ik.pages.dev";
+  // Public publishable key is intentionally limited to this isolated Cloudflare branch preview.
+  const url = (import.meta.env.VITE_SUPABASE_URL as string | undefined) ?? (previewHost ? "https://ptgoviwthscwmefcfmqx.supabase.co" : undefined);
+  const key = (import.meta.env.VITE_SUPABASE_ANON_KEY as string | undefined) ?? (previewHost ? "sb_publishable_nyihg1mruuMGMaHBSCuigg_lQ0ofmpW" : undefined);
   if (!url || !key) return null;
   if (!client) {
     client = createClient(url, key, {
