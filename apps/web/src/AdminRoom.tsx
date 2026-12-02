@@ -27,6 +27,13 @@ interface RoleRequest {
 }
 
 
+function vehiclePhotoFor(type?: string | null) {
+  const value = (type ?? "").toLowerCase();
+  if (value.includes("حافلة") || value.includes("bus")) return "https://upload.wikimedia.org/wikipedia/commons/6/67/Irizar_i6.jpg";
+  if (value.includes("صغير") || value.includes("متوسط") || value.includes("npr") || value.includes("box")) return "https://upload.wikimedia.org/wikipedia/commons/thumb/b/bb/2024_Isuzu_NPR-HD_Box_Truck_in_Mineral_White%2C_front_left%2C_2026-05-09.jpg/960px-2024_Isuzu_NPR-HD_Box_Truck_in_Mineral_White%2C_front_left%2C_2026-05-09.jpg";
+  return "https://upload.wikimedia.org/wikipedia/commons/thumb/f/f1/Volvo_FH_%282024%29.jpg/960px-Volvo_FH_%282024%29.jpg";
+}
+
 
 export default function AdminRoom({
   user, profileRole, profileLoading, profileError, onRefreshRole, onSignOut
@@ -234,7 +241,7 @@ export default function AdminRoom({
         <article className="owner-panel owner-recent-panel">
           <header><h2>آخر الشحنات</h2><span>🚛</span></header>
           {adminCargos.length === 0 ? <p className="empty">لا توجد شحنات مسجلة حالياً.</p> : adminCargos.slice(0,5).map(cargo => <div className="owner-cargo-row" key={cargo.id}>
-            <div className="owner-cargo-thumb">🚚</div><div className="owner-cargo-info"><strong>{cargo.title}</strong><small>{cargo.origin_city} ← {cargo.destination_city}</small><small>الحالة: {cargo.status}</small></div><bdi>#{cargo.id}</bdi>
+            <div className="owner-cargo-thumb"><img src={vehiclePhotoFor(cargo.truck_type)} alt={cargo.truck_type || "مركبة الشحن"} loading="lazy"/></div><div className="owner-cargo-info"><strong>{cargo.title}</strong><small>{cargo.origin_city} ← {cargo.destination_city}</small><small>الحالة: {cargo.status}</small></div><bdi>#{cargo.id}</bdi>
           </div>)}
           <a className="button button-light" href="#owner-cargos">عرض جميع الشحنات</a>
         </article>
@@ -326,21 +333,25 @@ export default function AdminRoom({
       </section>
       <section id="owner-cargos" className="admin-section">
         <div className="section-heading"><div><p className="eyebrow">مراقبة المنصة</p><h2>الشحنات المنشورة</h2></div></div>
-        {adminCargos.length===0?<p className="empty">لا توجد شحنات.</p>:<div className="admin-grid">{adminCargos.map(c=><article className="admin-card" key={c.id}>
-          <h2>{c.title}</h2><p>{c.origin_city} ← {c.destination_city}</p><p>السلعة: {c.goods_type || "غير محدد"} · الوزن: {c.weight_text || "غير محدد"}</p>
+        {adminCargos.length===0?<p className="empty">لا توجد شحنات.</p>:<div className="admin-grid">{adminCargos.map(c=><article className="admin-card admin-visual-card" key={c.id}>
+          <img className="admin-vehicle-photo" src={vehiclePhotoFor(c.truck_type)} alt={c.truck_type || "مركبة الشحن"} loading="lazy"/>
+          <div className="admin-visual-card-body"><h2>{c.title}</h2><p>{c.origin_city} ← {c.destination_city}</p><p>السلعة: {c.goods_type || "غير محدد"} · الوزن: {c.weight_text || "غير محدد"}</p>
           <p>المركبة: {c.truck_type || "غير محددة"} · السعر المقترح: {c.offered_price_mad == null ? "غير محدد" : Number(c.offered_price_mad).toLocaleString("ar-MA")+" د.م"}</p>
-          <p>صاحب البضاعة: {c.owner?.full_name || "غير متوفر"} · <bdi>{c.owner?.phone || "—"}</bdi></p><p>الحالة: {c.status} · #{c.id}</p>
+          <p>صاحب البضاعة: {c.owner?.full_name || "غير متوفر"} · <bdi>{c.owner?.phone || "—"}</bdi></p><p>الحالة: {c.status} · #{c.id}</p></div>
         </article>)}</div>}
       </section>
       <section id="owner-trips" className="admin-section">
         <div className="section-heading"><div><p className="eyebrow">متابعة النقل</p><h2>الرحلات والسائقون ومسار الشحنة</h2></div></div>
-        {adminTrips.length===0?<p className="empty">لا توجد رحلات مسجلة.</p>:<div className="admin-grid">{adminTrips.map(trip=><article className="admin-card" key={trip.id}>
-          <h2>رحلة #{trip.id} · {trip.status}</h2><p>{trip.cargo?.origin_city || "—"} ← {trip.cargo?.destination_city || "—"}</p>
+        {adminTrips.length===0?<p className="empty">لا توجد رحلات مسجلة.</p>:<div className="admin-grid">{adminTrips.map(trip=><article className="admin-card admin-visual-card" key={trip.id}>
+          <img className="admin-vehicle-photo" src={vehiclePhotoFor(trip.cargo?.truck_type)} alt={trip.cargo?.truck_type || "مركبة الرحلة"} loading="lazy"/>
+          <div className="admin-visual-card-body"><h2>رحلة #{trip.id} · {trip.status}</h2><p>{trip.cargo?.origin_city || "—"} ← {trip.cargo?.destination_city || "—"}</p>
           <p>الزبون: {trip.owner?.full_name || "غير متوفر"} · <bdi>{trip.owner?.phone || "—"}</bdi></p>
           <p>السائق: {trip.driver?.full_name || "غير متوفر"} · <bdi>{trip.driver?.phone || "—"}</bdi></p>
           <p>المركبة: {trip.cargo?.truck_type || "غير محددة"} · السعر المتفق عليه: {trip.agreed_price_mad == null ? "—" : Number(trip.agreed_price_mad).toLocaleString("ar-MA")+" د.م"}</p>
           <p>آخر إحداثيات مسجلة: {trip.last_latitude == null || trip.last_longitude == null ? "لا يوجد تتبع GPS" : trip.last_latitude.toFixed(4)+", "+trip.last_longitude.toFixed(4)}</p>
           {trip.location_updated_at&&<p className="muted">آخر تحديث للموقع: {new Date(trip.location_updated_at).toLocaleString("ar-MA")}</p>}
+          {trip.last_latitude != null && trip.last_longitude != null && <a className="admin-map-link" href={`https://www.openstreetmap.org/?mlat=${trip.last_latitude}&mlon=${trip.last_longitude}#map=13/${trip.last_latitude}/${trip.last_longitude}`} target="_blank" rel="noopener noreferrer">فتح آخر موقع مسجل على الخريطة ↗</a>}
+          <div className="admin-route-strip"><span>{trip.cargo?.origin_city || "نقطة الانطلاق غير محددة"}</span><b aria-hidden="true">←</b><span>{trip.cargo?.destination_city || "الوجهة غير محددة"}</span></div></div>
         </article>)}</div>}
       </section>
       <section id="owner-negotiations" className="admin-section">
