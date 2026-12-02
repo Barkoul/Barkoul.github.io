@@ -1,6 +1,6 @@
 export function versionAtLeast(actual, minimum) {
   const parse = (value) => {
-    if (typeof value !== "string" || !/^(0|[1-9]\\d*)\\.(0|[1-9]\\d*)\\.(0|[1-9]\\d*)$/.test(value)) {
+    if (typeof value !== "string" || !/^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)$/.test(value)) {
       return null;
     }
     const parts = value.split(".").map(Number);
