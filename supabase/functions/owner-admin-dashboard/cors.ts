@@ -3,6 +3,8 @@ export const ALLOWED_OWNER_DASHBOARD_ORIGINS = new Set([
   "capacitor://localhost",
   "http://localhost",
   "https://localhost",
+  "http://localhost:5173",
+  "http://tauri.localhost",
 ]);
 
 /** Null Origin is allowed for non-browser callers; it never receives ACAO. */
