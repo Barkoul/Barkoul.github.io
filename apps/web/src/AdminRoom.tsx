@@ -3,6 +3,7 @@ import type { ProfileRole } from "@barkoul/domain";
 import { getSupabase } from "@barkoul/data";
 import { isAdminSessionCurrent } from "./admin-session";
 import { isMissingCommissionChargesTable } from "./optional-schema";
+import PasskeySettings from "./PasskeySettings";
 
 interface AdminRoomProps {
   user: { id: string; email?: string } | null;
@@ -326,6 +327,7 @@ export default function AdminRoom({
     <main className="admin-main">
       <section className="admin-welcome"><p className="eyebrow">مساحة الإدارة الخاصة</p><h1>غرفة المدير</h1>
         <p>مركز مراقبة Barkoul.ma وإدارة العمليات والصلاحيات.</p></section>
+      <section className="admin-section" aria-label="أمان حساب المدير"><h2>أمان حساب المدير</h2><p className="muted">سجّل مفتاح مرور لحسابك حتى تتمكن من الدخول بالبصمة أو PIN على هذا الجهاز.</p><PasskeySettings /></section>
       <section className="admin-section">
         <div className="section-heading"><div><p className="eyebrow">طلبات الحسابات</p><h2>طلبات تفعيل الأدوار</h2></div>
           <button className="button button-outline" onClick={()=>void loadRequests()} disabled={loadingRequests}>تحديث القائمة</button></div>
