@@ -13,7 +13,10 @@ interface AdminRoomProps {
 
 interface DriverDocument { id:number; driver_id:string; document_type:string; storage_path:string; review_status:"pending"|"verified"|"rejected"; uploaded_at:string; signed_url?:string; }
 interface AuditEntry { id:number; admin_id:string|null; action:string; target_table:string|null; target_id:string|null; created_at:string; }
-interface AdminCargo { id:number; title:string; origin_city:string; destination_city:string; status:string; created_at:string; }
+interface AdminProfile { id:string; full_name:string|null; phone:string|null; role:string; created_at:string; }
+interface AdminCargo { id:number; title:string; origin_city:string; destination_city:string; goods_type?:string|null; weight_text?:string|null; truck_type?:string|null; loading_date?:string|null; offered_price_mad?:number|null; status:string; created_at:string; owner_id?:string; owner?:{id:string;full_name:string|null;phone:string|null;role:string}|null; }
+interface AdminTrip { id:number; cargo_id:number; owner_id:string; driver_id:string; agreed_price_mad:number|null; status:string; last_latitude:number|null; last_longitude:number|null; location_updated_at:string|null; created_at:string; owner?:AdminProfile|null; driver?:AdminProfile|null; cargo?:AdminCargo|null; }
+interface AdminNegotiation { id:number; cargo_id:number; proposer_id:string; proposed_price_mad:number; message:string|null; status:string; created_at:string; proposer?:AdminProfile|null; cargo?:AdminCargo|null; }
 interface CommissionCharge {id:number;trip_id:number;payer_id:string;payer_role:"owner"|"driver";amount_mad:number;status:"due"|"paid"|"waived";payment_method:string|null;payment_reference:string|null;created_at:string;}
 interface RoleRequest {
   id: number;
@@ -36,6 +39,9 @@ export default function AdminRoom({
   const [documents,setDocuments]=useState<DriverDocument[]>([]);
   const [audit,setAudit]=useState<AuditEntry[]>([]);
   const [adminCargos,setAdminCargos]=useState<AdminCargo[]>([]);
+  const [adminProfiles,setAdminProfiles]=useState<AdminProfile[]>([]);
+  const [adminTrips,setAdminTrips]=useState<AdminTrip[]>([]);
+  const [adminNegotiations,setAdminNegotiations]=useState<AdminNegotiation[]>([]);
   const [charges,setCharges]=useState<CommissionCharge[]>([]);
   const [paymentReference,setPaymentReference]=useState("");
   const [adminDataError,setAdminDataError]=useState("");
@@ -51,11 +57,9 @@ export default function AdminRoom({
     if (!db) return;
     setLoadingRequests(true); setRequestError("");
     try {
-      const { data, error } = await db.from("profile_role_requests")
-        .select("id,user_id,requested_role,status,created_at")
-        .eq("status", "pending").order("created_at", { ascending: true });
-      if (error) throw error;
-      setRequests((data ?? []) as RoleRequest[]);
+      const { data, error } = await db.functions.invoke("owner-admin-dashboard", { body: {} });
+      if (error || data?.error) throw error ?? new Error(data.error);
+      setRequests(((data?.role_requests ?? []).filter((item: RoleRequest) => item.status === "pending")) as RoleRequest[]);
     } catch {
       setRequestError("تعذر تحميل الطلبات. تحقق من الاتصال وصلاحيات قاعدة البيانات.");
     } finally { setLoadingRequests(false); }
@@ -65,18 +69,20 @@ export default function AdminRoom({
     const db=getSupabase(); if(!db||profileRole!=="admin")return;
     setAdminDataError("");
     try {
-      const [docsRes,auditRes,cargoRes,chargesRes]=await Promise.all([
-        db.from("driver_documents").select("id,driver_id,document_type,storage_path,review_status,uploaded_at").order("uploaded_at",{ascending:false}).limit(100),
-        db.from("admin_audit_log").select("id,admin_id,action,target_table,target_id,created_at").order("created_at",{ascending:false}).limit(50),
-        db.from("cargos").select("id,title,origin_city,destination_city,status,created_at").order("created_at",{ascending:false}).limit(100),
-        db.from("commission_charges").select("id,trip_id,payer_id,payer_role,amount_mad,status,payment_method,payment_reference,created_at").order("created_at",{ascending:false}).limit(100)
-      ]);
-      if(docsRes.error||auditRes.error||cargoRes.error||chargesRes.error)throw new Error("Admin data read failed");
-      const signed=await Promise.all((docsRes.data??[]).map(async(d:any)=>{
-        const {data}=await db.storage.from("driver-documents").createSignedUrl(d.storage_path,300);
-        return {...d,signed_url:data?.signedUrl};
+      const { data, error } = await db.functions.invoke("owner-admin-dashboard", { body: {} });
+      if (error || data?.error) throw error ?? new Error(data.error);
+      const signed=await Promise.all((data?.driver_documents ?? []).map(async(d:any)=>{
+        const {data: signedData}=await db.storage.from("driver-documents").createSignedUrl(d.storage_path,300);
+        return {...d,signed_url:signedData?.signedUrl};
       }));
-      setDocuments(signed as DriverDocument[]);setAudit((auditRes.data??[]) as AuditEntry[]);setAdminCargos((cargoRes.data??[]) as AdminCargo[]);setCharges((chargesRes.data??[]) as CommissionCharge[]);
+      setDocuments(signed as DriverDocument[]);
+      setAudit((data?.audit_log ?? []) as AuditEntry[]);
+      setAdminCargos((data?.cargos ?? []) as AdminCargo[]);
+      setCharges((data?.commission_charges ?? []) as CommissionCharge[]);
+      setAdminProfiles((data?.profiles ?? []) as AdminProfile[]);
+      setAdminTrips((data?.trips ?? []) as AdminTrip[]);
+      setAdminNegotiations((data?.negotiations ?? []) as AdminNegotiation[]);
+      setRequests(((data?.role_requests ?? []).filter((item: RoleRequest) => item.status === "pending")) as RoleRequest[]);
     } catch {setAdminDataError("تعذر تحميل بيانات الإدارة. تحقق من سياسات القراءة والاتصال.");}
   },[profileRole]);
 
@@ -213,7 +219,12 @@ export default function AdminRoom({
           <img src="https://upload.wikimedia.org/wikipedia/commons/6/67/Irizar_i6.jpg" alt="حافلة"/>
         </div>
       </section>
-      <section className="owner-kpi-grid" aria-label="ملخص المنصة">
+      <nav className="owner-admin-nav" aria-label="أقسام غرفة المدير">
+        <a href="#owner-overview">الرئيسية</a><a href="#owner-accounts">الحسابات</a><a href="#owner-users">المستخدمون</a>
+        <a href="#owner-requests">الطلبات</a><a href="#owner-documents">السائقون والوثائق</a><a href="#owner-cargos">الشحنات</a>
+        <a href="#owner-trips">الرحلات</a><a href="#owner-negotiations">المفاوضات</a><a href="#owner-commissions">العمولات</a><a href="#owner-audit">سجل التدقيق</a>
+      </nav>
+      <section id="owner-overview" className="owner-kpi-grid" aria-label="ملخص المنصة">
         <article className="owner-kpi owner-kpi-blue"><span>💰</span><div><small>إجمالي العمولات المسجلة</small><strong>{charges.reduce((sum, charge) => sum + Number(charge.amount_mad || 0), 0).toLocaleString("ar-MA")} د.م</strong><small>حسب سجلات العمولات الحالية</small></div></article>
         <article className="owner-kpi owner-kpi-green"><span>🤝</span><div><small>الشحنات المنشورة</small><strong>{adminCargos.length.toLocaleString("ar-MA")}</strong><small>المعروضة في سجل المنصة</small></div></article>
         <article className="owner-kpi owner-kpi-orange"><span>🚚</span><div><small>وثائق السائقين</small><strong>{documents.length.toLocaleString("ar-MA")}</strong><small>ملفات محمّلة للمراجعة</small></div></article>
@@ -252,7 +263,7 @@ export default function AdminRoom({
       </section>
       <section className="admin-welcome"><p className="eyebrow">مساحة الإدارة الخاصة</p><h1>غرفة المدير</h1>
         <p>مركز مراقبة Barkoul.ma وإدارة العمليات والصلاحيات.</p></section>
-      {isSoleOwner && <section className="admin-section" aria-labelledby="owner-account-control-title">
+      {isSoleOwner && <section id="owner-accounts" className="admin-section" aria-labelledby="owner-account-control-title">
         <div className="section-heading"><div><p className="eyebrow">صلاحية المالك الحصرية</p><h2 id="owner-account-control-title">حذف حساب نهائياً</h2></div>
           <button className="button button-outline" onClick={()=>void loadOwnerAccounts()} disabled={accountControlBusy}>تحديث الحسابات</button></div>
         <p className="notice notice-warn">هذه الصلاحية تخص مالك المنصة وحده. لا يمكن حذف حسابك أو حسابات الإدارة. الحسابات المرتبطة بشحنات أو رحلات أو مفاوضات أو عمولات تُحمى من الحذف حتى لا تضيع السجلات.</p>
@@ -272,7 +283,14 @@ export default function AdminRoom({
         </button>
         {accountControlMessage && <p className="form-message" role="status">{accountControlMessage}</p>}
       </section>}
-      <section className="admin-section">
+      <section id="owner-users" className="admin-section">
+        <div className="section-heading"><div><p className="eyebrow">إدارة المستخدمين</p><h2>أصحاب البضائع والسائقون</h2></div><span className="muted">{adminProfiles.length} حساب</span></div>
+        {adminProfiles.length===0?<p className="empty">لا توجد حسابات متاحة للعرض.</p>:<div className="admin-grid">{adminProfiles.map(profile=><article className="admin-card" key={profile.id}>
+          <h2>{profile.full_name || (profile.role==="driver"?"سائق":"مستخدم بدون اسم")}</h2><p>{profile.role==="driver"?"سائق":profile.role==="owner"?"صاحب بضائع":profile.role==="admin"?"مدير":"مستخدم"}</p>
+          <p><bdi>{profile.phone || "رقم الهاتف غير متوفر"}</bdi></p><p className="muted">انضم: {new Date(profile.created_at).toLocaleDateString("ar-MA")}</p>
+        </article>)}</div>}
+      </section>
+      <section id="owner-requests" className="admin-section">
         <div className="section-heading"><div><p className="eyebrow">طلبات الحسابات</p><h2>طلبات تفعيل الأدوار</h2></div>
           <button className="button button-outline" onClick={()=>void loadRequests()} disabled={loadingRequests}>تحديث القائمة</button></div>
         {loadingRequests ? <p className="muted">جارٍ تحميل الطلبات…</p> :
@@ -290,7 +308,7 @@ export default function AdminRoom({
           </article>)}</div>}
         {actionMessage && <p className="form-message" role="status">{actionMessage}</p>}
       </section>
-      <section className="admin-section">
+      <section id="owner-documents" className="admin-section">
         <div className="section-heading"><div><p className="eyebrow">التحقق من السائقين</p><h2>الوثائق المرفوعة</h2></div>
           <button className="button button-outline" onClick={()=>void loadAdminData()}>تحديث</button></div>
         {adminDataError&&<p className="notice notice-warn" role="alert">{adminDataError}</p>}
@@ -306,13 +324,33 @@ export default function AdminRoom({
             </div>}
           </article>)}</div>}
       </section>
-      <section className="admin-section">
+      <section id="owner-cargos" className="admin-section">
         <div className="section-heading"><div><p className="eyebrow">مراقبة المنصة</p><h2>الشحنات المنشورة</h2></div></div>
         {adminCargos.length===0?<p className="empty">لا توجد شحنات.</p>:<div className="admin-grid">{adminCargos.map(c=><article className="admin-card" key={c.id}>
-          <h2>{c.title}</h2><p>{c.origin_city} ← {c.destination_city}</p><p>الحالة: {c.status} · #{c.id}</p>
+          <h2>{c.title}</h2><p>{c.origin_city} ← {c.destination_city}</p><p>السلعة: {c.goods_type || "غير محدد"} · الوزن: {c.weight_text || "غير محدد"}</p>
+          <p>المركبة: {c.truck_type || "غير محددة"} · السعر المقترح: {c.offered_price_mad == null ? "غير محدد" : Number(c.offered_price_mad).toLocaleString("ar-MA")+" د.م"}</p>
+          <p>صاحب البضاعة: {c.owner?.full_name || "غير متوفر"} · <bdi>{c.owner?.phone || "—"}</bdi></p><p>الحالة: {c.status} · #{c.id}</p>
         </article>)}</div>}
       </section>
-      <section className="admin-section">
+      <section id="owner-trips" className="admin-section">
+        <div className="section-heading"><div><p className="eyebrow">متابعة النقل</p><h2>الرحلات والسائقون ومسار الشحنة</h2></div></div>
+        {adminTrips.length===0?<p className="empty">لا توجد رحلات مسجلة.</p>:<div className="admin-grid">{adminTrips.map(trip=><article className="admin-card" key={trip.id}>
+          <h2>رحلة #{trip.id} · {trip.status}</h2><p>{trip.cargo?.origin_city || "—"} ← {trip.cargo?.destination_city || "—"}</p>
+          <p>الزبون: {trip.owner?.full_name || "غير متوفر"} · <bdi>{trip.owner?.phone || "—"}</bdi></p>
+          <p>السائق: {trip.driver?.full_name || "غير متوفر"} · <bdi>{trip.driver?.phone || "—"}</bdi></p>
+          <p>المركبة: {trip.cargo?.truck_type || "غير محددة"} · السعر المتفق عليه: {trip.agreed_price_mad == null ? "—" : Number(trip.agreed_price_mad).toLocaleString("ar-MA")+" د.م"}</p>
+          <p>آخر إحداثيات مسجلة: {trip.last_latitude == null || trip.last_longitude == null ? "لا يوجد تتبع GPS" : trip.last_latitude.toFixed(4)+", "+trip.last_longitude.toFixed(4)}</p>
+          {trip.location_updated_at&&<p className="muted">آخر تحديث للموقع: {new Date(trip.location_updated_at).toLocaleString("ar-MA")}</p>}
+        </article>)}</div>}
+      </section>
+      <section id="owner-negotiations" className="admin-section">
+        <div className="section-heading"><div><p className="eyebrow">التفاوض بين الأطراف</p><h2>المفاوضات والعروض</h2></div></div>
+        {adminNegotiations.length===0?<p className="empty">لا توجد مفاوضات مسجلة.</p>:<div className="admin-grid">{adminNegotiations.map(item=><article className="admin-card" key={item.id}>
+          <h2>عرض #{item.id} · {item.status}</h2><p>الشحنة: {item.cargo?.title || "#"+item.cargo_id}</p><p>صاحب العرض: {item.proposer?.full_name || "غير متوفر"} · <bdi>{item.proposer?.phone || "—"}</bdi></p>
+          <p>السعر المقترح: {Number(item.proposed_price_mad).toLocaleString("ar-MA")} د.م</p><p>{item.message || "بدون رسالة"}</p>
+        </article>)}</div>}
+      </section>
+      <section id="owner-commissions" className="admin-section">
         <div className="section-heading"><div><p className="eyebrow">العمولات والتحصيل</p><h2>مستحقات النقل</h2></div></div>
         <p className="muted">تُنشأ عمولة 10 دراهم على صاحب البضاعة و20 درهماً على السائق بعد تأكيد التسليم. سجّل التحصيل فقط بعد استلام النقد أو التحقق من الدفع الإلكتروني خارج المنصة.</p>
         {charges.length===0?<p className="empty">لا توجد عمولات مسجلة حالياً.</p>:<div className="admin-grid">{charges.map(ch=><article className="admin-card" key={ch.id}>
@@ -323,7 +361,7 @@ export default function AdminRoom({
         </article>)}</div>}
         <label>مرجع الدفع الإلكتروني<input value={paymentReference} onChange={e=>setPaymentReference(e.target.value)} maxLength={120} placeholder="أدخل المرجع بعد التحقق من التحويل"/></label>
       </section>
-      <section className="admin-section">
+      <section id="owner-audit" className="admin-section">
         <div className="section-heading"><div><p className="eyebrow">الأمان والمساءلة</p><h2>سجل التدقيق</h2></div></div>
         {audit.length===0?<p className="empty">لا توجد أحداث إدارية مسجلة بعد.</p>:<div className="admin-grid">{audit.map(a=><article className="admin-card" key={a.id}>
           <h2>{a.action}</h2><p>{a.target_table??"—"} · {a.target_id??"—"}</p><p className="muted">{new Date(a.created_at).toLocaleString("ar-MA")}</p>
