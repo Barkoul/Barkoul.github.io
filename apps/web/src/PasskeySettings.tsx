@@ -13,7 +13,12 @@ export default function PasskeySettings() {
   const [items, setItems] = useState<PasskeyItem[]>([]);
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState("");
-  const supported = typeof window !== "undefined" && window.isSecureContext && typeof window.PublicKeyCredential !== "undefined";
+  const supported = typeof window !== "undefined" &&
+    typeof navigator !== "undefined" &&
+    window.isSecureContext &&
+    typeof window.PublicKeyCredential !== "undefined" &&
+    typeof navigator.credentials?.get === "function" &&
+    typeof navigator.credentials?.create === "function";
 
   const refresh = useCallback(async () => {
     if (!db) return;
@@ -35,7 +40,7 @@ export default function PasskeySettings() {
   async function register() {
     if (!db || busy) return;
     if (!supported) {
-      setMessage("يلزم متصفح حديث واتصال HTTPS وجهاز يدعم مفاتيح المرور.");
+      setMessage("افتح Barkoul.ma مباشرة في Google Chrome محدّث عبر HTTPS. قد لا تدعم نافذة التصفح داخل بعض التطبيقات مفاتيح المرور.");
       return;
     }
     setBusy(true);
