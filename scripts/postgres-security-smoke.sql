@@ -18,6 +18,7 @@
 \i supabase/migrations/20261120149700_atomic_negotiation_and_document_binding.sql
 \i supabase/migrations/20261121082000_restrict_driver_document_upload_role.sql
 \i supabase/migrations/20261121100000_limit_public_cargo_column_visibility.sql
+\i supabase/migrations/20261202100000_allow_cargo_rebooking_after_trip_cancellation.sql
 
 -- Verify anonymous column-level privacy and client mutation boundaries.
 DO $test$
@@ -408,6 +409,121 @@ BEGIN
 END
 $test$;
 RESET ROLE;
+
+-- A cancelled trip releases its cargo for a replacement agreement.
+INSERT INTO public.cargos(title,origin_city,destination_city,goods_type,truck_type,owner_id,status)
+VALUES ('Rebook after cancellation','Casablanca','Agadir','General','Large truck',
+        '11111111-1111-4111-8111-111111111111','open')
+RETURNING id AS rebooking_cargo_id \gset
+
+SET ROLE authenticated;
+SELECT set_config('request.jwt.claim.sub','22222222-2222-4222-8222-222222222222',false);
+SELECT public.create_negotiation(:rebooking_cargo_id,210,'first assignment') AS first_rebooking_offer \gset
+RESET ROLE;
+
+SET ROLE authenticated;
+SELECT set_config('request.jwt.claim.sub','11111111-1111-4111-8111-111111111111',false);
+SELECT public.respond_to_negotiation(:first_rebooking_offer,true) AS cancelled_trip_id \gset
+RESET ROLE;
+
+SET ROLE authenticated;
+SELECT set_config('request.jwt.claim.sub','22222222-2222-4222-8222-222222222222',false);
+SELECT public.update_trip_progress(:cancelled_trip_id,'cancelled',NULL,NULL);
+RESET ROLE;
+
+DO $test$
+BEGIN
+  IF (SELECT status FROM public.cargos WHERE title='Rebook after cancellation') <> 'open' THEN
+    RAISE EXCEPTION 'cancelling the first trip did not reopen its cargo';
+  END IF;
+  IF (SELECT status FROM public.trips
+      WHERE cargo_id=(SELECT id FROM public.cargos WHERE title='Rebook after cancellation')
+      ORDER BY id LIMIT 1) <> 'cancelled' THEN
+    RAISE EXCEPTION 'the first trip was not retained as cancelled history';
+  END IF;
+  IF EXISTS (
+    SELECT 1 FROM public.commission_charges
+    WHERE trip_id=(SELECT id FROM public.trips
+      WHERE cargo_id=(SELECT id FROM public.cargos WHERE title='Rebook after cancellation')
+      ORDER BY id LIMIT 1)
+  ) THEN
+    RAISE EXCEPTION 'a cancelled trip must not create delivery commissions';
+  END IF;
+END
+$test$;
+
+SET ROLE authenticated;
+SELECT set_config('request.jwt.claim.sub','33333333-3333-4333-8333-333333333333',false);
+SELECT public.create_negotiation(:rebooking_cargo_id,220,'replacement assignment') AS second_rebooking_offer \gset
+RESET ROLE;
+
+SET ROLE authenticated;
+SELECT set_config('request.jwt.claim.sub','11111111-1111-4111-8111-111111111111',false);
+SELECT public.respond_to_negotiation(:second_rebooking_offer,true) AS rebooked_trip_id \gset
+RESET ROLE;
+
+DO $test$
+DECLARE v_cargo_id bigint;
+BEGIN
+  SELECT id INTO v_cargo_id FROM public.cargos WHERE title='Rebook after cancellation';
+  IF (SELECT count(*) FROM public.trips WHERE cargo_id=v_cargo_id) <> 2 THEN
+    RAISE EXCEPTION 'rebooking must preserve the cancelled trip and create a second trip';
+  END IF;
+  IF (SELECT count(*) FROM public.trips WHERE cargo_id=v_cargo_id AND status<>'cancelled') <> 1 THEN
+    RAISE EXCEPTION 'rebooking must leave exactly one active trip';
+  END IF;
+  BEGIN
+    INSERT INTO public.trips(cargo_id,owner_id,driver_id,agreed_price_mad,status)
+    VALUES (v_cargo_id,'11111111-1111-4111-8111-111111111111',
+            '22222222-2222-4222-8222-222222222222',100,'agreed');
+    RAISE EXCEPTION 'a second active trip for the same cargo unexpectedly succeeded';
+  EXCEPTION WHEN unique_violation THEN
+    NULL;
+  END;
+END
+$test$;
+
+SET ROLE authenticated;
+SELECT set_config('request.jwt.claim.sub','11111111-1111-4111-8111-111111111111',false);
+SELECT public.update_trip_progress(:rebooked_trip_id,'loading',NULL,NULL);
+RESET ROLE;
+
+SET ROLE authenticated;
+SELECT set_config('request.jwt.claim.sub','33333333-3333-4333-8333-333333333333',false);
+SELECT public.update_trip_progress(:rebooked_trip_id,'in_transit',NULL,NULL);
+SELECT public.update_trip_progress(:rebooked_trip_id,'delivered',NULL,NULL);
+RESET ROLE;
+
+DO $test$
+DECLARE v_cargo_id bigint; v_cancelled_trip_id bigint; v_rebooked_trip_id bigint;
+BEGIN
+  SELECT id INTO v_cargo_id FROM public.cargos WHERE title='Rebook after cancellation';
+  SELECT id INTO v_cancelled_trip_id FROM public.trips
+    WHERE cargo_id=v_cargo_id AND status='cancelled' ORDER BY id LIMIT 1;
+  SELECT id INTO v_rebooked_trip_id FROM public.trips
+    WHERE cargo_id=v_cargo_id AND status='delivered' ORDER BY id DESC LIMIT 1;
+  IF (SELECT status FROM public.cargos WHERE id=v_cargo_id) <> 'completed' THEN
+    RAISE EXCEPTION 'replacement trip delivery did not complete the cargo';
+  END IF;
+  IF (SELECT count(*) FROM public.commission_charges WHERE trip_id=v_cancelled_trip_id) <> 0 THEN
+    RAISE EXCEPTION 'cancelled trip unexpectedly created commission charges';
+  END IF;
+  IF (SELECT count(*) FROM public.commission_charges WHERE trip_id=v_rebooked_trip_id) <> 2 THEN
+    RAISE EXCEPTION 'replacement delivery must create exactly two commission charges';
+  END IF;
+  IF NOT EXISTS (
+    SELECT 1 FROM public.commission_charges
+    WHERE trip_id=v_rebooked_trip_id AND payer_id='11111111-1111-4111-8111-111111111111'
+      AND payer_role='owner' AND amount_mad=10
+  ) OR NOT EXISTS (
+    SELECT 1 FROM public.commission_charges
+    WHERE trip_id=v_rebooked_trip_id AND payer_id='33333333-3333-4333-8333-333333333333'
+      AND payer_role='driver' AND amount_mad=20
+  ) THEN
+    RAISE EXCEPTION 'replacement delivery commission payers or amounts are incorrect';
+  END IF;
+END
+$test$;
 
 -- Trip contact data is available to participants only after agreement.
 SET ROLE authenticated;
