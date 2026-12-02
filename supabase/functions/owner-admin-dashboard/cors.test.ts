@@ -4,6 +4,8 @@ import {
   ALLOWED_OWNER_DASHBOARD_ORIGINS,
   isAllowedOwnerDashboardOrigin,
   ownerDashboardCorsHeaders,
+  ownerDashboardJsonResponse,
+  ownerDashboardPreflightResponse,
 } from "./cors.ts";
 
 test("allows only the explicitly configured web and Capacitor origins", () => {
@@ -29,6 +31,30 @@ test("rejects lookalike, untrusted, and null-like browser origins", () => {
     assert.equal(isAllowedOwnerDashboardOrigin(origin), false);
     assert.equal(ownerDashboardCorsHeaders(origin)["Access-Control-Allow-Origin"], undefined);
   }
+});
+
+test("OPTIONS preflight returns 204 with the exact allowed origin", async () => {
+  const response = ownerDashboardPreflightResponse("capacitor://localhost");
+  assert.equal(response.status, 204);
+  assert.equal(response.headers.get("Access-Control-Allow-Origin"), "capacitor://localhost");
+  assert.equal(response.headers.get("Access-Control-Allow-Methods"), "POST, OPTIONS");
+  assert.equal(response.headers.get("Vary"), "Origin");
+  assert.equal(await response.text(), "");
+});
+
+test("OPTIONS preflight rejects an untrusted origin", () => {
+  const response = ownerDashboardPreflightResponse("https://attacker.example");
+  assert.equal(response.status, 403);
+  assert.equal(response.headers.get("Access-Control-Allow-Origin"), null);
+});
+
+test("POST JSON responses retain CORS headers without wildcard access", async () => {
+  const response = ownerDashboardJsonResponse({ ok: true }, 200, "https://hadanizakaria08-svg.github.io");
+  assert.equal(response.status, 200);
+  assert.equal(response.headers.get("Access-Control-Allow-Origin"), "https://hadanizakaria08-svg.github.io");
+  assert.equal(response.headers.get("Content-Type"), "application/json; charset=utf-8");
+  assert.equal(response.headers.get("Access-Control-Allow-Origin"), "*", false);
+  assert.deepEqual(await response.json(), { ok: true });
 });
 
 test("does not emit wildcard CORS and varies cached responses by Origin", () => {
