@@ -11,6 +11,9 @@ interface AdminRoomProps {
   profileError: string;
   onRefreshRole: () => void;
   onSignOut: () => void;
+  onSignInWithPasskey: () => void;
+  passkeyBusy: boolean;
+  passkeyMessage: string;
 }
 
 interface DriverDocument { id:number; driver_id:string; document_type:string; storage_path:string; review_status:"pending"|"verified"|"rejected"; uploaded_at:string; }
@@ -29,7 +32,7 @@ const SIGNED_DOCUMENT_URL_TTL_MS = 5 * 60 * 1000;
 const SIGNED_DOCUMENT_URL_CLEAR_MS = SIGNED_DOCUMENT_URL_TTL_MS - 5000;
 
 export default function AdminRoom({
-  user, profileRole, profileLoading, profileError, onRefreshRole, onSignOut
+  user, profileRole, profileLoading, profileError, onRefreshRole, onSignOut, onSignInWithPasskey, passkeyBusy, passkeyMessage
 }: AdminRoomProps) {
   const [requests, setRequests] = useState<RoleRequest[]>([]);
   const [loadingRequests, setLoadingRequests] = useState(false);
@@ -292,7 +295,7 @@ export default function AdminRoom({
     return <main className="admin-gate" dir="rtl"><section className="admin-gate-card">
       <div className="admin-lock" aria-hidden="true">🔒</div><p className="eyebrow">منطقة محمية</p>
       <h1>غرفة المدير</h1><p>هذه المنطقة خاصة بحسابات الإدارة المصرّح لها فقط. سجّل الدخول أولاً.</p>
-      <div className="admin-gate-actions">{homeLink}<a className="button button-primary" href="./#account">تسجيل الدخول</a></div>
+      <div className="admin-gate-actions"><button type="button" className="button button-primary" onClick={onSignInWithPasskey} disabled={passkeyBusy}>{passkeyBusy ? "جارٍ التحقق بالبصمة…" : "الدخول بالبصمة أو مفتاح المرور"}</button>{passkeyMessage && <p className="form-message" role="status">{passkeyMessage}</p>}{homeLink}<a className="button button-light" href="./#account">الدخول بكلمة المرور</a></div>
     </section></main>;
   }
   if (profileLoading) {
