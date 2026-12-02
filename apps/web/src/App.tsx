@@ -388,7 +388,7 @@ export default function App() {
   }, [user?.id, refreshPasskeyStatus]);
 
   async function signInWithPasskey() {
-    if (!db) { setPasskeyMessage("خدمة الحسابات غير متاحة حالياً."); return; }
+    if (!db) { setPasskeyMessage("تعذر تشغيل الدخول بالبصمة لأن إعدادات خدمة الحسابات غير متوفرة في هذه النسخة التجريبية. لم يتم الاتصال بقاعدة بيانات الإنتاج. استخدم الدخول بكلمة المرور من الصفحة الرئيسية إلى حين تجهيز بيئة اختبار آمنة."); return; }
     if (!window.isSecureContext || !("credentials" in navigator) || !("PublicKeyCredential" in window)) {
       setPasskeyMessage("هذا المتصفح لا يدعم مفاتيح المرور هنا. افتح الموقع عبر HTTPS في متصفح حديث.");
       return;
