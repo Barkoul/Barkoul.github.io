@@ -504,3 +504,32 @@ describe("driver document upload is bound to the initiating authenticated sessio
     assert.ok(driverDocumentUpload.includes("operations.removeUploadedObject()"));
   });
 });
+
+const rebookingMigration = await readFile(
+  new URL("../supabase/migrations/20261202100000_allow_cargo_rebooking_after_trip_cancellation.sql", import.meta.url),
+  "utf8"
+);
+const postgresBootstrap = await readFile(
+  new URL("../scripts/postgres-security-bootstrap.sql", import.meta.url),
+  "utf8"
+);
+
+describe("cancelled cargo rebooking", () => {
+  it("replaces the legacy one-trip-ever constraint with one active trip per cargo", () => {
+    assert.ok(postgresBootstrap.includes("CONSTRAINT trips_cargo_id_key UNIQUE (cargo_id)"));
+    assert.ok(rebookingMigration.includes("ALTER TABLE public.trips"));
+    assert.ok(rebookingMigration.includes("DROP CONSTRAINT IF EXISTS trips_cargo_id_key"));
+    assert.ok(rebookingMigration.includes("DROP INDEX IF EXISTS public.trips_cargo_id_key"));
+    assert.match(
+      rebookingMigration,
+      /CREATE UNIQUE INDEX IF NOT EXISTS trips_one_active_per_cargo_idx\\s+ON public\\.trips\\(cargo_id\\)\\s+WHERE status <> 'cancelled'/i
+    );
+  });
+
+  it("runs the rebooking migration in the isolated PostgreSQL integration chain", async () => {
+    const smoke = await readFile(new URL("../scripts/postgres-security-smoke.sql", import.meta.url), "utf8");
+    assert.ok(smoke.includes("20261202100000_allow_cargo_rebooking_after_trip_cancellation.sql"));
+    assert.ok(smoke.includes("Rebook after cancellation"));
+    assert.ok(smoke.includes("replacement delivery must create exactly two commission charges"));
+  });
+});
