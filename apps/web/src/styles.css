@@ -1154,3 +1154,69 @@ input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-vis
 .owner-admin-nav a:hover,.owner-admin-nav a:focus-visible{background:#d8eaff;outline:2px solid #2876c8;outline-offset:2px}
 #owner-overview,#owner-accounts,#owner-users,#owner-requests,#owner-documents,#owner-cargos,#owner-trips,#owner-negotiations,#owner-commissions,#owner-audit{scroll-margin-top:100px}
 @media(max-width:680px){.owner-admin-nav{position:static;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;padding:8px}.owner-admin-nav a{white-space:normal;text-align:center;padding:9px 5px;font-size:11px}}
+
+
+/* 2026-12-02: Owner command-centre redesign, inspired by the approved visual mockup. */
+.admin-shell{min-height:100vh;background:#eef4ff;color:#102c50}
+.admin-topbar{position:sticky;top:0;z-index:20;display:flex;align-items:center;justify-content:space-between;gap:14px;padding:10px 22px;background:#fff;border-bottom:1px solid #d5e4f8;box-shadow:0 4px 18px #123b6810}
+.admin-topbar .brand{font-size:26px;font-weight:1000;color:#073e86}
+.admin-topbar .brand span{color:#0785dc}
+.admin-topbar-actions{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.admin-main{max-width:none;margin:0;padding:18px 310px 28px 20px}
+.owner-admin-nav{position:fixed;z-index:15;top:82px;right:16px;bottom:16px;width:276px;display:flex;flex-direction:column;flex-wrap:nowrap;align-items:stretch;gap:5px;margin:0;padding:14px;border:0;border-radius:18px;background:linear-gradient(180deg,#082f67,#061f45);box-shadow:0 12px 32px #082b5c30;overflow-y:auto}
+.owner-admin-nav:before{content:"🚚  Barkoul.ma";display:block;padding:12px 8px 18px;color:white;font-size:22px;font-weight:1000;text-align:center;border-bottom:1px solid #ffffff30;margin-bottom:8px}
+.owner-admin-nav a{justify-content:flex-start;min-height:46px;padding:10px 13px;border-radius:10px;background:transparent;color:#fff;font-size:14px;font-weight:850}
+.owner-admin-nav a:before{content:"";display:inline-block;width:7px;height:7px;margin-left:10px;border-radius:50%;background:#65b8ff}
+.owner-admin-nav a:hover,.owner-admin-nav a:focus-visible{background:#0878df;color:#fff}
+.owner-dashboard-hero{grid-template-columns:1fr 1.25fr;min-height:150px;padding:18px 22px;border:0;background:linear-gradient(110deg,#eaf4ff,#fff 55%,#d9eaff);box-shadow:0 5px 20px #0d397410}
+.owner-hero-copy h1{font-size:clamp(25px,2.7vw,38px)}
+.owner-admin-welcome{display:inline-flex;gap:8px;align-items:center;margin-top:10px;padding:7px 12px;border-radius:24px;background:#0869cb;color:#fff;font-size:12px}
+.owner-admin-welcome span{color:#5cff9a}
+.owner-hero-vehicles{height:125px}
+.owner-kpi-grid{gap:13px;margin:16px 0}
+.owner-kpi{min-height:104px;border-radius:16px}
+.owner-kpi strong{font-size:28px}
+.owner-dashboard-grid{grid-template-columns:minmax(290px,.95fr) minmax(360px,1.4fr);gap:14px}
+.owner-recent-panel{grid-column:1;grid-row:1}
+.owner-map-panel{grid-column:2;grid-row:1}
+.owner-selected-panel{grid-column:1/-1}
+.owner-panel{padding:14px;border-radius:16px;box-shadow:0 5px 18px #143c6810}
+.owner-panel>header{padding:13px 15px;margin:-14px -14px 12px;border-radius:16px 16px 0 0}
+.owner-panel>header h2{font-size:19px}
+.owner-cargo-row{gap:12px;padding:12px 0}
+.owner-cargo-thumb{width:112px;height:82px;flex:0 0 112px;overflow:hidden;background:#f2f7fd}
+.owner-cargo-thumb img{width:100%;height:100%;object-fit:contain}
+.owner-cargo-info strong{font-size:14px;color:#0a356b}
+.owner-cargo-info small{font-size:11px;line-height:1.6}
+.owner-route-visual{height:330px}
+.owner-selected-panel{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0 18px}
+.owner-selected-panel>header,.owner-selected-panel>p,.owner-selected-panel>.button{grid-column:1/-1}
+.owner-detail-line{font-size:14px;padding:13px 4px}
+.owner-owner-controls{margin-top:16px;padding:20px;border-radius:16px}
+@media(max-width:1050px){
+ .admin-main{padding-right:290px}
+ .owner-dashboard-grid{grid-template-columns:1fr}
+ .owner-recent-panel,.owner-map-panel,.owner-selected-panel{grid-column:1;grid-row:auto}
+}
+@media(max-width:760px){
+ .admin-topbar{position:relative;padding:9px 12px;align-items:flex-start}
+ .admin-topbar .brand{font-size:21px}
+ .admin-topbar-actions{gap:6px}
+ .admin-topbar-actions .admin-session{display:none}
+ .admin-main{padding:12px}
+ .owner-admin-nav{position:static;width:auto;bottom:auto;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin:10px 0;padding:9px;border-radius:14px}
+ .owner-admin-nav:before{grid-column:1/-1;padding:7px;border-bottom:1px solid #ffffff30;margin-bottom:3px}
+ .owner-admin-nav a{min-height:40px;padding:8px 7px;font-size:11px}
+ .owner-dashboard-hero{grid-template-columns:1fr;padding:14px}
+ .owner-hero-vehicles{height:90px}
+ .owner-kpi-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .owner-dashboard-grid{grid-template-columns:1fr}
+ .owner-selected-panel{display:block}
+ .owner-route-visual{height:230px}
+ .owner-cargo-thumb{width:82px;height:72px;flex-basis:82px}
+}
+@media(max-width:390px){
+ .owner-cargo-thumb{width:66px;flex-basis:66px;height:64px}
+ .owner-cargo-info small{font-size:10px}
+ .admin-topbar-actions .button{padding:7px 9px;font-size:11px}
+}
