@@ -53,7 +53,7 @@ test("POST JSON responses retain CORS headers without wildcard access", async ()
   assert.equal(response.status, 200);
   assert.equal(response.headers.get("Access-Control-Allow-Origin"), "https://hadanizakaria08-svg.github.io");
   assert.equal(response.headers.get("Content-Type"), "application/json; charset=utf-8");
-  assert.equal(response.headers.get("Access-Control-Allow-Origin"), "*", false);
+  assert.notEqual(response.headers.get("Access-Control-Allow-Origin"), "*");
   assert.deepEqual(await response.json(), { ok: true });
 });
 
