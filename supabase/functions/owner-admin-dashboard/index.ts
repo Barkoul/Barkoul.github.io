@@ -45,7 +45,7 @@ Deno.serve(async (req: Request) => {
     db.from("trips").select("id,cargo_id,owner_id,driver_id,agreed_price_mad,status,last_latitude,last_longitude,location_updated_at,created_at").order("created_at", { ascending: false }).limit(500),
     db.from("negotiations").select("id,cargo_id,proposer_id,proposed_price_mad,message,status,created_at").order("created_at", { ascending: false }).limit(500),
     db.from("commission_charges").select("id,trip_id,payer_id,payer_role,amount_mad,status,payment_method,payment_reference,paid_at,created_at").order("created_at", { ascending: false }).limit(500),
-    db.from("driver_documents").select("id,driver_id,document_type,review_status,uploaded_at").order("uploaded_at", { ascending: false }).limit(500),
+    db.from("driver_documents").select("id,driver_id,document_type,storage_path,review_status,uploaded_at").order("uploaded_at", { ascending: false }).limit(500),
     db.from("profile_role_requests").select("id,user_id,requested_role,status,created_at,reviewed_at,reviewed_by").order("created_at", { ascending: false }).limit(500),
     db.from("admin_audit_log").select("id,admin_id,action,target_table,target_id,created_at").order("created_at", { ascending: false }).limit(200),
   ]);
