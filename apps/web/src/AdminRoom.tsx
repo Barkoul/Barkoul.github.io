@@ -210,8 +210,9 @@ export default function AdminRoom({
     <main className="admin-main">
       <section className="owner-dashboard-hero">
         <div className="owner-hero-copy">
-          <p className="eyebrow">لوحة التحكم الشاملة</p><h1>غرفة المدير <span aria-hidden="true">👑</span></h1>
-          <p>مركز مراقبة Barkoul.ma وإدارة عمليات النقل في المغرب</p>
+          <p className="eyebrow">لوحة التحكم الشاملة</p><h1>لوحة المدير الرئيسية <span aria-hidden="true">👑</span></h1>
+          <p>مرحباً بك في مركز إدارة Barkoul.ma — جميع العمليات في مكان واحد</p>
+          <strong className="owner-admin-welcome">المدير: مالك المنصة <span>●</span></strong>
         </div>
         <div className="owner-hero-vehicles" aria-label="مركبات النقل">
           <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/f/f1/Volvo_FH_%282024%29.jpg/960px-Volvo_FH_%282024%29.jpg" alt="شاحنة كبيرة"/>
@@ -234,7 +235,7 @@ export default function AdminRoom({
         <article className="owner-panel owner-recent-panel">
           <header><h2>آخر الشحنات</h2><span>🚛</span></header>
           {adminCargos.length === 0 ? <p className="empty">لا توجد شحنات مسجلة حالياً.</p> : adminCargos.slice(0,5).map(cargo => <div className="owner-cargo-row" key={cargo.id}>
-            <div className="owner-cargo-thumb">🚚</div><div className="owner-cargo-info"><strong>{cargo.title}</strong><small>{cargo.origin_city} ← {cargo.destination_city}</small><small>الحالة: {cargo.status}</small></div><bdi>#{cargo.id}</bdi>
+            <div className="owner-cargo-thumb"><img src={/حافلة|bus/i.test(cargo.truck_type ?? "") ? "https://upload.wikimedia.org/wikipedia/commons/6/67/Irizar_i6.jpg" : /صغيرة|متوسطة|small|medium/i.test(cargo.truck_type ?? "") ? "https://upload.wikimedia.org/wikipedia/commons/thumb/b/bb/2024_Isuzu_NPR-HD_Box_Truck_in_Mineral_White%2C_front_left%2C_2026-05-09.jpg/960px-2024_Isuzu_NPR-HD_Box_Truck_in_Mineral_White%2C_front_left%2C_2026-05-09.jpg" : "https://upload.wikimedia.org/wikipedia/commons/thumb/f/f1/Volvo_FH_%282024%29.jpg/960px-Volvo_FH_%282024%29.jpg"} alt={cargo.truck_type ?? "شاحنة"} /></div><div className="owner-cargo-info"><strong>{cargo.title}</strong><small>{cargo.origin_city} ← {cargo.destination_city}</small><small>الزبون: {cargo.owner?.full_name ?? "غير مربوط"} · المركبة: {cargo.truck_type ?? "غير محددة"}</small><small>الوزن: {cargo.weight_text ?? "—"} · السعر: {cargo.offered_price_mad ?? "—"} درهم</small><small>الحالة: {cargo.status}</small></div><bdi>#{cargo.id}</bdi>
           </div>)}
           <a className="button button-light" href="#owner-cargos">عرض جميع الشحنات</a>
         </article>
@@ -245,7 +246,7 @@ export default function AdminRoom({
             <span className="owner-city owner-city-casa">الدار البيضاء</span><span className="owner-city owner-city-tanger">طنجة</span><span className="owner-city owner-city-marrakech">مراكش</span>
             <svg viewBox="0 0 600 320" preserveAspectRatio="none" aria-hidden="true"><path d="M160 238 C205 205 218 165 290 158 S360 100 390 55" fill="none" stroke="#ffd12b" strokeWidth="6" strokeLinecap="round" strokeDasharray="10 8"/></svg>
           </div>
-          <small className="owner-map-note">رسم توضيحي فقط؛ لا يعرض تتبع GPS حياً في هذه النسخة.</small>
+          <small className="owner-map-note">المسارات هنا توضيحية؛ لا يتم عرض موقع حي إلا عند توفر إحداثيات GPS فعلية.</small>
         </article>
         <article className="owner-panel owner-selected-panel">
           <header><h2>تفاصيل الشحنات والعمليات</h2><span>🔎</span></header>
