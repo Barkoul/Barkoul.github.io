@@ -1146,3 +1146,11 @@ input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-vis
 #owner-cargos{scroll-margin-top:16px}#owner-account-control-title{scroll-margin-top:16px}
 @media(max-width:1000px){.owner-dashboard-grid{grid-template-columns:1fr 1.4fr}.owner-selected-panel{grid-column:1/-1}}
 @media(max-width:680px){.owner-dashboard-hero{grid-template-columns:1fr;padding:14px}.owner-hero-vehicles{height:85px}.owner-kpi-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.owner-kpi{min-height:82px;padding:10px}.owner-kpi strong{font-size:20px}.owner-dashboard-grid{grid-template-columns:1fr}.owner-selected-panel{grid-column:auto}.owner-route-visual{height:210px}.owner-owner-controls{align-items:flex-start;flex-direction:column}.admin-main{padding:12px}}
+
+
+/* Owner dashboard: ten responsive navigation destinations */
+.owner-admin-nav{position:sticky;top:8px;z-index:5;display:flex;flex-wrap:wrap;gap:7px;margin:12px 0 18px;padding:10px;border:1px solid #d7e4f3;border-radius:14px;background:rgba(255,255,255,.96);box-shadow:0 8px 24px rgba(16,48,88,.08);backdrop-filter:blur(12px)}
+.owner-admin-nav a{display:inline-flex;align-items:center;justify-content:center;padding:8px 12px;border-radius:9px;background:#edf4fc;color:#123c70;text-decoration:none;font-size:12px;font-weight:850;white-space:nowrap}
+.owner-admin-nav a:hover,.owner-admin-nav a:focus-visible{background:#d8eaff;outline:2px solid #2876c8;outline-offset:2px}
+#owner-overview,#owner-accounts,#owner-users,#owner-requests,#owner-documents,#owner-cargos,#owner-trips,#owner-negotiations,#owner-commissions,#owner-audit{scroll-margin-top:100px}
+@media(max-width:680px){.owner-admin-nav{position:static;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;padding:8px}.owner-admin-nav a{white-space:normal;text-align:center;padding:9px 5px;font-size:11px}}
