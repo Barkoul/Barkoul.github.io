@@ -14,8 +14,17 @@ test("allows only the explicitly configured web and Capacitor origins", () => {
     "capacitor://localhost",
     "http://localhost",
     "https://localhost",
+    "http://localhost:5173",
+    "http://tauri.localhost",
   ]);
   for (const origin of ALLOWED_OWNER_DASHBOARD_ORIGINS) {
+    assert.equal(isAllowedOwnerDashboardOrigin(origin), true);
+    assert.equal(ownerDashboardCorsHeaders(origin)["Access-Control-Allow-Origin"], origin);
+  }
+});
+
+test("allows the configured Tauri development and Windows production origins", () => {
+  for (const origin of ["http://localhost:5173", "http://tauri.localhost"]) {
     assert.equal(isAllowedOwnerDashboardOrigin(origin), true);
     assert.equal(ownerDashboardCorsHeaders(origin)["Access-Control-Allow-Origin"], origin);
   }
