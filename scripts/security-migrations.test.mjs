@@ -522,7 +522,7 @@ describe("cancelled cargo rebooking", () => {
     assert.ok(rebookingMigration.includes("DROP INDEX IF EXISTS public.trips_cargo_id_key"));
     assert.match(
       rebookingMigration,
-      /CREATE UNIQUE INDEX IF NOT EXISTS trips_one_active_per_cargo_idx\\s+ON public\\.trips\\(cargo_id\\)\\s+WHERE status <> 'cancelled'/i
+      /CREATE UNIQUE INDEX IF NOT EXISTS trips_one_active_per_cargo_idx\s+ON public\.trips\(cargo_id\)\s+WHERE status <> 'cancelled'/i
     );
   });
 
