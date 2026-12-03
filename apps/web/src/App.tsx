@@ -4,6 +4,7 @@ import { getCurrentProfileRole, getSupabase, listOpenCargos, publishCargo } from
 import AdminRoom from "./AdminRoom";
 import Workspace from "./Workspace";
 import { isPasswordBreached, meetsBarkoulPasswordPolicy } from "./security/pwned-password";
+import { authErrorMessage, clearAuthCooldown, getAuthCooldownRemaining, isAuthRateLimitError, startAuthCooldown } from "./security/auth-guard";
 
 const initialDraft: CargoDraft = {
   title: "", origin_city: "", destination_city: "", goods_type: "",
@@ -148,18 +149,7 @@ function passkeyErrorMessage(error: unknown): string {
   return "تعذر إتمام مفتاح المرور. استخدم البريد وكلمة المرور مؤقتاً. إذا استمر الخطأ، سجّل مفتاحاً جديداً على نطاق Barkoul.ma الحالي بعد ضبط إعدادات WebAuthn.";
 }
 
-function authErrorMessage(error: unknown): string {
-  const authError = error as { code?: string; message?: string; status?: number };
-  const code = String(authError?.code ?? "").toLowerCase();
-  const message = String(authError?.message ?? "").toLowerCase();
-  if (code === "invalid_credentials" || code === "invalid_login_credentials") return "البريد الإلكتروني أو كلمة المرور غير صحيحة.";
-  if (code === "email_not_confirmed") return "يجب تأكيد البريد الإلكتروني قبل تسجيل الدخول. تحقق من صندوق الوارد والرسائل غير المرغوب فيها.";
-  if (code === "user_already_exists" || code === "email_exists") return "هذا البريد مسجل بالفعل. اختر تسجيل الدخول بدلاً من إنشاء حساب جديد.";
-  if (code === "weak_password" || message.includes("password should be")) return "كلمة المرور لا تستوفي شروط الأمان. استخدم كلمة مرور أقوى.";
-  if (code === "over_email_send_rate_limit" || code === "too_many_requests" || authError?.status === 429) return "تم تجاوز عدد المحاولات المسموح مؤقتاً. انتظر قليلاً ثم حاول مجدداً.";
-  if (message.includes("failed to fetch") || message.includes("network") || message.includes("timeout")) return "تعذر الاتصال بخدمة الحسابات. تحقق من الإنترنت وحاول مجدداً.";
-  return "تعذر إتمام العملية. راجع البريد وكلمة المرور وحالة الاتصال، ثم حاول مجدداً.";
-}
+
 
 function BrandTruck() {
   return <svg className="brand-truck" viewBox="0 0 180 108" role="img" aria-label="شاحنة Barkoul.ma" focusable="false">
@@ -189,6 +179,12 @@ function MoroccoMark() {
 
 export default function App() {
   useEffect(() => { window.dispatchEvent(new Event("barkoul:app-ready")); }, []);
+  useEffect(() => {
+    if (!authCooldownUntil) return;
+    const delay = Math.max(0, authCooldownUntil - Date.now());
+    const timeout = window.setTimeout(() => setAuthCooldownUntil(0), delay);
+    return () => window.clearTimeout(timeout);
+  }, [authCooldownUntil]);
   const db = getSupabase();
   const [cargos, setCargos] = useState<Cargo[]>([]);
   const [loading, setLoading] = useState(true);
@@ -204,6 +200,7 @@ export default function App() {
   const [password, setPassword] = useState("");
   const [authMode, setAuthMode] = useState<"login"|"signup">("login");
   const [authMessage, setAuthMessage] = useState("");
+  const [authCooldownUntil, setAuthCooldownUntil] = useState(0);
   const [passkeyMessage, setPasskeyMessage] = useState("");
   const [passkeyBusy, setPasskeyBusy] = useState(false);
   const [passkeyStatus, setPasskeyStatus] = useState<"checking" | "registered" | "none" | "error">("checking");
@@ -359,6 +356,12 @@ export default function App() {
   async function submitAuth(event: FormEvent) {
     event.preventDefault();
     if (!db) return;
+    const cooldownMs = getAuthCooldownRemaining(email);
+    if (cooldownMs > 0) {
+      setAuthCooldownUntil(Date.now() + cooldownMs);
+      setAuthMessage("تم إيقاف المحاولة مؤقتاً لحماية الحساب. انتظر انتهاء المهلة قبل إعادة المحاولة؛ لا حاجة لتكرار الضغط.");
+      return;
+    }
     setBusy(true);
     setAuthMessage("");
     try {
@@ -383,6 +386,8 @@ export default function App() {
         ? await db.auth.signInWithPassword({ email: email.trim(), password })
         : await db.auth.signUp({ email: email.trim(), password, options: { data: { full_name: fullName.trim() } } });
       if (result.error) throw result.error;
+      clearAuthCooldown(email);
+      setAuthCooldownUntil(0);
       setPassword("");
       const authenticatedUser = result.data.session?.user;
       if (authenticatedUser) {
@@ -399,7 +404,13 @@ export default function App() {
       }
       setAuthMessage("تم إنشاء الحساب. تحقق من بريدك الإلكتروني لإكمال التسجيل والدخول.");
     } catch (error) {
-      setAuthMessage(authErrorMessage(error));
+      if (isAuthRateLimitError(error)) {
+        const until = startAuthCooldown(email);
+        setAuthCooldownUntil(until);
+        setAuthMessage("وصلت خدمة الحسابات إلى حد المحاولات المؤقت. أوقفنا إعادة المحاولة لمدة دقيقة لتجنب تمديد المهلة.");
+      } else {
+        setAuthMessage(authErrorMessage(error));
+      }
     } finally {
       setBusy(false);
     }
@@ -505,6 +516,12 @@ export default function App() {
 
   async function sendPasswordReset() {
     if (!db || !email.trim()) { setAuthMessage("أدخل بريدك الإلكتروني أولاً."); return; }
+    const cooldownMs = getAuthCooldownRemaining(email);
+    if (cooldownMs > 0) {
+      setAuthCooldownUntil(Date.now() + cooldownMs);
+      setAuthMessage("تم إيقاف إرسال رسائل الاستعادة مؤقتاً لحماية الحساب. انتظر انتهاء المهلة قبل طلب رسالة جديدة.");
+      return;
+    }
     setBusy(true); setAuthMessage("");
     try {
       // Keep the recovery marker in the query string; Supabase owns the URL hash
@@ -515,9 +532,18 @@ export default function App() {
       recoveryUrl.searchParams.set("auth", "recovery");
       const { error } = await db.auth.resetPasswordForEmail(email.trim(), { redirectTo: recoveryUrl.toString() });
       if (error) throw error;
+      clearAuthCooldown(email);
+      setAuthCooldownUntil(0);
       setAuthMessage("إذا كان البريد مسجلاً، فستصلك رسالة لإعادة تعيين كلمة المرور.");
-    } catch (error) { setAuthMessage(authErrorMessage(error)); }
-    finally { setBusy(false); }
+    } catch (error) {
+      if (isAuthRateLimitError(error)) {
+        const until = startAuthCooldown(email);
+        setAuthCooldownUntil(until);
+        setAuthMessage("وصلنا إلى حد إرسال الرسائل المؤقت. انتظر دقيقة قبل طلب رابط جديد، واستخدم أحدث رسالة وصلتك فقط.");
+      } else {
+        setAuthMessage(authErrorMessage(error));
+      }
+    } finally { setBusy(false); }
   }
 
   async function submitCargo(event: FormEvent) {
@@ -579,7 +605,7 @@ export default function App() {
               {!resetMode && authMode === "signup" && <label>الاسم الكامل<input required maxLength={100} value={fullName} onChange={e=>setFullName(e.target.value)} autoComplete="name"/></label>}
               {!recoveryMode && <label>البريد الإلكتروني<input type="email" required value={email} onChange={e=>setEmail(e.target.value)} autoComplete="email"/></label>}
               {recoveryMode ? <><label>كلمة المرور الجديدة<input type="password" minLength={12} required value={password} onChange={e=>setPassword(e.target.value)} autoComplete="new-password"/></label><label>تأكيد كلمة المرور الجديدة<input type="password" minLength={12} required value={confirmPassword} onChange={e=>setConfirmPassword(e.target.value)} autoComplete="new-password"/></label></> : !resetMode && <label>كلمة المرور<input type="password" minLength={authMode === "signup" ? 12 : 6} required value={password} onChange={e=>setPassword(e.target.value)} autoComplete={authMode==="login"?"current-password":"new-password"}/></label>}
-              <button className="button button-primary" disabled={busy || !db}>{busy?"جارٍ التنفيذ…":recoveryMode?"حفظ كلمة المرور الجديدة":resetMode?"إرسال رابط الاستعادة":authMode==="login"?"تسجيل الدخول":"إنشاء حساب"}</button>
+              <button className="button button-primary" disabled={busy || !db || Date.now() < authCooldownUntil}>{busy?"جارٍ التنفيذ…":Date.now() < authCooldownUntil?"انتظر انتهاء المهلة":recoveryMode?"حفظ كلمة المرور الجديدة":resetMode?"إرسال رابط الاستعادة":authMode==="login"?"تسجيل الدخول":"إنشاء حساب"}</button>
               {!recoveryMode && !resetMode && authMode === "login" && <button type="button" className="button button-outline" disabled={passkeyBusy || !db} onClick={()=>void signInWithPasskey()}>{passkeyBusy?"جارٍ التحقق…":"الدخول بالبصمة أو مفتاح المرور"}</button>}
               {passkeyMessage && <p className="form-message" role="status">{passkeyMessage}</p>}
               {!recoveryMode && !resetMode && authMode==="login" && <button type="button" className="text-button" onClick={()=>{setResetMode(true);setAuthMessage("");}}>نسيت كلمة المرور؟</button>}
