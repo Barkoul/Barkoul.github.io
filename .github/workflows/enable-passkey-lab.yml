@@ -1,6 +1,9 @@
 name: Enable Passkeys for isolated Barkoul lab
 
 on:
+  push:
+    branches:
+      - feat/passkey-lab-isolated-2026-12-03
   workflow_dispatch:
 
 permissions:
