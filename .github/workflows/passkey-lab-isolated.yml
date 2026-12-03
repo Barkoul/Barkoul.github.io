@@ -1,0 +1,28 @@
+name: Isolated passkey lab
+
+on:
+  push:
+    branches:
+      - feat/passkey-lab-isolated-2026-12-03
+  pull_request:
+    branches:
+      - main
+
+permissions:
+  contents: read
+
+concurrency:
+  group: isolated-passkey-lab-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  capability-tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Test isolated WebAuthn capability and RP origin checks
+        run: node --test labs/passkey/passkey-capabilities.test.mjs
