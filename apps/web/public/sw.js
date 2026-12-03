@@ -13,7 +13,7 @@ function isCacheableShellResponse(response) {
   if (!response.ok || response.type !== "basic") return false;
   const cacheControl = response.headers?.get("Cache-Control")?.toLowerCase() || "";
   const vary = response.headers?.get("Vary")?.trim() || "";
-  if (/\\b(?:private|no-store|no-cache)\\b/.test(cacheControl)) return false;
+  if (/\b(?:private|no-store|no-cache)\b/.test(cacheControl)) return false;
   if (vary === "*" || response.headers?.get("Set-Cookie")) return false;
   const contentType = response.headers?.get("Content-Type")?.toLowerCase() || "";
   return contentType.includes("text/html");
