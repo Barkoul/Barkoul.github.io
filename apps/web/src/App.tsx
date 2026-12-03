@@ -538,7 +538,7 @@ export default function App() {
           <h1>أنشر شحنتك</h1>
           <p>أدخل تفاصيل الشحنة ليتعرف عليها السائقون ويقدموا لك عروض النقل المناسبة.</p>
         </div>
-        {!user ? (
+        {(!user || recoveryMode) ? (
           <section className="section split publish-account" id="publish-account">
             <div><p className="eyebrow">خطوة واحدة قبل النشر</p><h2>{recoveryMode ? "تعيين كلمة مرور جديدة" : resetMode ? "استعادة كلمة المرور" : authMode === "login" ? "مرحباً بعودتك" : "أنشئ حسابك"}</h2><p className="muted">سجّل الدخول أو أنشئ حساباً جديداً، ثم ستظهر لك استمارة نشر الشحنة هنا مباشرة.</p></div>
             <form className="form-card" onSubmit={recoveryMode ? (e)=>{e.preventDefault();void completePasswordReset();} : resetMode ? (e)=>{e.preventDefault();void sendPasswordReset();} : submitAuth}>
@@ -623,7 +623,7 @@ export default function App() {
             </div>
           </div>
           <section className="approved-login-card" id="entry-account" aria-labelledby="entry-account-title">
-            {user ? <div className="entry-signed-in">
+            {user && !recoveryMode ? <div className="entry-signed-in">
               <p className="eyebrow">مرحباً بعودتك</p><h2 id="entry-account-title">أنت مسجل الدخول بالفعل</h2>
               {passkeyStatus === "checking" && <p className="form-message" role="status">جارٍ التحقق من مفاتيح المرور المسجّلة…</p>}
               {passkeyStatus === "registered" && <><p className="form-message" role="status">مفتاح المرور مسجّل لهذا الحساب. لاختبار البصمة، سجّل الخروج أولاً ثم اختر «الدخول بالبصمة أو مفتاح المرور».</p><button type="button" className="button button-outline" disabled={passkeyBusy || !db} onClick={async()=>{setPasskeyBusy(true);setPasskeyMessage("");try{const {error}=await db!.auth.signOut();if(error)throw error;setUser(null);setPasskeyStatus("none");setAuthMode("login");setPasskeyMessage("تم تسجيل الخروج. اختر الآن «الدخول بالبصمة أو مفتاح المرور» لإعادة الدخول.");}catch{setPasskeyMessage("تعذر تسجيل الخروج بأمان. حدّث الصفحة وحاول مجدداً.");}finally{setPasskeyBusy(false);}}}>{passkeyBusy?"جارٍ التنفيذ…":"تسجيل الخروج ثم اختبار الدخول بالبصمة"}</button></>}
