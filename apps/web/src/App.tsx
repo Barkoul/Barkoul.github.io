@@ -179,12 +179,6 @@ function MoroccoMark() {
 
 export default function App() {
   useEffect(() => { window.dispatchEvent(new Event("barkoul:app-ready")); }, []);
-  useEffect(() => {
-    if (!authCooldownUntil) return;
-    const delay = Math.max(0, authCooldownUntil - Date.now());
-    const timeout = window.setTimeout(() => setAuthCooldownUntil(0), delay);
-    return () => window.clearTimeout(timeout);
-  }, [authCooldownUntil]);
   const db = getSupabase();
   const [cargos, setCargos] = useState<Cargo[]>([]);
   const [loading, setLoading] = useState(true);
@@ -201,6 +195,12 @@ export default function App() {
   const [authMode, setAuthMode] = useState<"login"|"signup">("login");
   const [authMessage, setAuthMessage] = useState("");
   const [authCooldownUntil, setAuthCooldownUntil] = useState(0);
+  useEffect(() => {
+    if (!authCooldownUntil) return;
+    const delay = Math.max(0, authCooldownUntil - Date.now());
+    const timeout = window.setTimeout(() => setAuthCooldownUntil(0), delay);
+    return () => window.clearTimeout(timeout);
+  }, [authCooldownUntil]);
   const [passkeyMessage, setPasskeyMessage] = useState("");
   const [passkeyBusy, setPasskeyBusy] = useState(false);
   const [passkeyStatus, setPasskeyStatus] = useState<"checking" | "registered" | "none" | "error">("checking");
