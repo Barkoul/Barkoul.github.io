@@ -39,6 +39,7 @@ export async function buildApp({ watch = false } = {}) {
   await fs.mkdir(path.join(dist, "assets"), { recursive: true });
   await fs.cp(path.join(web, "public"), dist, { recursive: true, force: true });
   await fs.copyFile(path.join(web, "index.html"), path.join(dist, "index.html"));
+  await fs.copyFile(path.join(web, "admin.html"), path.join(dist, "admin.html"));
 
   const context = await esbuild.context({
     absWorkingDir: root,
