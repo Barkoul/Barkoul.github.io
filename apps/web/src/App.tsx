@@ -243,6 +243,16 @@ export default function App() {
         return;
       }
       setUser(data.session?.user ? {id:data.session.user.id} : null);
+      // Keep an explicit recovery marker so the screen still opens if the auth event
+      // is emitted before React subscribes to onAuthStateChange.
+      if (window.location.hash === "#recovery") {
+        setRecoveryMode(true);
+        setResetMode(false);
+        setAuthMode("login");
+        setAuthMessage(data.session
+          ? "أنشئ كلمة مرور جديدة لحسابك."
+          : "رابط الاستعادة غير صالح أو انتهت صلاحيته. اطلب رابطاً جديداً.");
+      }
     }).catch(() => {
       if (alive) setAuthMessage("تعذر الاتصال بخدمة تسجيل الدخول. تحقق من الاتصال ثم أعد المحاولة.");
     });
@@ -469,6 +479,7 @@ export default function App() {
       setConfirmPassword("");
       setRecoveryMode(false);
       setResetMode(false);
+      if (window.location.hash === "#recovery") window.history.replaceState({}, document.title, window.location.pathname + window.location.search);
       setAuthMessage("تم تغيير كلمة المرور بنجاح. سجّل الدخول الآن بكلمة المرور الجديدة.");
     } catch (error) {
       setAuthMessage(authErrorMessage(error));
@@ -479,7 +490,8 @@ export default function App() {
     if (!db || !email.trim()) { setAuthMessage("أدخل بريدك الإلكتروني أولاً."); return; }
     setBusy(true); setAuthMessage("");
     try {
-      const { error } = await db.auth.resetPasswordForEmail(email.trim(), { redirectTo: window.location.origin + window.location.pathname });
+      const recoveryRedirect = window.location.origin + window.location.pathname + "#recovery";
+      const { error } = await db.auth.resetPasswordForEmail(email.trim(), { redirectTo: recoveryRedirect });
       if (error) throw error;
       setAuthMessage("إذا كان البريد مسجلاً، فستصلك رسالة لإعادة تعيين كلمة المرور.");
     } catch (error) { setAuthMessage(authErrorMessage(error)); }
@@ -549,7 +561,7 @@ export default function App() {
               {!recoveryMode && !resetMode && authMode === "login" && <button type="button" className="button button-outline" disabled={passkeyBusy || !db} onClick={()=>void signInWithPasskey()}>{passkeyBusy?"جارٍ التحقق…":"الدخول بالبصمة أو مفتاح المرور"}</button>}
               {passkeyMessage && <p className="form-message" role="status">{passkeyMessage}</p>}
               {!recoveryMode && !resetMode && authMode==="login" && <button type="button" className="text-button" onClick={()=>{setResetMode(true);setAuthMessage("");}}>نسيت كلمة المرور؟</button>}
-              <button type="button" className="text-button" onClick={()=>{if(recoveryMode || resetMode){setRecoveryMode(false);setResetMode(false);setPassword("");setConfirmPassword("");setAuthMode("login");}else{setAuthMode(authMode==="login"?"signup":"login");}setAuthMessage("");}}>{recoveryMode?"العودة إلى تسجيل الدخول":resetMode?"العودة إلى الدخول":authMode==="login"?"ليس لديك حساب؟ أنشئ حساباً":"لديك حساب؟ سجل الدخول"}</button>
+              <button type="button" className="text-button" onClick={()=>{if(recoveryMode || resetMode){setRecoveryMode(false);setResetMode(false);setPassword("");setConfirmPassword("");setAuthMode("login");if(window.location.hash === "#recovery") window.history.replaceState({}, document.title, window.location.pathname + window.location.search);}else{setAuthMode(authMode==="login"?"signup":"login");}setAuthMessage("");}}>{recoveryMode?"العودة إلى تسجيل الدخول":resetMode?"العودة إلى الدخول":authMode==="login"?"ليس لديك حساب؟ أنشئ حساباً":"لديك حساب؟ سجل الدخول"}</button>
               {authMessage && <p className="form-message" role="status">{authMessage}</p>}
             </form>
           </section>
