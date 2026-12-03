@@ -39,6 +39,12 @@ export async function buildApp({ watch = false } = {}) {
   await fs.mkdir(path.join(dist, "assets"), { recursive: true });
   await fs.cp(path.join(web, "public"), dist, { recursive: true, force: true });
   await fs.copyFile(path.join(web, "index.html"), path.join(dist, "index.html"));
+  // Ship the isolated Passkey Lab as a separate noindex route in preview builds.
+  const passkeyLabDist = path.join(dist, "labs", "passkey");
+  await fs.mkdir(passkeyLabDist, { recursive: true });
+  for (const file of ["index.html", "app.js"]) {
+    await fs.copyFile(path.join(root, "labs", "passkey", file), path.join(passkeyLabDist, file));
+  }
 
   const context = await esbuild.context({
     absWorkingDir: root,

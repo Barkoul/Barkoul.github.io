@@ -1,0 +1,37 @@
+name: Isolated passkey lab
+
+on:
+  push:
+    branches:
+      - feat/passkey-lab-isolated-2026-12-03
+  pull_request:
+    branches:
+      - main
+
+permissions:
+  contents: read
+
+concurrency:
+  group: isolated-passkey-lab-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  capability-tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+      - name: Install locked dependencies
+        run: npm ci --ignore-scripts
+      - name: Test isolated WebAuthn capability and RP origin checks
+        run: node --test labs/passkey/passkey-capabilities.test.mjs
+      - name: Type-check application
+        run: npm run typecheck
+      - name: Build application and isolated lab page
+        run: npm run build
+      - name: Verify lab page was included in build output
+        run: test -s apps/web/dist/labs/passkey/index.html && test -s apps/web/dist/labs/passkey/app.js
