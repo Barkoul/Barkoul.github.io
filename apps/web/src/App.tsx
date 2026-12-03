@@ -108,6 +108,21 @@ function categoryArtwork(kind: "cans" | "plastic" | "paper" | "appliances" | "tr
 }
 
 
+function hasRecoveryMarker(): boolean {
+  const query = new URLSearchParams(window.location.search);
+  const hash = new URLSearchParams(window.location.hash.replace(/^#/, ""));
+  return query.get("auth") === "recovery"
+    || window.location.hash === "#recovery"
+    || hash.get("type") === "recovery";
+}
+
+function clearRecoveryMarker(): void {
+  const url = new URL(window.location.href);
+  url.searchParams.delete("auth");
+  url.hash = "";
+  window.history.replaceState({}, document.title, url.pathname + url.search);
+}
+
 const todayLocal = () => {
   const now = new Date();
   return [now.getFullYear(), String(now.getMonth()+1).padStart(2,"0"), String(now.getDate()).padStart(2,"0")].join("-");
@@ -243,9 +258,10 @@ export default function App() {
         return;
       }
       setUser(data.session?.user ? {id:data.session.user.id} : null);
-      // Keep an explicit recovery marker so the screen still opens if the auth event
-      // is emitted before React subscribes to onAuthStateChange.
-      if (window.location.hash === "#recovery") {
+      // Read the query marker as well as Supabase's recovery hash. Supabase may
+      // append access_token/type parameters to the hash, so hash === "#recovery"
+      // alone is not reliable.
+      if (hasRecoveryMarker()) {
         setRecoveryMode(true);
         setResetMode(false);
         setAuthMode("login");
@@ -479,7 +495,7 @@ export default function App() {
       setConfirmPassword("");
       setRecoveryMode(false);
       setResetMode(false);
-      if (window.location.hash === "#recovery") window.history.replaceState({}, document.title, window.location.pathname + window.location.search);
+      clearRecoveryMarker();
       setAuthMessage("تم تغيير كلمة المرور بنجاح. سجّل الدخول الآن بكلمة المرور الجديدة.");
     } catch (error) {
       setAuthMessage(authErrorMessage(error));
@@ -490,8 +506,12 @@ export default function App() {
     if (!db || !email.trim()) { setAuthMessage("أدخل بريدك الإلكتروني أولاً."); return; }
     setBusy(true); setAuthMessage("");
     try {
-      const recoveryRedirect = window.location.origin + window.location.pathname + "#recovery";
-      const { error } = await db.auth.resetPasswordForEmail(email.trim(), { redirectTo: recoveryRedirect });
+      // Keep the recovery marker in the query string; Supabase owns the URL hash
+      // for access tokens and may replace a custom hash fragment during callback.
+      const recoveryUrl = new URL(window.location.href);
+      recoveryUrl.searchParams.set("auth", "recovery");
+      recoveryUrl.hash = "";
+      const { error } = await db.auth.resetPasswordForEmail(email.trim(), { redirectTo: recoveryUrl.toString() });
       if (error) throw error;
       setAuthMessage("إذا كان البريد مسجلاً، فستصلك رسالة لإعادة تعيين كلمة المرور.");
     } catch (error) { setAuthMessage(authErrorMessage(error)); }
@@ -653,7 +673,7 @@ export default function App() {
                 {!recoveryMode && !resetMode && authMode === "login" && <button type="button" className="button button-outline" disabled={passkeyBusy || !db} onClick={()=>void signInWithPasskey()}>{passkeyBusy?"جارٍ التحقق…":"الدخول بالبصمة أو مفتاح المرور"}</button>}
                 {passkeyMessage && <p className="form-message" role="status">{passkeyMessage}</p>}
                 {!recoveryMode && !resetMode && authMode==="login" && <button type="button" className="approved-reset-button" onClick={()=>{setResetMode(true);setAuthMessage("");}}>نسيت كلمة المرور؟</button>}
-                <button type="button" className="text-button" onClick={()=>{if(recoveryMode || resetMode){setRecoveryMode(false);setResetMode(false);setPassword("");setConfirmPassword("");setAuthMode("login");}else{setAuthMode(authMode==="login"?"signup":"login");}setAuthMessage("");}}>{recoveryMode?"العودة إلى تسجيل الدخول":resetMode?"العودة إلى الدخول":authMode==="login"?"ليس لديك حساب؟ أنشئ حساباً":"لديك حساب؟ سجل الدخول"}</button>
+                <button type="button" className="text-button" onClick={()=>{if(recoveryMode || resetMode){if(recoveryMode) clearRecoveryMarker();setRecoveryMode(false);setResetMode(false);setPassword("");setConfirmPassword("");setAuthMode("login");}else{setAuthMode(authMode==="login"?"signup":"login");}setAuthMessage("");}}>{recoveryMode?"العودة إلى تسجيل الدخول":resetMode?"العودة إلى الدخول":authMode==="login"?"ليس لديك حساب؟ أنشئ حساباً":"لديك حساب؟ سجل الدخول"}</button>
                 {authMessage && <p className="form-message" role="status">{authMessage}</p>}
               </form>
               <div className="approved-login-social"><span>أو تابعنا على وسائل التواصل الاجتماعي</span><div className="social-links"><a href="https://wa.me/" aria-label="واتساب">◉</a><a href="https://facebook.com/" aria-label="فيسبوك">f</a><a href="https://youtube.com/" aria-label="يوتيوب">▶</a><a href="https://linkedin.com/" aria-label="in LinkedIn لينكدإن">in</a><a href="https://x.com/" aria-label="X">𝕏</a></div></div>
