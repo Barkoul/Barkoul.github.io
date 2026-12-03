@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#123b70">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'none'; object-src 'none'; script-src 'self' https://esm.sh; style-src 'self' 'unsafe-inline'; connect-src 'self' https://ptgoviwthscwmefcfmqx.supabase.co wss://ptgoviwthscwmefcfmqx.supabase.co https://esm.sh; img-src 'self' data:; form-action 'self'; upgrade-insecure-requests">
+<meta name="robots" content="noindex,nofollow">
+<title>مختبر مفتاح المرور | Barkoul.ma</title>
+<style>
+:root{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;color:#172b4d;background:#f3f7fc}*{box-sizing:border-box}body{margin:0;padding:24px 14px}.wrap{max-width:680px;margin:auto}.head,.panel{background:white;border:1px solid #dce6f2;border-radius:18px;padding:20px;margin-bottom:14px;box-shadow:0 5px 20px #183b6410}.head{background:#123b70;color:white}.head h1{margin:0 0 8px;font-size:24px}.head p{margin:0;color:#dceaff;line-height:1.7}.tag{display:inline-block;margin-bottom:12px;padding:5px 10px;border-radius:99px;background:#dbeafe;color:#123b70;font-size:12px;font-weight:700}.field{display:block;margin:12px 0}.field span{display:block;font-size:14px;font-weight:650;margin-bottom:6px}input{width:100%;padding:13px;border:1px solid #cbd7e6;border-radius:10px;font:inherit;direction:ltr;text-align:left}button{border:0;border-radius:10px;padding:12px 15px;background:#164b86;color:white;font:inherit;font-weight:700;cursor:pointer;margin:5px 4px 5px 0}button.secondary{background:#e8f0fa;color:#163d68}button:disabled{opacity:.5;cursor:not-allowed}.status{white-space:pre-wrap;line-height:1.7;background:#f2f6fb;border-radius:10px;padding:12px;min-height:48px}.small{font-size:13px;color:#52657d;line-height:1.7}.danger{color:#9b2c2c}.ok{color:#17633a}h2{font-size:18px;margin:0 0 12px}.hidden{display:none}
+</style>
+</head>
+<body><main class="wrap">
+<header class="head"><span class="tag">بيئة اختبار منفصلة</span><h1>مختبر مفتاح المرور — Barkoul.ma</h1><p>اختبار تسجيل الدخول بالبصمة أو قفل الجهاز على مشروع Barkoul-test فقط. لا تمنح هذه الصفحة صلاحية المدير ولا تغيّر الموقع الرسمي.</p></header>
+<section class="panel"><h2>1. حساب الاختبار</h2>
+<label class="field"><span>البريد الإلكتروني</span><input id="email" type="email" autocomplete="username" placeholder="test@example.com"></label>
+<label class="field"><span>كلمة المرور</span><input id="password" type="password" autocomplete="current-password" placeholder="كلمة مرور حساب الاختبار"></label>
+<button id="emailLogin">الدخول بالبريد</button><button id="passkeyLogin" class="secondary">الدخول بالبصمة / مفتاح المرور</button>
+<p class="small">أنشئ حساب اختبار أو استخدم حساباً موجوداً في مشروع Barkoul-test. لا تدخل كلمة مرور حسابك الحقيقي.</p></section>
+<section class="panel"><h2>2. إدارة مفتاح المرور</h2>
+<button id="register" disabled>تسجيل بصمة هذا الجهاز</button><button id="list" class="secondary" disabled>عرض مفاتيح المرور</button><button id="logout" class="secondary" disabled>تسجيل الخروج</button>
+<div id="session" class="status">لم يتم تسجيل الدخول بعد.</div></section>
+<section class="panel"><h2>3. نتيجة الفحص</h2><div id="status" class="status">جارٍ تجهيز المختبر…</div><p class="small">بعد الدخول، نتحقق من جلسة Supabase ومن دور الحساب بشكل منفصل. ظهور role=admin لا يفتح غرفة المدير هنا؛ هذه الصفحة للاختبار فقط.</p></section>
+</main><script type="module" src="./app.js"></script></body></html>
