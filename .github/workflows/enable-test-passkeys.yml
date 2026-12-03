@@ -18,8 +18,8 @@ jobs:
         env:
           SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
           PROJECT_REF: ptgoviwthscwmefcfmqx
-          RP_ID: feat-test-admin-auth-connect.barkoul-ma-3ik.pages.dev
-          RP_ORIGIN: https://feat-test-admin-auth-connect.barkoul-ma-3ik.pages.dev
+          RP_ID: feat-separate-admin-room-202.barkoul-ma-3ik.pages.dev
+          RP_ORIGIN: https://feat-separate-admin-room-202.barkoul-ma-3ik.pages.dev
         shell: bash
         run: |
           set -euo pipefail
