@@ -3,7 +3,7 @@ on:
   push:
     branches: [main, "feat/rebuild-auth-experience-2026-12-03", "fix/admin-role-check-timeout-2026-12-03"]
   pull_request:
-    branches: [main]
+    branches: [main, "feat/rebuild-auth-experience-2026-12-03", "fix/admin-role-check-timeout-2026-12-03"]
   schedule:
     - cron: "17 3 * * 1"
   workflow_dispatch:
