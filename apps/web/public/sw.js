@@ -9,6 +9,16 @@ function isPublicStaticAsset(url) {
   return url.origin === self.location.origin && STATIC_ASSET_PATHS.has(url.pathname);
 }
 
+function isCacheableShellResponse(response) {
+  if (!response.ok || response.type !== "basic") return false;
+  const cacheControl = response.headers?.get("Cache-Control")?.toLowerCase() || "";
+  const vary = response.headers?.get("Vary")?.trim() || "";
+  if (/\\b(?:private|no-store|no-cache)\\b/.test(cacheControl)) return false;
+  if (vary === "*" || response.headers?.get("Set-Cookie")) return false;
+  const contentType = response.headers?.get("Content-Type")?.toLowerCase() || "";
+  return contentType.includes("text/html");
+}
+
 function isCacheablePublicResponse(response, url) {
   if (!response.ok || response.type !== "basic") return false;
   const cacheControl = response.headers?.get("Cache-Control")?.toLowerCase() || "";
@@ -30,11 +40,23 @@ function isCacheablePublicResponse(response, url) {
 self.addEventListener("install", (event) => {
   event.waitUntil(
     caches.open(CACHE_NAME)
-      .then((cache) => cache.addAll([
-        new URL("./", self.registration.scope).toString(),
-        new URL("manifest.webmanifest", self.registration.scope).toString(),
-        new URL("icon.svg", self.registration.scope).toString()
-      ]))
+      .then(async (cache) => {
+        await cache.addAll([
+          new URL("manifest.webmanifest", self.registration.scope).toString(),
+          new URL("icon.svg", self.registration.scope).toString()
+        ]);
+        // The app shell is useful offline, but must pass the same privacy
+        // checks as public assets before it is persisted.
+        const shellUrl = new URL("./", self.registration.scope).toString();
+        try {
+          const response = await fetch(shellUrl);
+          if (isCacheableShellResponse(response)) {
+            await cache.put(shellUrl, response.clone());
+          }
+        } catch {
+          // Installation can still succeed when the shell is temporarily offline.
+        }
+      })
       .then(() => self.skipWaiting())
   );
 });
