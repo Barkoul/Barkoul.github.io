@@ -18,11 +18,20 @@ concurrency:
 jobs:
   capability-tests:
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version: 20
+          cache: npm
+      - name: Install locked dependencies
+        run: npm ci --ignore-scripts
       - name: Test isolated WebAuthn capability and RP origin checks
         run: node --test labs/passkey/passkey-capabilities.test.mjs
+      - name: Type-check application
+        run: npm run typecheck
+      - name: Build application and isolated lab page
+        run: npm run build
+      - name: Verify lab page was included in build output
+        run: test -s apps/web/dist/labs/passkey/index.html && test -s apps/web/dist/labs/passkey/app.js
