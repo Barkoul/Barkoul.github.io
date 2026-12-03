@@ -219,7 +219,7 @@ export default function App() {
       setProfileRole(null);
       setProfileError("");
       setProfileLoading(Boolean(session?.user));
-      setUser(session?.user ? {id:session.user.id} : null);
+      setUser(event === "PASSWORD_RECOVERY" ? null : session?.user ? {id:session.user.id} : null);
     });
     refresh();
     return () => { alive = false; subscription.unsubscribe(); };
@@ -578,7 +578,7 @@ export default function App() {
                 {!resetMode && !passwordRecoveryMode && authMode === "login" && <button type="button" className="button button-outline" disabled={passkeyBusy || !db} onClick={()=>void signInWithPasskey()}>{passkeyBusy?"جارٍ التحقق…":"الدخول بالبصمة أو مفتاح المرور"}</button>}
                 {passkeyMessage && <p className="form-message" role="status">{passkeyMessage}</p>}
                 {!resetMode && !passwordRecoveryMode && authMode==="login" && <button type="button" className="approved-reset-button" onClick={()=>{setResetMode(true);setAuthMessage("");}}>نسيت كلمة المرور؟</button>}
-                <button type="button" className="text-button" onClick={()=>{if(resetMode){setResetMode(false);}else{setAuthMode(authMode==="login"?"signup":"login");}setAuthMessage("");}}>{resetMode?"العودة إلى الدخول":authMode==="login"?"ليس لديك حساب؟ أنشئ حساباً":"لديك حساب؟ سجل الدخول"}</button>
+                <button type="button" className="text-button" onClick={()=>{if(passwordRecoveryMode){setPasswordRecoveryMode(false);setResetMode(false);}else if(resetMode){setResetMode(false);}else{setAuthMode(authMode==="login"?"signup":"login");}setPassword("");setAuthMessage("");}}>{resetMode?"العودة إلى الدخول":authMode==="login"?"ليس لديك حساب؟ أنشئ حساباً":"لديك حساب؟ سجل الدخول"}</button>
                 {authMessage && <p className="form-message" role="status">{authMessage}</p>}
               </form>
               <div className="approved-login-social"><span>أو تابعنا على وسائل التواصل الاجتماعي</span><div className="social-links"><a href="https://wa.me/" aria-label="واتساب">◉</a><a href="https://facebook.com/" aria-label="فيسبوك">f</a><a href="https://youtube.com/" aria-label="يوتيوب">▶</a><a href="https://linkedin.com/" aria-label="in LinkedIn لينكدإن">in</a><a href="https://x.com/" aria-label="X">𝕏</a></div></div>
