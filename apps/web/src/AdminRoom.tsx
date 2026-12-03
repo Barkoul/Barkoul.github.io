@@ -61,7 +61,7 @@ export default function AdminRoom({
   const [deleteConfirmation, setDeleteConfirmation] = useState("");
   const [accountControlMessage, setAccountControlMessage] = useState("");
   const [accountControlBusy, setAccountControlBusy] = useState(false);
-  const isTestBackend = String(import.meta.env.VITE_SUPABASE_URL ?? "").includes("ptgoviwthscwmefcfmqx") || (typeof window !== "undefined" && window.location.hostname === "feat-test-admin-auth-connect.barkoul-ma-3ik.pages.dev");
+  const isTestBackend = String(import.meta.env.VITE_SUPABASE_URL ?? "").includes("ptgoviwthscwmefcfmqx") || (typeof window !== "undefined" && window.location.hostname.endsWith(".barkoul-ma-3ik.pages.dev"));
   const dashboardFunction = isTestBackend ? "test-admin-dashboard" : "owner-admin-dashboard";
   const isSoleOwner = !isTestBackend && user?.id === "a3b23013-76e3-4132-9983-c30230b859b0";
   const authConfigured = Boolean(getSupabase());
