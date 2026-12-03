@@ -170,12 +170,12 @@ export default function App() {
   const [destination, setDestination] = useState("");
   const [truck, setTruck] = useState("");
   const [selectedVehicleCategory, setSelectedVehicleCategory] = useState<string | null>(null);
-  const [adminRoute, setAdminRoute] = useState(() => window.location.hash === "#admin");
+  const [adminRoute, setAdminRoute] = useState(() => window.location.pathname.endsWith("/admin.html") || window.location.hash === "#admin");
   const publishRoute = new URLSearchParams(window.location.search).get("page") === "publish";
   const servicesRoute = new URLSearchParams(window.location.search).get("page") === "services";
 
   useEffect(() => {
-    const syncRoute = () => setAdminRoute(window.location.hash === "#admin");
+    const syncRoute = () => setAdminRoute(window.location.pathname.endsWith("/admin.html") || window.location.hash === "#admin");
     window.addEventListener("hashchange", syncRoute);
     return () => window.removeEventListener("hashchange", syncRoute);
   }, []);
@@ -631,7 +631,7 @@ export default function App() {
   return <div className="app-shell">
     <header className="topbar home-topbar services-topbar approved-services-topbar">
       <a className="brand home-brand" href="./" aria-label="Barkoul.ma الصفحة الرئيسية"><BrandTruck/><span className="brand-word">Barkoul<span>.ma</span></span></a>
-      <nav aria-label="التنقل"><a className="home-nav-link" href="./">الرئيسية</a><a className="home-nav-link" href="#search">أبحث عن شحنة</a><a className="account-entry" href={user ? "?page=publish#publish" : "?page=publish#publish-account"}>أنشر شحنة</a><a className="home-nav-link" href="#categories">أنواع المركبات</a><a className="home-nav-link" href="#footer">الدعم والمساعدة</a><a className="account-entry" href="#admin">غرفة المدير</a></nav>
+      <nav aria-label="التنقل"><a className="home-nav-link" href="./">الرئيسية</a><a className="home-nav-link" href="#search">أبحث عن شحنة</a><a className="account-entry" href={user ? "?page=publish#publish" : "?page=publish#publish-account"}>أنشر شحنة</a><a className="home-nav-link" href="#categories">أنواع المركبات</a><a className="home-nav-link" href="#footer">الدعم والمساعدة</a><a className="account-entry" href="./admin.html">غرفة المدير</a></nav>
     </header>
     <main>
       <section className="approved-services-hero">
