@@ -1,0 +1,32 @@
+name: Passkey lab checks
+
+on:
+  push:
+    branches:
+      - feat/passkey-lab-2026-12-03
+  pull_request:
+    branches:
+      - main
+
+permissions:
+  contents: read
+
+concurrency:
+  group: passkey-lab-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  auth-unit-tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+      - run: npm ci
+      - name: Run isolated auth and passkey unit tests
+        run: node --import tsx --test apps/web/src/auth/auth-flow.test.ts
+      - name: Type-check web app
+        run: npm run typecheck
