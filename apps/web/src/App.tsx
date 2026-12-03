@@ -3,7 +3,7 @@ import { canPublishCargo, filterCargos, matchesGoodsCategory, normalizeCargoDraf
 import { getCurrentProfileRole, getSupabase, listOpenCargos, publishCargo } from "@barkoul/data";
 import AdminRoom from "./AdminRoom";
 import Workspace from "./Workspace";
-import { authMessage, createEmailAccount, listAccountPasskeys, registerAccountPasskey, requestPasswordReset, signInAccountWithPasskey, signInWithEmail, supportsPasskeys } from "./auth/auth-flow";
+import { authMessage as mapAuthError, createEmailAccount, listAccountPasskeys, registerAccountPasskey, requestPasswordReset, signInAccountWithPasskey, signInWithEmail, supportsPasskeys } from "./auth/auth-flow";
 
 const initialDraft: CargoDraft = {
   title: "", origin_city: "", destination_city: "", goods_type: "",
@@ -112,38 +112,6 @@ const todayLocal = () => {
   const now = new Date();
   return [now.getFullYear(), String(now.getMonth()+1).padStart(2,"0"), String(now.getDate()).padStart(2,"0")].join("-");
 };
-
-function passkeyErrorMessage(error: unknown): string {
-  const e = error as { code?: string; error_code?: string; message?: string; name?: string };
-  const code = String(e?.code ?? e?.error_code ?? "").toLowerCase();
-  const message = String(e?.message ?? "").toLowerCase();
-
-  if (code === "passkey_disabled") return "الدخول بمفتاح المرور غير مفعّل في إعدادات المشروع. استخدم البريد وكلمة المرور حالياً.";
-  if (code === "webauthn_credential_exists") return "مفتاح المرور مسجل بالفعل لهذا الحساب على هذا الجهاز.";
-  if (code === "webauthn_credential_not_found") return "لم يُعثر على مفتاح مرور مسجل لهذا الحساب. ادخل بالبريد وكلمة المرور ثم سجّل مفتاحاً جديداً من هذا الموقع.";
-  if (code === "webauthn_challenge_expired" || code === "webauthn_challenge_not_found") return "انتهت صلاحية طلب التحقق. أعد المحاولة مرة واحدة، أو استخدم البريد وكلمة المرور.";
-  if (code === "webauthn_verification_failed") return "تعذر مطابقة مفتاح المرور مع هذا الموقع. قد يكون المفتاح مسجلاً على نطاق آخر؛ ادخل بكلمة المرور وسجّل مفتاحاً جديداً على عنوان Barkoul.ma الحالي.";
-  if (code === "email_not_confirmed") return "أكد بريدك الإلكتروني أولاً قبل استخدام مفتاح المرور.";
-  if (code === "user_banned") return "هذا الحساب موقوف حالياً. تواصل مع الإدارة.";
-  if (code.includes("cancel") || code === "error_ceremony_aborted" || message.includes("cancel")) return "أُلغيت عملية التحقق. يمكنك إعادة المحاولة أو الدخول بالبريد وكلمة المرور.";
-  if (e?.name === "NotAllowedError") return "لم يكتمل التحقق: ربما لا يوجد مفتاح مسجل لهذا النطاق، أو أُلغيت العملية/انتهت مهلتها. استخدم البريد وكلمة المرور ثم سجّل مفتاحاً جديداً من عنوان الموقع نفسه.";
-  if (message.includes("not supported") || e?.name === "NotSupportedError") return "هذا المتصفح أو الجهاز لا يدعم مفاتيح المرور. افتح الموقع في Chrome محدّثاً عبر HTTPS.";
-  if (message.includes("secure context") || e?.name === "SecurityError") return "رفض المتصفح نطاق مفتاح المرور. يجب أن يطابق نطاق الاعتماد إعدادات WebAuthn في Supabase وأن يُفتح الموقع عبر HTTPS.";
-  return "تعذر إتمام مفتاح المرور. استخدم البريد وكلمة المرور مؤقتاً. إذا استمر الخطأ، سجّل مفتاحاً جديداً على نطاق Barkoul.ma الحالي بعد ضبط إعدادات WebAuthn.";
-}
-
-function authErrorMessage(error: unknown): string {
-  const authError = error as { code?: string; message?: string; status?: number };
-  const code = String(authError?.code ?? "").toLowerCase();
-  const message = String(authError?.message ?? "").toLowerCase();
-  if (code === "invalid_credentials" || code === "invalid_login_credentials") return "البريد الإلكتروني أو كلمة المرور غير صحيحة.";
-  if (code === "email_not_confirmed") return "يجب تأكيد البريد الإلكتروني قبل تسجيل الدخول. تحقق من صندوق الوارد والرسائل غير المرغوب فيها.";
-  if (code === "user_already_exists" || code === "email_exists") return "هذا البريد مسجل بالفعل. اختر تسجيل الدخول بدلاً من إنشاء حساب جديد.";
-  if (code === "weak_password" || message.includes("password should be")) return "كلمة المرور لا تستوفي شروط الأمان. استخدم كلمة مرور أقوى.";
-  if (code === "over_email_send_rate_limit" || code === "too_many_requests" || authError?.status === 429) return "تم تجاوز عدد المحاولات المسموح مؤقتاً. انتظر قليلاً ثم حاول مجدداً.";
-  if (message.includes("failed to fetch") || message.includes("network") || message.includes("timeout")) return "تعذر الاتصال بخدمة الحسابات. تحقق من الإنترنت وحاول مجدداً.";
-  return "تعذر إتمام العملية. راجع البريد وكلمة المرور وحالة الاتصال، ثم حاول مجدداً.";
-}
 
 function BrandTruck() {
   return <svg className="brand-truck" viewBox="0 0 180 108" role="img" aria-label="شاحنة Barkoul.ma" focusable="false">
@@ -353,7 +321,7 @@ export default function App() {
     } catch (error) {
       setAuthMessage(error instanceof Error && error.message.startsWith("اجعل كلمة المرور") || error instanceof Error && error.message.startsWith("استخدم حروفاً")
         ? error.message
-        : authMessage(error));
+        : mapAuthError(error));
     } finally {
       setBusy(false);
     }
@@ -393,7 +361,7 @@ export default function App() {
       }
       window.location.assign(role === "admin" ? "./#admin" : role === "owner" ? "?page=publish#publish" : "?page=services");
     } catch (error) {
-      setPasskeyMessage(authMessage(error));
+      setPasskeyMessage(mapAuthError(error));
     } finally {
       setPasskeyBusy(false);
     }
@@ -410,7 +378,7 @@ export default function App() {
       setPasskeyStatus("registered");
       setPasskeyMessage(data?.id ? "تم إعداد مفتاح المرور على هذا الجهاز." : "اكتمل إعداد مفتاح المرور.");
     } catch (error) {
-      setPasskeyMessage(authMessage(error));
+      setPasskeyMessage(mapAuthError(error));
     } finally {
       setPasskeyBusy(false);
     }
@@ -425,7 +393,7 @@ export default function App() {
       if (error) throw error;
       setAuthMessage("إذا كان البريد مسجلاً، فستصلك رسالة آمنة لإعادة تعيين كلمة المرور.");
     } catch (error) {
-      setAuthMessage(error instanceof Error && error.message === "أدخل بريدك الإلكتروني أولاً." ? error.message : authMessage(error));
+      setAuthMessage(error instanceof Error && error.message === "أدخل بريدك الإلكتروني أولاً." ? error.message : mapAuthError(error));
     } finally {
       setBusy(false);
     }
