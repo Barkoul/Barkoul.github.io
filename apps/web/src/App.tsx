@@ -3,7 +3,7 @@ import { canPublishCargo, filterCargos, matchesGoodsCategory, normalizeCargoDraf
 import { getCurrentProfileRole, getSupabase, listOpenCargos, publishCargo } from "@barkoul/data";
 import AdminRoom from "./AdminRoom";
 import Workspace from "./Workspace";
-import { authMessage as mapAuthError, createEmailAccount, listAccountPasskeys, registerAccountPasskey, requestPasswordReset, signInAccountWithPasskey, signInWithEmail, supportsPasskeys, validateNewPassword } from "./auth/auth-flow";
+import { authMessage as mapAuthError, createEmailAccount, listAccountPasskeys, registerAccountPasskey, requestPasswordReset, signInAccountWithPasskey, signInWithEmail, supportsPasskeys, isIsolatedPreviewOrigin, validateNewPassword } from "./auth/auth-flow";
 
 const initialDraft: CargoDraft = {
   title: "", origin_city: "", destination_city: "", goods_type: "",
@@ -331,6 +331,7 @@ export default function App() {
   }
 
   const refreshPasskeyStatus = useCallback(async () => {
+    if (isIsolatedPreviewOrigin()) { setPasskeyStatus("none"); return; }
     if (!db || !user) { setPasskeyStatus("none"); return; }
     setPasskeyStatus("checking");
     try {
@@ -349,6 +350,7 @@ export default function App() {
 
   async function signInWithPasskey() {
     if (!db) { setPasskeyMessage("خدمة الحسابات غير متاحة حالياً. استخدم الدخول بالبريد بعد عودة الاتصال."); return; }
+    if (isIsolatedPreviewOrigin()) { setPasskeyMessage("مفتاح المرور متاح على النطاق الرسمي فقط؛ هذه معاينة مرتبطة بقاعدة اختبار مستقلة."); return; }
     if (!supportsPasskeys()) { setPasskeyMessage("افتح Barkoul.ma عبر HTTPS في متصفح حديث يدعم مفاتيح المرور."); return; }
     setPasskeyBusy(true);
     setPasskeyMessage("");
@@ -457,6 +459,7 @@ export default function App() {
       onRefreshRole={() => void refreshProfileRole()}
       onSignOut={async () => { const { error } = db ? await db.auth.signOut() : { error: null }; if (error) { setAuthMessage("تعذر تسجيل الخروج. تحقق من الاتصال ثم حاول مجدداً."); return; } window.location.assign("./"); }}
       onSignInWithPasskey={() => void signInWithPasskey()}
+      passkeyAvailable={supportsPasskeys()}
       passkeyBusy={passkeyBusy}
       passkeyMessage={passkeyMessage}
     />;
@@ -485,7 +488,7 @@ export default function App() {
               <label>البريد الإلكتروني<input type="email" required value={email} onChange={e=>setEmail(e.target.value)} autoComplete="email"/></label>
               {(!resetMode || passwordRecoveryMode) && <label>{passwordRecoveryMode ? "كلمة المرور الجديدة" : "كلمة المرور"}<input type="password" minLength={authMode === "signup" || passwordRecoveryMode ? 12 : 6} required value={password} onChange={e=>setPassword(e.target.value)} autoComplete={authMode==="login" && !passwordRecoveryMode ? "current-password" : "new-password"}/></label>}
               <button className="button button-primary" disabled={busy || !db}>{busy?"جارٍ التنفيذ…":passwordRecoveryMode?"حفظ كلمة المرور الجديدة":resetMode?"إرسال رابط الاستعادة":authMode==="login"?"تسجيل الدخول":"إنشاء حساب"}</button>
-              {!resetMode && !passwordRecoveryMode && authMode === "login" && <button type="button" className="button button-outline" disabled={passkeyBusy || !db} onClick={()=>void signInWithPasskey()}>{passkeyBusy?"جارٍ التحقق…":"الدخول بالبصمة أو مفتاح المرور"}</button>}
+              {!resetMode && !passwordRecoveryMode && authMode === "login" && (supportsPasskeys() ? <button type="button" className="button button-outline" disabled={passkeyBusy || !db} onClick={()=>void signInWithPasskey()}>{passkeyBusy?"جارٍ التحقق…":"الدخول بالبصمة أو مفتاح المرور"}</button> : isIsolatedPreviewOrigin() ? <p className="form-message" role="status">الدخول بالبصمة متاح على الموقع الرسمي؛ هذه معاينة اختبار منفصلة.</p> : null)}
               {passkeyMessage && <p className="form-message" role="status">{passkeyMessage}</p>}
               {!resetMode && !passwordRecoveryMode && authMode==="login" && <button type="button" className="text-button" onClick={()=>{setResetMode(true);setAuthMessage("");}}>نسيت كلمة المرور؟</button>}
               <button type="button" className="text-button" onClick={()=>{if(passwordRecoveryMode){passwordRecoveryRef.current = false;setPasswordRecoveryMode(false);setResetMode(false);}else if(resetMode){setResetMode(false);}else{setAuthMode(authMode==="login"?"signup":"login");}setPassword("");setAuthMessage("");}}>{passwordRecoveryMode ? "العودة إلى تسجيل الدخول" : resetMode?"العودة إلى الدخول":authMode==="login"?"ليس لديك حساب؟ أنشئ حساباً":"لديك حساب؟ سجل الدخول"}</button>
@@ -577,7 +580,7 @@ export default function App() {
                 <label>البريد الإلكتروني<input type="email" required value={email} onChange={e=>setEmail(e.target.value)} autoComplete="email" placeholder="البريد الإلكتروني"/></label>
                 {(!resetMode || passwordRecoveryMode) && <label>{passwordRecoveryMode ? "كلمة المرور الجديدة" : "كلمة المرور"}<input type="password" minLength={authMode === "signup" || passwordRecoveryMode ? 12 : 6} required value={password} onChange={e=>setPassword(e.target.value)} autoComplete={authMode==="login" && !passwordRecoveryMode ? "current-password" : "new-password"} placeholder={passwordRecoveryMode ? "كلمة المرور الجديدة" : "كلمة المرور"}/></label>}
                 <button className="button button-primary approved-login-submit" disabled={busy || !db}>{busy?"جارٍ التنفيذ…":passwordRecoveryMode?"حفظ كلمة المرور الجديدة":resetMode?"إرسال رابط الاستعادة":authMode==="login"?"دخول":"إنشاء حساب"}</button>
-                {!resetMode && !passwordRecoveryMode && authMode === "login" && <button type="button" className="button button-outline" disabled={passkeyBusy || !db} onClick={()=>void signInWithPasskey()}>{passkeyBusy?"جارٍ التحقق…":"الدخول بالبصمة أو مفتاح المرور"}</button>}
+                {!resetMode && !passwordRecoveryMode && authMode === "login" && (supportsPasskeys() ? <button type="button" className="button button-outline" disabled={passkeyBusy || !db} onClick={()=>void signInWithPasskey()}>{passkeyBusy?"جارٍ التحقق…":"الدخول بالبصمة أو مفتاح المرور"}</button> : isIsolatedPreviewOrigin() ? <p className="form-message" role="status">الدخول بالبصمة متاح على الموقع الرسمي؛ هذه معاينة اختبار منفصلة.</p> : null)}
                 {passkeyMessage && <p className="form-message" role="status">{passkeyMessage}</p>}
                 {!resetMode && !passwordRecoveryMode && authMode==="login" && <button type="button" className="approved-reset-button" onClick={()=>{setResetMode(true);setAuthMessage("");}}>نسيت كلمة المرور؟</button>}
                 <button type="button" className="text-button" onClick={()=>{if(passwordRecoveryMode){setPasswordRecoveryMode(false);setResetMode(false);}else if(resetMode){setResetMode(false);}else{setAuthMode(authMode==="login"?"signup":"login");}setPassword("");setAuthMessage("");}}>{resetMode?"العودة إلى الدخول":authMode==="login"?"ليس لديك حساب؟ أنشئ حساباً":"لديك حساب؟ سجل الدخول"}</button>
