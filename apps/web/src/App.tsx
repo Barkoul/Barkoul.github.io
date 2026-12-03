@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState, type FormEvent } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent } from "react";
 import { canPublishCargo, filterCargos, matchesGoodsCategory, normalizeCargoDraft, TRUCK_TYPES, BUS_TYPES, validateCargoDraft, type Cargo, type CargoDraft, type ProfileRole } from "@barkoul/domain";
 import { getCurrentProfileRole, getSupabase, listOpenCargos, publishCargo } from "@barkoul/data";
 import AdminRoom from "./AdminRoom";
@@ -161,6 +161,7 @@ export default function App() {
   const [passkeyStatus, setPasskeyStatus] = useState<"checking" | "registered" | "none" | "error">("checking");
   const [resetMode, setResetMode] = useState(false);
   const [passwordRecoveryMode, setPasswordRecoveryMode] = useState(false);
+  const passwordRecoveryRef = useRef(false);
   const [draft, setDraft] = useState<CargoDraft>(initialDraft);
   const [cargoSpace, setCargoSpace] = useState<"نصف الشاحنة"|"شاحنة كاملة"|"حمولة جزئية أخرى">("شاحنة كاملة");
   const [publishMessage, setPublishMessage] = useState("");
@@ -209,12 +210,12 @@ export default function App() {
         setAuthMessage("تعذر التحقق من جلسة الدخول. حاول تحديث الصفحة.");
         return;
       }
-      setUser(data.session?.user ? {id:data.session.user.id} : null);
+      if (!passwordRecoveryRef.current) setUser(data.session?.user ? {id:data.session.user.id} : null);
     }).catch(() => {
       if (alive) setAuthMessage("تعذر الاتصال بخدمة تسجيل الدخول. تحقق من الاتصال ثم أعد المحاولة.");
     });
     const {data:{subscription}} = db.auth.onAuthStateChange((event, session) => {
-      if (event === "PASSWORD_RECOVERY") { setPasswordRecoveryMode(true); setResetMode(false); setAuthMessage("أدخل كلمة مرور جديدة لحسابك."); }
+      if (event === "PASSWORD_RECOVERY") { passwordRecoveryRef.current = true; setPasswordRecoveryMode(true); setResetMode(false); setAuthMessage("أدخل كلمة مرور جديدة لحسابك."); }
       // Clear any previous account's role before rendering the next auth state.
       setProfileRole(null);
       setProfileError("");
@@ -397,6 +398,7 @@ export default function App() {
       const { error } = await db.auth.updateUser({ password });
       if (error) throw error;
       setPassword("");
+      passwordRecoveryRef.current = false;
       setPasswordRecoveryMode(false);
       setResetMode(false);
       setAuthMode("login");
@@ -486,7 +488,7 @@ export default function App() {
               {!resetMode && !passwordRecoveryMode && authMode === "login" && <button type="button" className="button button-outline" disabled={passkeyBusy || !db} onClick={()=>void signInWithPasskey()}>{passkeyBusy?"جارٍ التحقق…":"الدخول بالبصمة أو مفتاح المرور"}</button>}
               {passkeyMessage && <p className="form-message" role="status">{passkeyMessage}</p>}
               {!resetMode && !passwordRecoveryMode && authMode==="login" && <button type="button" className="text-button" onClick={()=>{setResetMode(true);setAuthMessage("");}}>نسيت كلمة المرور؟</button>}
-              <button type="button" className="text-button" onClick={()=>{if(passwordRecoveryMode){setPasswordRecoveryMode(false);setResetMode(false);}else if(resetMode){setResetMode(false);}else{setAuthMode(authMode==="login"?"signup":"login");}setPassword("");setAuthMessage("");}}>{passwordRecoveryMode ? "العودة إلى تسجيل الدخول" : resetMode?"العودة إلى الدخول":authMode==="login"?"ليس لديك حساب؟ أنشئ حساباً":"لديك حساب؟ سجل الدخول"}</button>
+              <button type="button" className="text-button" onClick={()=>{if(passwordRecoveryMode){passwordRecoveryRef.current = false;setPasswordRecoveryMode(false);setResetMode(false);}else if(resetMode){setResetMode(false);}else{setAuthMode(authMode==="login"?"signup":"login");}setPassword("");setAuthMessage("");}}>{passwordRecoveryMode ? "العودة إلى تسجيل الدخول" : resetMode?"العودة إلى الدخول":authMode==="login"?"ليس لديك حساب؟ أنشئ حساباً":"لديك حساب؟ سجل الدخول"}</button>
               {authMessage && <p className="form-message" role="status">{authMessage}</p>}
             </form>
           </section>
