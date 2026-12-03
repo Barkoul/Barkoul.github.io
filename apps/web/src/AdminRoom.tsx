@@ -61,7 +61,9 @@ export default function AdminRoom({
   const [deleteConfirmation, setDeleteConfirmation] = useState("");
   const [accountControlMessage, setAccountControlMessage] = useState("");
   const [accountControlBusy, setAccountControlBusy] = useState(false);
-  const isSoleOwner = user?.id === "a3b23013-76e3-4132-9983-c30230b859b0";
+  const isTestBackend = String(import.meta.env.VITE_SUPABASE_URL ?? "").includes("ptgoviwthscwmefcfmqx") || (typeof window !== "undefined" && window.location.hostname.endsWith(".barkoul-ma-3ik.pages.dev"));
+  const dashboardFunction = isTestBackend ? "test-admin-dashboard" : "owner-admin-dashboard";
+  const isSoleOwner = !isTestBackend && user?.id === "a3b23013-76e3-4132-9983-c30230b859b0";
   const authConfigured = Boolean(getSupabase());
   const homeLink = <a className="button button-light" href="#">العودة إلى المنصة</a>;
   const loadRequests = useCallback(async () => {
@@ -69,7 +71,7 @@ export default function AdminRoom({
     if (!db) return;
     setLoadingRequests(true); setRequestError("");
     try {
-      const { data, error } = await db.functions.invoke("owner-admin-dashboard", { body: {} });
+      const { data, error } = await db.functions.invoke(dashboardFunction, { body: {} });
       if (error || data?.error) throw error ?? new Error(data.error);
       setRequests(((data?.role_requests ?? []).filter((item: RoleRequest) => item.status === "pending")) as RoleRequest[]);
     } catch {
@@ -81,7 +83,7 @@ export default function AdminRoom({
     const db=getSupabase(); if(!db||profileRole!=="admin")return;
     setAdminDataError("");
     try {
-      const { data, error } = await db.functions.invoke("owner-admin-dashboard", { body: {} });
+      const { data, error } = await db.functions.invoke(dashboardFunction, { body: {} });
       if (error || data?.error) throw error ?? new Error(data.error);
       const signed=await Promise.all((data?.driver_documents ?? []).map(async(d:any)=>{
         const {data: signedData}=await db.storage.from("driver-documents").createSignedUrl(d.storage_path,300);
@@ -176,10 +178,11 @@ export default function AdminRoom({
       <div className="admin-lock" aria-hidden="true">🔒</div><p className="eyebrow">منطقة محمية</p>
       <h1>غرفة المدير</h1><p>هذه المنطقة خاصة بحسابات الإدارة المصرّح لها فقط. سجّل الدخول أولاً.</p>
       <div className="admin-gate-actions">
-        <button type="button" className="button button-primary" onClick={onSignInWithPasskey} disabled={passkeyBusy || !authConfigured}>{passkeyBusy ? "جارٍ التحقق بالبصمة…" : "الدخول بالبصمة أو مفتاح المرور"}</button>
+        <a className="button button-primary" href="./">تسجيل الدخول بالبريد الإلكتروني وكلمة المرور</a>
+        <button type="button" className="button button-outline" onClick={onSignInWithPasskey} disabled={passkeyBusy || !authConfigured}>{passkeyBusy ? "جارٍ التحقق بالبصمة…" : "الدخول بالبصمة أو مفتاح المرور"}</button>
         {!authConfigured && <p className="form-message" role="status">الدخول غير متاح في هذه المعاينة حتى ربط خدمة حسابات اختبارية آمنة. لم يتم ربط قاعدة بيانات الإنتاج.</p>}
         {passkeyMessage && <p className="form-message" role="status">{passkeyMessage}</p>}
-        {homeLink}<a className="button button-light" href="./">العودة إلى تسجيل الدخول بكلمة المرور</a>
+        {homeLink}
       </div>
     </section></main>;
   }
@@ -195,7 +198,7 @@ export default function AdminRoom({
       <div className="admin-gate-actions"><button className="button button-primary" onClick={onRefreshRole}>إعادة التحقق</button>{homeLink}</div>
     </section></main>;
   }
-  if (user.id !== "a3b23013-76e3-4132-9983-c30230b859b0") {
+  if (user.id !== "a3b23013-76e3-4132-9983-c30230b859b0" && !isTestBackend) {
     return <main className="admin-gate" dir="rtl"><section className="admin-gate-card" role="alert">
       <div className="admin-lock" aria-hidden="true">🔒</div><p className="eyebrow">صلاحية المالك الحصرية</p>
       <h1>الدخول إلى غرفة المدير مخصص لمالك المنصة</h1>

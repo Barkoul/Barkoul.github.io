@@ -1,9 +1,9 @@
-import { useCallback, useEffect, useMemo, useState, type FormEvent } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent } from "react";
 import { canPublishCargo, filterCargos, matchesGoodsCategory, normalizeCargoDraft, TRUCK_TYPES, BUS_TYPES, validateCargoDraft, type Cargo, type CargoDraft, type ProfileRole } from "@barkoul/domain";
 import { getCurrentProfileRole, getSupabase, listOpenCargos, publishCargo } from "@barkoul/data";
 import AdminRoom from "./AdminRoom";
 import Workspace from "./Workspace";
-import { isPasswordBreached, meetsBarkoulPasswordPolicy } from "./security/pwned-password";
+import { authMessage as mapAuthError, createEmailAccount, listAccountPasskeys, registerAccountPasskey, requestPasswordReset, signInAccountWithPasskey, signInWithEmail, supportsPasskeys, validateNewPassword } from "./auth/auth-flow";
 
 const initialDraft: CargoDraft = {
   title: "", origin_city: "", destination_city: "", goods_type: "",
@@ -113,38 +113,6 @@ const todayLocal = () => {
   return [now.getFullYear(), String(now.getMonth()+1).padStart(2,"0"), String(now.getDate()).padStart(2,"0")].join("-");
 };
 
-function passkeyErrorMessage(error: unknown): string {
-  const e = error as { code?: string; error_code?: string; message?: string; name?: string };
-  const code = String(e?.code ?? e?.error_code ?? "").toLowerCase();
-  const message = String(e?.message ?? "").toLowerCase();
-
-  if (code === "passkey_disabled") return "الدخول بمفتاح المرور غير مفعّل في إعدادات المشروع. استخدم البريد وكلمة المرور حالياً.";
-  if (code === "webauthn_credential_exists") return "مفتاح المرور مسجل بالفعل لهذا الحساب على هذا الجهاز.";
-  if (code === "webauthn_credential_not_found") return "لم يُعثر على مفتاح مرور مسجل لهذا الحساب. ادخل بالبريد وكلمة المرور ثم سجّل مفتاحاً جديداً من هذا الموقع.";
-  if (code === "webauthn_challenge_expired" || code === "webauthn_challenge_not_found") return "انتهت صلاحية طلب التحقق. أعد المحاولة مرة واحدة، أو استخدم البريد وكلمة المرور.";
-  if (code === "webauthn_verification_failed") return "تعذر مطابقة مفتاح المرور مع هذا الموقع. قد يكون المفتاح مسجلاً على نطاق آخر؛ ادخل بكلمة المرور وسجّل مفتاحاً جديداً على عنوان Barkoul.ma الحالي.";
-  if (code === "email_not_confirmed") return "أكد بريدك الإلكتروني أولاً قبل استخدام مفتاح المرور.";
-  if (code === "user_banned") return "هذا الحساب موقوف حالياً. تواصل مع الإدارة.";
-  if (code.includes("cancel") || code === "error_ceremony_aborted" || message.includes("cancel")) return "أُلغيت عملية التحقق. يمكنك إعادة المحاولة أو الدخول بالبريد وكلمة المرور.";
-  if (e?.name === "NotAllowedError") return "لم يكتمل التحقق: ربما لا يوجد مفتاح مسجل لهذا النطاق، أو أُلغيت العملية/انتهت مهلتها. استخدم البريد وكلمة المرور ثم سجّل مفتاحاً جديداً من عنوان الموقع نفسه.";
-  if (message.includes("not supported") || e?.name === "NotSupportedError") return "هذا المتصفح أو الجهاز لا يدعم مفاتيح المرور. افتح الموقع في Chrome محدّثاً عبر HTTPS.";
-  if (message.includes("secure context") || e?.name === "SecurityError") return "رفض المتصفح نطاق مفتاح المرور. يجب أن يطابق نطاق الاعتماد إعدادات WebAuthn في Supabase وأن يُفتح الموقع عبر HTTPS.";
-  return "تعذر إتمام مفتاح المرور. استخدم البريد وكلمة المرور مؤقتاً. إذا استمر الخطأ، سجّل مفتاحاً جديداً على نطاق Barkoul.ma الحالي بعد ضبط إعدادات WebAuthn.";
-}
-
-function authErrorMessage(error: unknown): string {
-  const authError = error as { code?: string; message?: string; status?: number };
-  const code = String(authError?.code ?? "").toLowerCase();
-  const message = String(authError?.message ?? "").toLowerCase();
-  if (code === "invalid_credentials" || code === "invalid_login_credentials") return "البريد الإلكتروني أو كلمة المرور غير صحيحة.";
-  if (code === "email_not_confirmed") return "يجب تأكيد البريد الإلكتروني قبل تسجيل الدخول. تحقق من صندوق الوارد والرسائل غير المرغوب فيها.";
-  if (code === "user_already_exists" || code === "email_exists") return "هذا البريد مسجل بالفعل. اختر تسجيل الدخول بدلاً من إنشاء حساب جديد.";
-  if (code === "weak_password" || message.includes("password should be")) return "كلمة المرور لا تستوفي شروط الأمان. استخدم كلمة مرور أقوى.";
-  if (code === "over_email_send_rate_limit" || code === "too_many_requests" || authError?.status === 429) return "تم تجاوز عدد المحاولات المسموح مؤقتاً. انتظر قليلاً ثم حاول مجدداً.";
-  if (message.includes("failed to fetch") || message.includes("network") || message.includes("timeout")) return "تعذر الاتصال بخدمة الحسابات. تحقق من الإنترنت وحاول مجدداً.";
-  return "تعذر إتمام العملية. راجع البريد وكلمة المرور وحالة الاتصال، ثم حاول مجدداً.";
-}
-
 function BrandTruck() {
   return <svg className="brand-truck" viewBox="0 0 180 108" role="img" aria-label="شاحنة Barkoul.ma" focusable="false">
     <path d="M10 22h91a8 8 0 0 1 8 8v49H10a8 8 0 0 1-8-8V30a8 8 0 0 1 8-8Z" fill="#168be2" stroke="currentColor" strokeWidth="5" strokeLinejoin="round"/>
@@ -192,6 +160,8 @@ export default function App() {
   const [passkeyBusy, setPasskeyBusy] = useState(false);
   const [passkeyStatus, setPasskeyStatus] = useState<"checking" | "registered" | "none" | "error">("checking");
   const [resetMode, setResetMode] = useState(false);
+  const [passwordRecoveryMode, setPasswordRecoveryMode] = useState(false);
+  const passwordRecoveryRef = useRef(false);
   const [draft, setDraft] = useState<CargoDraft>(initialDraft);
   const [cargoSpace, setCargoSpace] = useState<"نصف الشاحنة"|"شاحنة كاملة"|"حمولة جزئية أخرى">("شاحنة كاملة");
   const [publishMessage, setPublishMessage] = useState("");
@@ -240,16 +210,17 @@ export default function App() {
         setAuthMessage("تعذر التحقق من جلسة الدخول. حاول تحديث الصفحة.");
         return;
       }
-      setUser(data.session?.user ? {id:data.session.user.id} : null);
+      if (!passwordRecoveryRef.current) setUser(data.session?.user ? {id:data.session.user.id} : null);
     }).catch(() => {
       if (alive) setAuthMessage("تعذر الاتصال بخدمة تسجيل الدخول. تحقق من الاتصال ثم أعد المحاولة.");
     });
-    const {data:{subscription}} = db.auth.onAuthStateChange((_event, session) => {
+    const {data:{subscription}} = db.auth.onAuthStateChange((event, session) => {
+      if (event === "PASSWORD_RECOVERY") { passwordRecoveryRef.current = true; setPasswordRecoveryMode(true); setResetMode(false); setAuthMessage("أدخل كلمة مرور جديدة لحسابك."); }
       // Clear any previous account's role before rendering the next auth state.
       setProfileRole(null);
       setProfileError("");
       setProfileLoading(Boolean(session?.user));
-      setUser(session?.user ? {id:session.user.id} : null);
+      setUser(event === "PASSWORD_RECOVERY" ? null : session?.user ? {id:session.user.id} : null);
     });
     refresh();
     return () => { alive = false; subscription.unsubscribe(); };
@@ -323,48 +294,37 @@ export default function App() {
 
   async function submitAuth(event: FormEvent) {
     event.preventDefault();
-    if (!db) return;
+    if (!db) {
+      setAuthMessage("خدمة الحسابات غير متاحة حالياً. تحقق من اتصال الموقع ثم أعد المحاولة.");
+      return;
+    }
     setBusy(true);
     setAuthMessage("");
+    setPasskeyMessage("");
     try {
-      if (authMode === "signup") {
-        if (!meetsBarkoulPasswordPolicy(password)) {
-          setAuthMessage("كلمة المرور يجب أن تكون 12 حرفاً على الأقل وتحتوي على حرف صغير وكبير ورقم ورمز.");
-          return;
-        }
-        let breached = false;
-        try {
-          breached = await isPasswordBreached(password);
-        } catch {
-          setAuthMessage("تعذر التحقق من كلمة المرور حالياً. تحقق من اتصال الإنترنت وحاول مجدداً؛ لم نرسل كلمة المرور إلى الخدمة.");
-          return;
-        }
-        if (breached) {
-          setAuthMessage("هذه كلمة المرور ظهرت في تسريبات معروفة. اختر كلمة مرور مختلفة تماماً.");
-          return;
-        }
-      }
       const result = authMode === "login"
-        ? await db.auth.signInWithPassword({ email: email.trim(), password })
-        : await db.auth.signUp({ email: email.trim(), password, options: { data: { full_name: fullName.trim() } } });
+        ? await signInWithEmail(db, email, password)
+        : await createEmailAccount(db, email, password, fullName);
       if (result.error) throw result.error;
       setPassword("");
       const authenticatedUser = result.data.session?.user;
-      if (authenticatedUser) {
-        setUser({ id: authenticatedUser.id });
-        let role: ProfileRole | null = null;
-        try {
-          role = await getCurrentProfileRole(authenticatedUser.id);
-          setProfileRole(role);
-        } catch {
-          // A confirmed session is sufficient to enter the public services area.
-        }
-        window.location.assign(role === "admin" ? "./#admin" : role === "owner" ? "?page=publish#publish" : "?page=services");
+      if (!authenticatedUser) {
+        setAuthMessage("تم إنشاء الحساب. تحقق من بريدك الإلكتروني لتأكيده ثم سجّل الدخول.");
         return;
       }
-      setAuthMessage("تم إنشاء الحساب. تحقق من بريدك الإلكتروني لإكمال التسجيل والدخول.");
+      setUser({ id: authenticatedUser.id });
+      let role: ProfileRole | null = null;
+      try {
+        role = await getCurrentProfileRole(authenticatedUser.id);
+        setProfileRole(role);
+      } catch {
+        // Public services remain available; protected admin access still requires role verification.
+      }
+      window.location.assign(role === "admin" ? "./#admin" : role === "owner" ? "?page=publish#publish" : "?page=services");
     } catch (error) {
-      setAuthMessage(authErrorMessage(error));
+      setAuthMessage(error instanceof Error && error.message.startsWith("اجعل كلمة المرور") || error instanceof Error && error.message.startsWith("استخدم حروفاً")
+        ? error.message
+        : mapAuthError(error));
     } finally {
       setBusy(false);
     }
@@ -374,7 +334,7 @@ export default function App() {
     if (!db || !user) { setPasskeyStatus("none"); return; }
     setPasskeyStatus("checking");
     try {
-      const { data, error } = await db.auth.passkey.list();
+      const { data, error } = await listAccountPasskeys(db);
       if (error) throw error;
       setPasskeyStatus(Array.isArray(data) && data.length > 0 ? "registered" : "none");
     } catch {
@@ -388,64 +348,81 @@ export default function App() {
   }, [user?.id, refreshPasskeyStatus]);
 
   async function signInWithPasskey() {
-    if (!db) { setPasskeyMessage("هذه معاينة للواجهة فقط. لم تُربط بعد بخدمة حسابات اختبارية؛ لذلك لا يعمل الدخول بالبصمة أو بكلمة المرور هنا. لم يتم الاتصال بقاعدة بيانات الإنتاج حفاظاً على بياناتك. سيتم تفعيل تسجيل الدخول بعد تجهيز مشروع اختبار منفصل وآمن."); return; }
-    if (!window.isSecureContext || !("credentials" in navigator) || !("PublicKeyCredential" in window)) {
-      setPasskeyMessage("هذا المتصفح لا يدعم مفاتيح المرور هنا. افتح الموقع عبر HTTPS في متصفح حديث.");
-      return;
-    }
-    setPasskeyBusy(true); setPasskeyMessage("");
+    if (!db) { setPasskeyMessage("خدمة الحسابات غير متاحة حالياً. استخدم الدخول بالبريد بعد عودة الاتصال."); return; }
+    if (!supportsPasskeys()) { setPasskeyMessage("افتح Barkoul.ma عبر HTTPS في متصفح حديث يدعم مفاتيح المرور."); return; }
+    setPasskeyBusy(true);
+    setPasskeyMessage("");
     try {
-      const { error } = await db.auth.signInWithPasskey();
-      if (error) throw error;
-      // Confirm the persisted session, then resolve the account role before routing.
-      const { data: sessionData, error: sessionError } = await db.auth.getSession();
-      if (sessionError) throw sessionError;
-      const authenticatedUser = sessionData.session?.user;
-      if (!authenticatedUser) throw new Error("Passkey sign-in returned without an authenticated session.");
+      const authenticatedUser = await signInAccountWithPasskey(db);
       setUser({ id: authenticatedUser.id });
       let role: ProfileRole | null = null;
       try {
         role = await getCurrentProfileRole(authenticatedUser.id);
         setProfileRole(role);
       } catch {
-        // The services page is safe for authenticated users even if role lookup is temporarily unavailable.
-        setPasskeyMessage("تم التحقق من الدخول. تعذر تحميل صلاحيات الحساب؛ جارٍ فتح الخدمات.");
+        setPasskeyMessage("تم التحقق من الدخول، لكن تعذر تحميل نوع الحساب. سيتم فتح الخدمات العامة.");
       }
-      // Passkey sign-in always lands on the services hub. Publishing remains
-      // available there through the existing role-aware publish entry point.
-      window.location.assign(adminRoute ? "./#admin" : "?page=services");
+      window.location.assign(role === "admin" ? "./#admin" : role === "owner" ? "?page=publish#publish" : "?page=services");
     } catch (error) {
-      setPasskeyMessage(passkeyErrorMessage(error));
-    } finally { setPasskeyBusy(false); }
+      setPasskeyMessage(mapAuthError(error));
+    } finally {
+      setPasskeyBusy(false);
+    }
   }
 
   async function registerPasskey() {
     if (!db || !user) { setPasskeyMessage("سجّل الدخول أولاً قبل إضافة مفتاح المرور."); return; }
-    if (passkeyStatus === "registered") { setPasskeyMessage("مفتاح المرور مسجّل بالفعل لهذا الحساب. يمكنك استخدام زر الدخول بالبصمة."); return; }
-    if (!window.isSecureContext || !("credentials" in navigator) || !("PublicKeyCredential" in window)) {
-      setPasskeyMessage("هذا المتصفح لا يدعم مفاتيح المرور هنا. افتح الموقع عبر HTTPS في متصفح حديث.");
-      return;
-    }
-    setPasskeyBusy(true); setPasskeyMessage("");
+    if (passkeyStatus === "registered") { setPasskeyMessage("مفتاح المرور مسجّل بالفعل لهذا الحساب."); return; }
+    setPasskeyBusy(true);
+    setPasskeyMessage("");
     try {
-      const { data, error } = await db.auth.registerPasskey();
+      const { data, error } = await registerAccountPasskey(db);
       if (error) throw error;
       setPasskeyStatus("registered");
-      setPasskeyMessage(data?.id ? "تم تسجيل مفتاح المرور على هذا الجهاز بنجاح." : "اكتملت عملية تسجيل مفتاح المرور.");
+      setPasskeyMessage(data?.id ? "تم إعداد مفتاح المرور على هذا الجهاز." : "اكتمل إعداد مفتاح المرور.");
     } catch (error) {
-      setPasskeyMessage(passkeyErrorMessage(error));
-    } finally { setPasskeyBusy(false); }
+      setPasskeyMessage(mapAuthError(error));
+    } finally {
+      setPasskeyBusy(false);
+    }
+  }
+
+  async function submitNewPassword(event: FormEvent) {
+    event.preventDefault();
+    if (!db) { setAuthMessage("خدمة الحسابات غير متاحة حالياً."); return; }
+    const validation = validateNewPassword(password);
+    if (validation) { setAuthMessage(validation); return; }
+    setBusy(true);
+    setAuthMessage("");
+    try {
+      const { error } = await db.auth.updateUser({ password });
+      if (error) throw error;
+      setPassword("");
+      passwordRecoveryRef.current = false;
+      setPasswordRecoveryMode(false);
+      setResetMode(false);
+      setAuthMode("login");
+      setAuthMessage("تم تحديث كلمة المرور بنجاح. يمكنك الآن تسجيل الدخول.");
+    } catch (error) {
+      setAuthMessage(mapAuthError(error));
+    } finally {
+      setBusy(false);
+    }
   }
 
   async function sendPasswordReset() {
-    if (!db || !email.trim()) { setAuthMessage("أدخل بريدك الإلكتروني أولاً."); return; }
-    setBusy(true); setAuthMessage("");
+    if (!db) { setAuthMessage("خدمة الحسابات غير متاحة حالياً."); return; }
+    setBusy(true);
+    setAuthMessage("");
     try {
-      const { error } = await db.auth.resetPasswordForEmail(email.trim(), { redirectTo: window.location.origin + window.location.pathname });
+      const { error } = await requestPasswordReset(db, email, window.location.origin + window.location.pathname);
       if (error) throw error;
-      setAuthMessage("إذا كان البريد مسجلاً، فستصلك رسالة لإعادة تعيين كلمة المرور.");
-    } catch (error) { setAuthMessage(authErrorMessage(error)); }
-    finally { setBusy(false); }
+      setAuthMessage("إذا كان البريد مسجلاً، فستصلك رسالة آمنة لإعادة تعيين كلمة المرور.");
+    } catch (error) {
+      setAuthMessage(error instanceof Error && error.message === "أدخل بريدك الإلكتروني أولاً." ? error.message : mapAuthError(error));
+    } finally {
+      setBusy(false);
+    }
   }
 
   async function submitCargo(event: FormEvent) {
@@ -502,16 +479,16 @@ export default function App() {
         </div>
         {!user ? (
           <section className="section split publish-account" id="publish-account">
-            <div><p className="eyebrow">خطوة واحدة قبل النشر</p><h2>{resetMode ? "استعادة كلمة المرور" : authMode === "login" ? "مرحباً بعودتك" : "أنشئ حسابك"}</h2><p className="muted">سجّل الدخول أو أنشئ حساباً جديداً، ثم ستظهر لك استمارة نشر الشحنة هنا مباشرة.</p></div>
-            <form className="form-card" onSubmit={resetMode ? (e)=>{e.preventDefault();void sendPasswordReset();} : submitAuth}>
+            <div><p className="eyebrow">خطوة واحدة قبل النشر</p><h2>{passwordRecoveryMode ? "تعيين كلمة مرور جديدة" : resetMode ? "استعادة كلمة المرور" : authMode === "login" ? "مرحباً بعودتك" : "أنشئ حسابك"}</h2><p className="muted">سجّل الدخول أو أنشئ حساباً جديداً، ثم ستظهر لك استمارة نشر الشحنة هنا مباشرة.</p></div>
+            <form className="form-card" onSubmit={passwordRecoveryMode ? submitNewPassword : resetMode ? (e)=>{e.preventDefault();void sendPasswordReset();} : submitAuth}>
               {!resetMode && authMode === "signup" && <label>الاسم الكامل<input required maxLength={100} value={fullName} onChange={e=>setFullName(e.target.value)} autoComplete="name"/></label>}
               <label>البريد الإلكتروني<input type="email" required value={email} onChange={e=>setEmail(e.target.value)} autoComplete="email"/></label>
-              {!resetMode && <label>كلمة المرور<input type="password" minLength={authMode === "signup" ? 12 : 6} required value={password} onChange={e=>setPassword(e.target.value)} autoComplete={authMode==="login"?"current-password":"new-password"}/></label>}
-              <button className="button button-primary" disabled={busy || !db}>{busy?"جارٍ التنفيذ…":resetMode?"إرسال رابط الاستعادة":authMode==="login"?"تسجيل الدخول":"إنشاء حساب"}</button>
-              {!resetMode && authMode === "login" && <button type="button" className="button button-outline" disabled={passkeyBusy || !db} onClick={()=>void signInWithPasskey()}>{passkeyBusy?"جارٍ التحقق…":"الدخول بالبصمة أو مفتاح المرور"}</button>}
+              {(!resetMode || passwordRecoveryMode) && <label>{passwordRecoveryMode ? "كلمة المرور الجديدة" : "كلمة المرور"}<input type="password" minLength={authMode === "signup" || passwordRecoveryMode ? 12 : 6} required value={password} onChange={e=>setPassword(e.target.value)} autoComplete={authMode==="login" && !passwordRecoveryMode ? "current-password" : "new-password"}/></label>}
+              <button className="button button-primary" disabled={busy || !db}>{busy?"جارٍ التنفيذ…":passwordRecoveryMode?"حفظ كلمة المرور الجديدة":resetMode?"إرسال رابط الاستعادة":authMode==="login"?"تسجيل الدخول":"إنشاء حساب"}</button>
+              {!resetMode && !passwordRecoveryMode && authMode === "login" && <button type="button" className="button button-outline" disabled={passkeyBusy || !db} onClick={()=>void signInWithPasskey()}>{passkeyBusy?"جارٍ التحقق…":"الدخول بالبصمة أو مفتاح المرور"}</button>}
               {passkeyMessage && <p className="form-message" role="status">{passkeyMessage}</p>}
-              {!resetMode && authMode==="login" && <button type="button" className="text-button" onClick={()=>{setResetMode(true);setAuthMessage("");}}>نسيت كلمة المرور؟</button>}
-              <button type="button" className="text-button" onClick={()=>{if(resetMode){setResetMode(false);}else{setAuthMode(authMode==="login"?"signup":"login");}setAuthMessage("");}}>{resetMode?"العودة إلى الدخول":authMode==="login"?"ليس لديك حساب؟ أنشئ حساباً":"لديك حساب؟ سجل الدخول"}</button>
+              {!resetMode && !passwordRecoveryMode && authMode==="login" && <button type="button" className="text-button" onClick={()=>{setResetMode(true);setAuthMessage("");}}>نسيت كلمة المرور؟</button>}
+              <button type="button" className="text-button" onClick={()=>{if(passwordRecoveryMode){passwordRecoveryRef.current = false;setPasswordRecoveryMode(false);setResetMode(false);}else if(resetMode){setResetMode(false);}else{setAuthMode(authMode==="login"?"signup":"login");}setPassword("");setAuthMessage("");}}>{passwordRecoveryMode ? "العودة إلى تسجيل الدخول" : resetMode?"العودة إلى الدخول":authMode==="login"?"ليس لديك حساب؟ أنشئ حساباً":"لديك حساب؟ سجل الدخول"}</button>
               {authMessage && <p className="form-message" role="status">{authMessage}</p>}
             </form>
           </section>
@@ -594,16 +571,16 @@ export default function App() {
               {passkeyMessage && <p className="form-message" role="status">{passkeyMessage}</p>}
               <a className="button button-primary" href="?page=services">الدخول إلى الموقع</a>
             </div> : <>
-              <div className="approved-login-heading"><span aria-hidden="true">♙</span><h1 id="entry-account-title">{resetMode ? "استعادة كلمة المرور" : authMode === "login" ? "تسجيل الدخول" : "إنشاء حساب جديد"}</h1></div>
-              <form className="approved-login-form" onSubmit={resetMode ? (e)=>{e.preventDefault();void sendPasswordReset();} : submitAuth}>
+              <div className="approved-login-heading"><span aria-hidden="true">♙</span><h1 id="entry-account-title">{passwordRecoveryMode ? "تعيين كلمة مرور جديدة" : resetMode ? "استعادة كلمة المرور" : authMode === "login" ? "تسجيل الدخول" : "إنشاء حساب جديد"}</h1></div>
+              <form className="approved-login-form" onSubmit={passwordRecoveryMode ? submitNewPassword : resetMode ? (e)=>{e.preventDefault();void sendPasswordReset();} : submitAuth}>
                 {!resetMode && authMode === "signup" && <label>الاسم الكامل<input required maxLength={100} value={fullName} onChange={e=>setFullName(e.target.value)} autoComplete="name"/></label>}
                 <label>البريد الإلكتروني<input type="email" required value={email} onChange={e=>setEmail(e.target.value)} autoComplete="email" placeholder="البريد الإلكتروني"/></label>
-                {!resetMode && <label>كلمة المرور<input type="password" minLength={6} required value={password} onChange={e=>setPassword(e.target.value)} autoComplete={authMode==="login"?"current-password":"new-password"} placeholder="كلمة المرور"/></label>}
-                <button className="button button-primary approved-login-submit" disabled={busy || !db}>{busy?"جارٍ التنفيذ…":resetMode?"إرسال رابط الاستعادة":authMode==="login"?"دخول":"إنشاء حساب"}</button>
-                {!resetMode && authMode === "login" && <button type="button" className="button button-outline" disabled={passkeyBusy || !db} onClick={()=>void signInWithPasskey()}>{passkeyBusy?"جارٍ التحقق…":"الدخول بالبصمة أو مفتاح المرور"}</button>}
+                {(!resetMode || passwordRecoveryMode) && <label>{passwordRecoveryMode ? "كلمة المرور الجديدة" : "كلمة المرور"}<input type="password" minLength={authMode === "signup" || passwordRecoveryMode ? 12 : 6} required value={password} onChange={e=>setPassword(e.target.value)} autoComplete={authMode==="login" && !passwordRecoveryMode ? "current-password" : "new-password"} placeholder={passwordRecoveryMode ? "كلمة المرور الجديدة" : "كلمة المرور"}/></label>}
+                <button className="button button-primary approved-login-submit" disabled={busy || !db}>{busy?"جارٍ التنفيذ…":passwordRecoveryMode?"حفظ كلمة المرور الجديدة":resetMode?"إرسال رابط الاستعادة":authMode==="login"?"دخول":"إنشاء حساب"}</button>
+                {!resetMode && !passwordRecoveryMode && authMode === "login" && <button type="button" className="button button-outline" disabled={passkeyBusy || !db} onClick={()=>void signInWithPasskey()}>{passkeyBusy?"جارٍ التحقق…":"الدخول بالبصمة أو مفتاح المرور"}</button>}
                 {passkeyMessage && <p className="form-message" role="status">{passkeyMessage}</p>}
-                {!resetMode && authMode==="login" && <button type="button" className="approved-reset-button" onClick={()=>{setResetMode(true);setAuthMessage("");}}>نسيت كلمة المرور؟</button>}
-                <button type="button" className="text-button" onClick={()=>{if(resetMode){setResetMode(false);}else{setAuthMode(authMode==="login"?"signup":"login");}setAuthMessage("");}}>{resetMode?"العودة إلى الدخول":authMode==="login"?"ليس لديك حساب؟ أنشئ حساباً":"لديك حساب؟ سجل الدخول"}</button>
+                {!resetMode && !passwordRecoveryMode && authMode==="login" && <button type="button" className="approved-reset-button" onClick={()=>{setResetMode(true);setAuthMessage("");}}>نسيت كلمة المرور؟</button>}
+                <button type="button" className="text-button" onClick={()=>{if(passwordRecoveryMode){setPasswordRecoveryMode(false);setResetMode(false);}else if(resetMode){setResetMode(false);}else{setAuthMode(authMode==="login"?"signup":"login");}setPassword("");setAuthMessage("");}}>{resetMode?"العودة إلى الدخول":authMode==="login"?"ليس لديك حساب؟ أنشئ حساباً":"لديك حساب؟ سجل الدخول"}</button>
                 {authMessage && <p className="form-message" role="status">{authMessage}</p>}
               </form>
               <div className="approved-login-social"><span>أو تابعنا على وسائل التواصل الاجتماعي</span><div className="social-links"><a href="https://wa.me/" aria-label="واتساب">◉</a><a href="https://facebook.com/" aria-label="فيسبوك">f</a><a href="https://youtube.com/" aria-label="يوتيوب">▶</a><a href="https://linkedin.com/" aria-label="in LinkedIn لينكدإن">in</a><a href="https://x.com/" aria-label="X">𝕏</a></div></div>
