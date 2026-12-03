@@ -62,7 +62,7 @@ export async function listAccountPasskeys(client: AuthClient) {
 }
 
 export async function registerAccountPasskey(client: AuthClient) {
-  if (!supportsPasskeys()) throw new Error("NotSupportedError");
+  if (!supportsPasskeys()) throw new Error("Passkeys are not supported on this device or browser.");
   return client.auth.registerPasskey();
 }
 
