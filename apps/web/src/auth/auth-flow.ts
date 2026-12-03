@@ -6,7 +6,7 @@ export type PasskeyState = "checking" | "registered" | "none" | "error";
 
 export function validateNewPassword(password: string): string | null {
   if (password.length < 12) return "اجعل كلمة المرور 12 حرفاً على الأقل.";
-  if (!/[a-z]/.test(password) || !/[A-Z]/.test(password) || !/\\d/.test(password) || !/[^A-Za-z0-9]/.test(password)) {
+  if (!/[a-z]/.test(password) || !/[A-Z]/.test(password) || !/[0-9]/.test(password) || !/[^A-Za-z0-9]/.test(password)) {
     return "استخدم حروفاً كبيرة وصغيرة ورقماً ورمزاً واحداً على الأقل.";
   }
   return null;
