@@ -37,25 +37,44 @@ export async function getCurrentProfileRole(expectedUserId?: string): Promise<Pr
   const db = getSupabase();
   if (!db) throw new Error("لم يتم إعداد اتصال قاعدة البيانات بعد.");
 
-  // Resolve identity from Supabase Auth; never trust a caller-supplied role or user ID.
-  const { data: authData, error: authError } = await db.auth.getUser();
-  if (authError) throw authError;
-  if (!authData.user) return null;
-  if (expectedUserId && authData.user.id !== expectedUserId) {
-    throw new Error("The authenticated session changed during profile authorization.");
+  // Bound the authorization lookup so a stalled network request cannot leave
+  // the protected admin screen in an endless "checking" state.
+  let timeoutId: ReturnType<typeof setTimeout> | undefined;
+  const lookup = async (): Promise<ProfileRole | null> => {
+    // Resolve identity from Supabase Auth; never trust a caller-supplied role or user ID.
+    const { data: authData, error: authError } = await db.auth.getUser();
+    if (authError) throw authError;
+    if (!authData.user) return null;
+    if (expectedUserId && authData.user.id !== expectedUserId) {
+      throw new Error("The authenticated session changed during profile authorization.");
+    }
+
+    const { data, error } = await db.from("profiles")
+      .select("role")
+      .eq("id", authData.user.id)
+      .maybeSingle();
+    if (error) throw error;
+
+    // Fail closed for missing, malformed, or unknown role values.
+    const role: unknown = data?.role;
+    return role === "user" || role === "driver" || role === "owner" || role === "admin"
+      ? role
+      : null;
+  };
+
+  try {
+    return await Promise.race([
+      lookup(),
+      new Promise<never>((_, reject) => {
+        timeoutId = setTimeout(
+          () => reject(new Error("انتهت مهلة التحقق من صلاحية الحساب. تحقق من الاتصال ثم أعد المحاولة.")),
+          12000
+        );
+      })
+    ]);
+  } finally {
+    if (timeoutId !== undefined) clearTimeout(timeoutId);
   }
-
-  const { data, error } = await db.from("profiles")
-    .select("role")
-    .eq("id", authData.user.id)
-    .maybeSingle();
-  if (error) throw error;
-
-  // Fail closed for missing, malformed, or unknown role values.
-  const role: unknown = data?.role;
-  return role === "user" || role === "driver" || role === "owner" || role === "admin"
-    ? role
-    : null;
 }
 
 export async function publishCargo(draft: CargoDraft): Promise<void> {
