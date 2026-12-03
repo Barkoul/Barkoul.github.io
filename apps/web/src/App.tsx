@@ -112,6 +112,7 @@ function hasRecoveryMarker(): boolean {
   const query = new URLSearchParams(window.location.search);
   const hash = new URLSearchParams(window.location.hash.replace(/^#/, ""));
   return query.get("auth") === "recovery"
+    || query.get("type") === "recovery"
     || window.location.hash === "#recovery"
     || hash.get("type") === "recovery";
 }
@@ -508,9 +509,10 @@ export default function App() {
     try {
       // Keep the recovery marker in the query string; Supabase owns the URL hash
       // for access tokens and may replace a custom hash fragment during callback.
-      const recoveryUrl = new URL(window.location.href);
+      // Always return to the public login screen so the recovery form is
+      // visible regardless of whether the request started from another route.
+      const recoveryUrl = new URL("/", window.location.origin);
       recoveryUrl.searchParams.set("auth", "recovery");
-      recoveryUrl.hash = "";
       const { error } = await db.auth.resetPasswordForEmail(email.trim(), { redirectTo: recoveryUrl.toString() });
       if (error) throw error;
       setAuthMessage("إذا كان البريد مسجلاً، فستصلك رسالة لإعادة تعيين كلمة المرور.");
