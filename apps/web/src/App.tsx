@@ -511,7 +511,7 @@ export default function App() {
       // for access tokens and may replace a custom hash fragment during callback.
       // Always return to the public login screen so the recovery form is
       // visible regardless of whether the request started from another route.
-      const recoveryUrl = new URL("/", window.location.origin);
+      const recoveryUrl = new URL(window.location.pathname, window.location.origin);
       recoveryUrl.searchParams.set("auth", "recovery");
       const { error } = await db.auth.resetPasswordForEmail(email.trim(), { redirectTo: recoveryUrl.toString() });
       if (error) throw error;
