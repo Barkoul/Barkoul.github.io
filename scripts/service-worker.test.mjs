@@ -54,6 +54,12 @@ function bootWorker({ fetchImpl, initialEntries = {}, failCacheWrite = false }) 
   return { listeners, entries, caches };
 }
 
+async function dispatchInstall(worker) {
+  let task;
+  worker.listeners.get("install")({ waitUntil(value) { task = value; } });
+  await task;
+}
+
 async function dispatchFetch(worker, request) {
   let responsePromise;
   worker.listeners.get("fetch")({ request, respondWith(value) { responsePromise = value; } });
@@ -61,6 +67,37 @@ async function dispatchFetch(worker, request) {
 }
 
 describe("Barkoul service worker cache behavior", () => {
+  it("pre-caches the app shell only when it is a public, non-personalized HTML response", async () => {
+    const shell = "https://barkoul.test/app/";
+    const publicHtml = basicResponse("<main>public shell</main>", {
+      "Content-Type": "text/html; charset=utf-8",
+      "Cache-Control": "public, max-age=60"
+    });
+    const publicWorker = bootWorker({ fetchImpl: async () => publicHtml });
+    await dispatchInstall(publicWorker);
+    assert.equal(await (await publicWorker.caches.match(shell)).text(), "<main>public shell</main>");
+
+    const privateHtml = basicResponse("<main>private shell</main>", {
+      "Content-Type": "text/html; charset=utf-8",
+      "Cache-Control": "private, no-store"
+    });
+    const privateWorker = bootWorker({ fetchImpl: async () => privateHtml });
+    await dispatchInstall(privateWorker);
+    assert.equal(await privateWorker.caches.match(shell), undefined);
+  });
+
+  it("does not cache an HTML shell response that sets cookies or varies by request", async () => {
+    const shell = "https://barkoul.test/app/";
+    for (const headers of [
+      { "Content-Type": "text/html", "Set-Cookie": "session=secret" },
+      { "Content-Type": "text/html", "Vary": "*" }
+    ]) {
+      const worker = bootWorker({ fetchImpl: async () => basicResponse("<main>private</main>", headers) });
+      await dispatchInstall(worker);
+      assert.equal(await worker.caches.match(shell), undefined);
+    }
+  });
+
   it("refreshes the known public app bundle from the network", async () => {
     const url = "https://barkoul.test/app/assets/app.js";
     const worker = bootWorker({
