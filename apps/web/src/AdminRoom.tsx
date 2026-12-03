@@ -10,6 +10,7 @@ interface AdminRoomProps {
   onRefreshRole: () => void;
   onSignOut: () => void;
   onSignInWithPasskey: () => void;
+  passkeyAvailable: boolean;
   passkeyBusy: boolean;
   passkeyMessage: string;
 }
@@ -40,7 +41,7 @@ function vehiclePhotoFor(type?: string | null) {
 
 export default function AdminRoom({
   user, profileRole, profileLoading, profileError, onRefreshRole, onSignOut,
-  onSignInWithPasskey, passkeyBusy, passkeyMessage
+  onSignInWithPasskey, passkeyAvailable, passkeyBusy, passkeyMessage
 }: AdminRoomProps) {
   const [requests, setRequests] = useState<RoleRequest[]>([]);
   const [loadingRequests, setLoadingRequests] = useState(false);
@@ -179,7 +180,7 @@ export default function AdminRoom({
       <h1>غرفة المدير</h1><p>هذه المنطقة خاصة بحسابات الإدارة المصرّح لها فقط. سجّل الدخول أولاً.</p>
       <div className="admin-gate-actions">
         <a className="button button-primary" href="./">تسجيل الدخول بالبريد الإلكتروني وكلمة المرور</a>
-        <button type="button" className="button button-outline" onClick={onSignInWithPasskey} disabled={passkeyBusy || !authConfigured}>{passkeyBusy ? "جارٍ التحقق بالبصمة…" : "الدخول بالبصمة أو مفتاح المرور"}</button>
+        {passkeyAvailable ? <button type="button" className="button button-outline" onClick={onSignInWithPasskey} disabled={passkeyBusy || !authConfigured}>{passkeyBusy ? "جارٍ التحقق بالبصمة…" : "الدخول بالبصمة أو مفتاح المرور"}</button> : <p className="form-message" role="status">الدخول بالبصمة متاح على النطاق الرسمي فقط؛ هذه معاينة مرتبطة بقاعدة اختبار مستقلة.</p>}
         {!authConfigured && <p className="form-message" role="status">الدخول غير متاح في هذه المعاينة حتى ربط خدمة حسابات اختبارية آمنة. لم يتم ربط قاعدة بيانات الإنتاج.</p>}
         {passkeyMessage && <p className="form-message" role="status">{passkeyMessage}</p>}
         {homeLink}
