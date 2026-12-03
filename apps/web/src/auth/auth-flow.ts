@@ -50,8 +50,17 @@ export async function requestPasswordReset(client: AuthClient, email: string, re
   return client.auth.resetPasswordForEmail(email.trim().toLowerCase(), { redirectTo });
 }
 
-export function supportsPasskeys(): boolean {
+export function isIsolatedPreviewOrigin(): boolean {
   return typeof window !== "undefined"
+    && window.location.hostname.endsWith(".barkoul-ma-3ik.pages.dev");
+}
+
+export function supportsPasskeys(): boolean {
+  // Cloudflare previews use an isolated test Supabase project whose Passkey
+  // provider is intentionally not configured with the production RP domain.
+  // Never offer a passkey flow that is guaranteed to fail on that backend.
+  return !isIsolatedPreviewOrigin()
+    && typeof window !== "undefined"
     && window.isSecureContext
     && "credentials" in navigator
     && "PublicKeyCredential" in window;
