@@ -178,7 +178,7 @@ export default function AdminRoom({
       <div className="admin-lock" aria-hidden="true">🔒</div><p className="eyebrow">منطقة محمية</p>
       <h1>غرفة المدير</h1><p>هذه المنطقة خاصة بحسابات الإدارة المصرّح لها فقط. سجّل الدخول أولاً.</p>
       <div className="admin-gate-actions">
-        <a className="button button-primary" href="./">الدخول بالبريد الإلكتروني وكلمة المرور</a>
+        <a className="button button-primary" href="./">تسجيل الدخول بالبريد الإلكتروني وكلمة المرور</a>
         <button type="button" className="button button-outline" onClick={onSignInWithPasskey} disabled={passkeyBusy || !authConfigured}>{passkeyBusy ? "جارٍ التحقق بالبصمة…" : "الدخول بالبصمة أو مفتاح المرور"}</button>
         {!authConfigured && <p className="form-message" role="status">الدخول غير متاح في هذه المعاينة حتى ربط خدمة حسابات اختبارية آمنة. لم يتم ربط قاعدة بيانات الإنتاج.</p>}
         {passkeyMessage && <p className="form-message" role="status">{passkeyMessage}</p>}
