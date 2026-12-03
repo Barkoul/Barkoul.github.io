@@ -21,8 +21,8 @@ jobs:
         env:
           SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
           PROJECT_REF: ptgoviwthscwmefcfmqx
-          RP_ID: feat-passkey-lab-isolated-20.barkoul-ma-3ik.pages.dev
-          RP_ORIGIN: https://feat-passkey-lab-isolated-20.barkoul-ma-3ik.pages.dev
+          RP_ID: barkoul-ma-3ik.pages.dev
+          RP_ORIGINS: https://feat-passkey-lab-isolated-20.barkoul-ma-3ik.pages.dev,https://feat-separate-admin-room-202.barkoul-ma-3ik.pages.dev
         shell: bash
         run: |
           set -euo pipefail
@@ -38,9 +38,14 @@ jobs:
           echo "Applying Passkey configuration to Barkoul-test only..."
           curl --silent --show-error --fail-with-body -X PATCH "${api}" \
             "${headers[@]}" \
-            --data "$(jq -n --arg id "${RP_ID}" --arg origin "${RP_ORIGIN}" '{passkey_enabled:true,webauthn_rp_display_name:"Barkoul.ma Passkey Lab",webauthn_rp_id:$id,webauthn_rp_origins:$origin}')" \
+            --data "$(jq -n --arg id "${RP_ID}" --arg origins "${RP_ORIGINS}" '{passkey_enabled:true,webauthn_rp_display_name:"Barkoul.ma",webauthn_rp_id:$id,webauthn_rp_origins:$origins}')" \
             -o /tmp/auth-after.json
           jq '{passkey_enabled,webauthn_rp_display_name,webauthn_rp_id,webauthn_rp_origins}' /tmp/auth-after.json
           test "$(jq -r '.passkey_enabled' /tmp/auth-after.json)" = "true"
           test "$(jq -r '.webauthn_rp_id' /tmp/auth-after.json)" = "${RP_ID}"
-          echo "Verified: Passkeys enabled for Barkoul-test lab origin only. Production was not touched."
+          actual_origins="$(jq -r '.webauthn_rp_origins' /tmp/auth-after.json)"
+          IFS=',' read -r -a configured_origins <<< "${RP_ORIGINS}"
+          for origin in "${configured_origins[@]}"; do
+            [[ ",${actual_origins}," == *",${origin},"* ]]
+          done
+          echo "Verified: Passkeys enabled for the isolated Barkoul test project and the two explicitly allowed preview origins. Production was not touched."
