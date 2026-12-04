@@ -41,10 +41,19 @@ self.addEventListener("install", (event) => {
   event.waitUntil(
     caches.open(CACHE_NAME)
       .then(async (cache) => {
-        await cache.addAll([
-          new URL("manifest.webmanifest", self.registration.scope).toString(),
-          new URL("icon.svg", self.registration.scope).toString()
-        ]);
+        // Pre-cache only verified public assets. Cache.addAll() stores responses
+        // without inspecting Cache-Control, Set-Cookie, or Vary headers.
+        for (const path of ["manifest.webmanifest", "icon.svg"]) {
+          const assetUrl = new URL(path, self.registration.scope).toString();
+          try {
+            const response = await fetch(assetUrl);
+            if (isCacheablePublicResponse(response, new URL(assetUrl))) {
+              await cache.put(assetUrl, response.clone());
+            }
+          } catch {
+            // A single unavailable asset must not prevent installation.
+          }
+        }
         // The app shell is useful offline, but must pass the same privacy
         // checks as public assets before it is persisted.
         const shellUrl = new URL("./", self.registration.scope).toString();

@@ -98,6 +98,33 @@ describe("Barkoul service worker cache behavior", () => {
     }
   });
 
+  it("pre-caches manifest and icon only when each response is public and correctly typed", async () => {
+    const scope = "https://barkoul.test/app/";
+    const urls = [
+      scope + "manifest.webmanifest",
+      scope + "icon.svg"
+    ];
+    const cases = [
+      { "Content-Type": "application/manifest+json", "Cache-Control": "public, max-age=60" },
+      { "Content-Type": "image/svg+xml", "Cache-Control": "public, max-age=60" }
+    ];
+    const publicWorker = bootWorker({
+      fetchImpl: async (url) => basicResponse(url.endsWith(".svg") ? "<svg/>" : "{}", cases[urls.indexOf(url)] || cases[0])
+    });
+    await dispatchInstall(publicWorker);
+    for (const url of urls) assert.ok(await publicWorker.caches.match(url));
+
+    for (const headers of [
+      { "Content-Type": "application/manifest+json", "Cache-Control": "private, no-store" },
+      { "Content-Type": "image/svg+xml", "Set-Cookie": "session=secret" },
+      { "Content-Type": "image/svg+xml", "Vary": "*" }
+    ]) {
+      const worker = bootWorker({ fetchImpl: async () => basicResponse("private asset", headers) });
+      await dispatchInstall(worker);
+      for (const url of urls) assert.equal(await worker.caches.match(url), undefined);
+    }
+  });
+
   it("refreshes the known public app bundle from the network", async () => {
     const url = "https://barkoul.test/app/assets/app.js";
     const worker = bootWorker({
