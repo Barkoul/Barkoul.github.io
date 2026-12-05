@@ -433,7 +433,7 @@ export default function App() {
     try {
       const { error } = await requestPasswordReset(db, normalizedEmail, window.location.origin + window.location.pathname);
       if (error) throw error;
-      setResetCooldown(60);
+      setResetCooldown(10);
       setAuthMessage("تم قبول طلب الاستعادة. إذا كان البريد مسجلاً، فستصلك رسالة آمنة. تحقق من الوارد والرسائل غير المرغوب فيها، ولا تطلب رابطاً آخر الآن.");
     } catch (error) {
       const value = error as { code?: string; status?: number; message?: string };
@@ -442,7 +442,7 @@ export default function App() {
       const rateLimited = code.includes("rate_limit") || code.includes("too_many") || value?.status === 429 || message.includes("rate limit");
       if (rateLimited) setResetCooldown(60);
       setAuthMessage(rateLimited
-        ? "خدمة البريد طلبت الانتظار. بدأ عدّ تنازلي لمدة دقيقة قبل المحاولة التالية؛ وقد تتطلب الخدمة انتظاراً أطول."
+        ? "خدمة البريد طلبت الانتظار. بدأ عدّ تنازلي لمدة 10 ثوانٍ قبل المحاولة التالية؛ وقد تتطلب الخدمة انتظاراً أطول."
         : mapAuthError(error));
     } finally {
       setBusy(false);
