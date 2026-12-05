@@ -141,6 +141,11 @@ function MoroccoMark() {
 
 export default function App() {
   useEffect(() => { window.dispatchEvent(new Event("barkoul:app-ready")); }, []);
+  useEffect(() => {
+    if (resetCooldown <= 0) return;
+    const timer = window.setInterval(() => setResetCooldown((seconds) => Math.max(0, seconds - 1)), 1000);
+    return () => window.clearInterval(timer);
+  }, [resetCooldown > 0]);
   const db = getSupabase();
   const [cargos, setCargos] = useState<Cargo[]>([]);
   const [loading, setLoading] = useState(true);
@@ -161,6 +166,7 @@ export default function App() {
   const [passkeyBusy, setPasskeyBusy] = useState(false);
   const [passkeyStatus, setPasskeyStatus] = useState<"checking" | "registered" | "none" | "error">("checking");
   const [resetMode, setResetMode] = useState(false);
+  const [resetCooldown, setResetCooldown] = useState(0);
   const [passwordRecoveryMode, setPasswordRecoveryMode] = useState(false);
   const passwordRecoveryRef = useRef(false);
   const [draft, setDraft] = useState<CargoDraft>(initialDraft);
@@ -427,13 +433,16 @@ export default function App() {
     try {
       const { error } = await requestPasswordReset(db, normalizedEmail, window.location.origin + window.location.pathname);
       if (error) throw error;
+      setResetCooldown(60);
       setAuthMessage("تم قبول طلب الاستعادة. إذا كان البريد مسجلاً، فستصلك رسالة آمنة. تحقق من الوارد والرسائل غير المرغوب فيها، ولا تطلب رابطاً آخر الآن.");
     } catch (error) {
       const value = error as { code?: string; status?: number; message?: string };
       const code = String(value?.code ?? "").toLowerCase();
       const message = String(value?.message ?? "").toLowerCase();
-      setAuthMessage(code.includes("rate_limit") || code.includes("too_many") || value?.status === 429 || message.includes("rate limit")
-        ? "لم يُرسل الطلب بسبب مهلة مؤقتة من خدمة البريد. انتظر انتهاء المهلة؛ لن نكرر الإرسال تلقائياً."
+      const rateLimited = code.includes("rate_limit") || code.includes("too_many") || value?.status === 429 || message.includes("rate limit");
+      if (rateLimited) setResetCooldown(60);
+      setAuthMessage(rateLimited
+        ? "خدمة البريد طلبت الانتظار. بدأ عدّ تنازلي لمدة دقيقة قبل المحاولة التالية؛ وقد تتطلب الخدمة انتظاراً أطول."
         : mapAuthError(error));
     } finally {
       setBusy(false);
@@ -500,7 +509,7 @@ export default function App() {
               <label>البريد الإلكتروني<input type="email" required value={email} onChange={e=>setEmail(e.target.value)} autoComplete="email"/></label>
               {(!resetMode || passwordRecoveryMode) && <label>{passwordRecoveryMode ? "كلمة المرور الجديدة" : "كلمة المرور"}<input type="password" minLength={authMode === "signup" || passwordRecoveryMode ? 12 : 6} required value={password} onChange={e=>setPassword(e.target.value)} autoComplete={authMode==="login" && !passwordRecoveryMode ? "current-password" : "new-password"}/></label>}
               {passwordRecoveryMode && <label>تأكيد كلمة المرور الجديدة<input type="password" minLength={12} required value={confirmPassword} onChange={e=>setConfirmPassword(e.target.value)} autoComplete="new-password"/></label>}
-              <button type="submit" className="button button-primary" disabled={busy}>{busy?(resetMode?"جارٍ إرسال رابط الاستعادة…":"جارٍ التنفيذ…"):passwordRecoveryMode?"حفظ كلمة المرور الجديدة":resetMode?"إرسال رابط الاستعادة":authMode==="login"?"تسجيل الدخول":"إنشاء حساب"}</button>
+              <button type="submit" className="button button-primary" disabled={busy || (resetMode && !passwordRecoveryMode && resetCooldown > 0)}>{busy?(resetMode?"جارٍ إرسال رابط الاستعادة…":"جارٍ التنفيذ…"):passwordRecoveryMode?"حفظ كلمة المرور الجديدة":resetMode && resetCooldown > 0?`إعادة المحاولة بعد ${Math.floor(resetCooldown / 60)}:${String(resetCooldown % 60).padStart(2, "0")}`:resetMode?"إرسال رابط الاستعادة":authMode==="login"?"تسجيل الدخول":"إنشاء حساب"}</button>
               {!resetMode && !passwordRecoveryMode && authMode === "login" && <button type="button" className="button button-outline" disabled={passkeyBusy || !db} onClick={()=>void signInWithPasskey()}>{passkeyBusy?"جارٍ التحقق…":"الدخول بالبصمة أو مفتاح المرور"}</button>}
               {passkeyMessage && <p className="form-message" role="status">{passkeyMessage}</p>}
               {!resetMode && !passwordRecoveryMode && authMode==="login" && <button type="button" className="text-button" onClick={()=>{setResetMode(true);setAuthMessage("");}}>نسيت كلمة المرور؟</button>}
@@ -593,7 +602,7 @@ export default function App() {
                 <label>البريد الإلكتروني<input type="email" required value={email} onChange={e=>setEmail(e.target.value)} autoComplete="email" placeholder="البريد الإلكتروني"/></label>
                 {(!resetMode || passwordRecoveryMode) && <label>{passwordRecoveryMode ? "كلمة المرور الجديدة" : "كلمة المرور"}<input type="password" minLength={authMode === "signup" || passwordRecoveryMode ? 12 : 6} required value={password} onChange={e=>setPassword(e.target.value)} autoComplete={authMode==="login" && !passwordRecoveryMode ? "current-password" : "new-password"} placeholder={passwordRecoveryMode ? "كلمة المرور الجديدة" : "كلمة المرور"}/></label>}
                 {passwordRecoveryMode && <label>تأكيد كلمة المرور الجديدة<input type="password" minLength={12} required value={confirmPassword} onChange={e=>setConfirmPassword(e.target.value)} autoComplete="new-password" placeholder="أعد كتابة كلمة المرور"/></label>}
-                <button type="submit" className="button button-primary approved-login-submit" disabled={busy}>{busy?(resetMode?"جارٍ إرسال رابط الاستعادة…":"جارٍ التنفيذ…"):passwordRecoveryMode?"حفظ كلمة المرور الجديدة":resetMode?"إرسال رابط الاستعادة":authMode==="login"?"دخول":"إنشاء حساب"}</button>
+                <button type="submit" className="button button-primary approved-login-submit" disabled={busy || (resetMode && !passwordRecoveryMode && resetCooldown > 0)}>{busy?(resetMode?"جارٍ إرسال رابط الاستعادة…":"جارٍ التنفيذ…"):passwordRecoveryMode?"حفظ كلمة المرور الجديدة":resetMode && resetCooldown > 0?`إعادة المحاولة بعد ${Math.floor(resetCooldown / 60)}:${String(resetCooldown % 60).padStart(2, "0")}`:resetMode?"إرسال رابط الاستعادة":authMode==="login"?"دخول":"إنشاء حساب"}</button>
                 {!resetMode && !passwordRecoveryMode && authMode === "login" && <button type="button" className="button button-outline" disabled={passkeyBusy || !db} onClick={()=>void signInWithPasskey()}>{passkeyBusy?"جارٍ التحقق…":"الدخول بالبصمة أو مفتاح المرور"}</button>}
                 {passkeyMessage && <p className="form-message" role="status">{passkeyMessage}</p>}
                 {!resetMode && !passwordRecoveryMode && authMode==="login" && <button type="button" className="approved-reset-button" onClick={()=>{setResetMode(true);setAuthMessage("");}}>نسيت كلمة المرور؟</button>}
