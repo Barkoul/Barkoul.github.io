@@ -90,7 +90,9 @@ describe("Barkoul service worker cache behavior", () => {
     const shell = "https://barkoul.test/app/";
     for (const headers of [
       { "Content-Type": "text/html", "Set-Cookie": "session=secret" },
-      { "Content-Type": "text/html", "Vary": "*" }
+      { "Content-Type": "text/html", "Vary": "*" },
+      { "Content-Type": "text/html", "Vary": "Cookie" },
+      { "Content-Type": "text/html", "Vary": "Accept-Language" }
     ]) {
       const worker = bootWorker({ fetchImpl: async () => basicResponse("<main>private</main>", headers) });
       await dispatchInstall(worker);
@@ -117,7 +119,8 @@ describe("Barkoul service worker cache behavior", () => {
     for (const headers of [
       { "Content-Type": "application/manifest+json", "Cache-Control": "private, no-store" },
       { "Content-Type": "image/svg+xml", "Set-Cookie": "session=secret" },
-      { "Content-Type": "image/svg+xml", "Vary": "*" }
+      { "Content-Type": "image/svg+xml", "Vary": "*" },
+      { "Content-Type": "image/svg+xml", "Vary": "Cookie" }
     ]) {
       const worker = bootWorker({ fetchImpl: async () => basicResponse("private asset", headers) });
       await dispatchInstall(worker);
