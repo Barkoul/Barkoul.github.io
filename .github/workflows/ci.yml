@@ -3,7 +3,7 @@ on:
   pull_request:
     branches: [main, "feat/rebuild-auth-experience-2026-12-03", "fix/admin-role-check-timeout-2026-12-03"]
   push:
-    branches: [main, "rebuild/**"]
+    branches: [main, "rebuild/**", "feat/rebuild-auth-experience-2026-12-03"]
 permissions:
   contents: read
 jobs:
