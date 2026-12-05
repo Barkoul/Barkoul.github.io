@@ -24,7 +24,7 @@ function isCacheablePublicResponse(response, url) {
   const cacheControl = response.headers?.get("Cache-Control")?.toLowerCase() || "";
   const vary = response.headers?.get("Vary")?.trim() || "";
   if (/\b(?:private|no-store|no-cache)\b/.test(cacheControl)) return false;
-  if (vary === "*") return false;
+  if (vary) return false;
   if (response.headers?.get("Set-Cookie")) return false;
 
   const contentType = response.headers?.get("Content-Type")?.toLowerCase() || "";
