@@ -154,6 +154,7 @@ export default function App() {
   const [email, setEmail] = useState("");
   const [fullName, setFullName] = useState("");
   const [password, setPassword] = useState("");
+  const [confirmPassword, setConfirmPassword] = useState("");
   const [authMode, setAuthMode] = useState<"login"|"signup">("login");
   const [authMessage, setAuthMessage] = useState("");
   const [passkeyMessage, setPasskeyMessage] = useState("");
@@ -392,12 +393,14 @@ export default function App() {
     if (!db) { setAuthMessage("خدمة الحسابات غير متاحة حالياً."); return; }
     const validation = validateNewPassword(password);
     if (validation) { setAuthMessage(validation); return; }
+    if (password !== confirmPassword) { setAuthMessage("كلمتا المرور غير متطابقتين."); return; }
     setBusy(true);
     setAuthMessage("");
     try {
       const { error } = await db.auth.updateUser({ password });
       if (error) throw error;
       setPassword("");
+      setConfirmPassword("");
       passwordRecoveryRef.current = false;
       setPasswordRecoveryMode(false);
       setResetMode(false);
@@ -419,7 +422,14 @@ export default function App() {
       if (error) throw error;
       setAuthMessage("إذا كان البريد مسجلاً، فستصلك رسالة آمنة لإعادة تعيين كلمة المرور.");
     } catch (error) {
-      setAuthMessage(error instanceof Error && error.message === "أدخل بريدك الإلكتروني أولاً." ? error.message : mapAuthError(error));
+      const value = error as { code?: string; status?: number; message?: string };
+      const code = String(value?.code ?? "").toLowerCase();
+      const message = String(value?.message ?? "").toLowerCase();
+      setAuthMessage(error instanceof Error && error.message === "أدخل بريدك الإلكتروني أولاً."
+        ? error.message
+        : code.includes("rate_limit") || code.includes("too_many") || value?.status === 429 || message.includes("rate limit")
+          ? "خدمة البريد فرضت مهلة مؤقتة لإعادة الاستعادة. لن نكرر الإرسال تلقائياً؛ انتظر حتى تنتهي مهلة Supabase، واستخدم أحدث رسالة استعادة وصلتك فقط."
+          : mapAuthError(error));
     } finally {
       setBusy(false);
     }
@@ -484,6 +494,7 @@ export default function App() {
               {!resetMode && authMode === "signup" && <label>الاسم الكامل<input required maxLength={100} value={fullName} onChange={e=>setFullName(e.target.value)} autoComplete="name"/></label>}
               <label>البريد الإلكتروني<input type="email" required value={email} onChange={e=>setEmail(e.target.value)} autoComplete="email"/></label>
               {(!resetMode || passwordRecoveryMode) && <label>{passwordRecoveryMode ? "كلمة المرور الجديدة" : "كلمة المرور"}<input type="password" minLength={authMode === "signup" || passwordRecoveryMode ? 12 : 6} required value={password} onChange={e=>setPassword(e.target.value)} autoComplete={authMode==="login" && !passwordRecoveryMode ? "current-password" : "new-password"}/></label>}
+              {passwordRecoveryMode && <label>تأكيد كلمة المرور الجديدة<input type="password" minLength={12} required value={confirmPassword} onChange={e=>setConfirmPassword(e.target.value)} autoComplete="new-password"/></label>}
               <button className="button button-primary" disabled={busy || !db}>{busy?"جارٍ التنفيذ…":passwordRecoveryMode?"حفظ كلمة المرور الجديدة":resetMode?"إرسال رابط الاستعادة":authMode==="login"?"تسجيل الدخول":"إنشاء حساب"}</button>
               {!resetMode && !passwordRecoveryMode && authMode === "login" && <button type="button" className="button button-outline" disabled={passkeyBusy || !db} onClick={()=>void signInWithPasskey()}>{passkeyBusy?"جارٍ التحقق…":"الدخول بالبصمة أو مفتاح المرور"}</button>}
               {passkeyMessage && <p className="form-message" role="status">{passkeyMessage}</p>}
@@ -576,6 +587,7 @@ export default function App() {
                 {!resetMode && authMode === "signup" && <label>الاسم الكامل<input required maxLength={100} value={fullName} onChange={e=>setFullName(e.target.value)} autoComplete="name"/></label>}
                 <label>البريد الإلكتروني<input type="email" required value={email} onChange={e=>setEmail(e.target.value)} autoComplete="email" placeholder="البريد الإلكتروني"/></label>
                 {(!resetMode || passwordRecoveryMode) && <label>{passwordRecoveryMode ? "كلمة المرور الجديدة" : "كلمة المرور"}<input type="password" minLength={authMode === "signup" || passwordRecoveryMode ? 12 : 6} required value={password} onChange={e=>setPassword(e.target.value)} autoComplete={authMode==="login" && !passwordRecoveryMode ? "current-password" : "new-password"} placeholder={passwordRecoveryMode ? "كلمة المرور الجديدة" : "كلمة المرور"}/></label>}
+                {passwordRecoveryMode && <label>تأكيد كلمة المرور الجديدة<input type="password" minLength={12} required value={confirmPassword} onChange={e=>setConfirmPassword(e.target.value)} autoComplete="new-password" placeholder="أعد كتابة كلمة المرور"/></label>}
                 <button className="button button-primary approved-login-submit" disabled={busy || !db}>{busy?"جارٍ التنفيذ…":passwordRecoveryMode?"حفظ كلمة المرور الجديدة":resetMode?"إرسال رابط الاستعادة":authMode==="login"?"دخول":"إنشاء حساب"}</button>
                 {!resetMode && !passwordRecoveryMode && authMode === "login" && <button type="button" className="button button-outline" disabled={passkeyBusy || !db} onClick={()=>void signInWithPasskey()}>{passkeyBusy?"جارٍ التحقق…":"الدخول بالبصمة أو مفتاح المرور"}</button>}
                 {passkeyMessage && <p className="form-message" role="status">{passkeyMessage}</p>}
