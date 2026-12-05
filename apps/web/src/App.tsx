@@ -417,7 +417,7 @@ export default function App() {
     setAuthMessage("");
     const normalizedEmail = email.trim().toLowerCase();
     if (!normalizedEmail) { setAuthMessage("أدخل بريدك الإلكتروني أولاً."); return; }
-    if (!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(normalizedEmail)) {
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(normalizedEmail)) {
       setAuthMessage("تحقق من كتابة البريد الإلكتروني بشكل صحيح.");
       return;
     }
