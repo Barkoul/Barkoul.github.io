@@ -260,12 +260,19 @@ export default function App() {
       // append access_token/type parameters to the hash, so hash === "#recovery"
       // alone is not reliable.
       if (hasRecoveryMarker()) {
-        setRecoveryMode(true);
-        setResetMode(false);
         setAuthMode("login");
-        setAuthMessage(data.session
-          ? "أنشئ كلمة مرور جديدة لحسابك."
-          : "رابط الاستعادة غير صالح أو انتهت صلاحيته. اطلب رابطاً جديداً.");
+        if (data.session) {
+          setRecoveryMode(true);
+          setResetMode(false);
+          setAuthMessage("أنشئ كلمة مرور جديدة لحسابك.");
+        } else {
+          // A URL marker alone is not proof of a valid recovery session.
+          // Expired/consumed links must return to the reset-request form.
+          setRecoveryMode(false);
+          setResetMode(true);
+          clearRecoveryMarker();
+          setAuthMessage("رابط الاستعادة غير صالح أو استُخدم سابقاً. اطلب رابطاً جديداً ثم افتحه مرة واحدة.");
+        }
       }
     }).catch(() => {
       if (alive) setAuthMessage("تعذر الاتصال بخدمة تسجيل الدخول. تحقق من الاتصال ثم أعد المحاولة.");
@@ -485,6 +492,11 @@ export default function App() {
 
   async function completePasswordReset() {
     if (!db) return;
+    if (!recoveryMode) {
+      setResetMode(true);
+      setAuthMessage("جلسة الاستعادة غير صالحة. اطلب رابطاً جديداً وافتحه مرة واحدة.");
+      return;
+    }
     if (!meetsBarkoulPasswordPolicy(password)) {
       setAuthMessage("كلمة المرور الجديدة يجب أن تكون 12 حرفاً على الأقل وتحتوي على حرف صغير وكبير ورقم ورمز.");
       return;
