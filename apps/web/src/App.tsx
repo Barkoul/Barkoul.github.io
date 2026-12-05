@@ -414,22 +414,27 @@ export default function App() {
   }
 
   async function sendPasswordReset() {
-    if (!db) { setAuthMessage("خدمة الحسابات غير متاحة حالياً."); return; }
-    setBusy(true);
     setAuthMessage("");
+    const normalizedEmail = email.trim().toLowerCase();
+    if (!normalizedEmail) { setAuthMessage("أدخل بريدك الإلكتروني أولاً."); return; }
+    if (!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(normalizedEmail)) {
+      setAuthMessage("تحقق من كتابة البريد الإلكتروني بشكل صحيح.");
+      return;
+    }
+    if (!db) { setAuthMessage("تعذر الاتصال بخدمة الحسابات. حدّث الصفحة ثم حاول مجدداً."); return; }
+    if (busy) return;
+    setBusy(true);
     try {
-      const { error } = await requestPasswordReset(db, email, window.location.origin + window.location.pathname);
+      const { error } = await requestPasswordReset(db, normalizedEmail, window.location.origin + window.location.pathname);
       if (error) throw error;
-      setAuthMessage("إذا كان البريد مسجلاً، فستصلك رسالة آمنة لإعادة تعيين كلمة المرور.");
+      setAuthMessage("تم قبول طلب الاستعادة. إذا كان البريد مسجلاً، فستصلك رسالة آمنة. تحقق من الوارد والرسائل غير المرغوب فيها، ولا تطلب رابطاً آخر الآن.");
     } catch (error) {
       const value = error as { code?: string; status?: number; message?: string };
       const code = String(value?.code ?? "").toLowerCase();
       const message = String(value?.message ?? "").toLowerCase();
-      setAuthMessage(error instanceof Error && error.message === "أدخل بريدك الإلكتروني أولاً."
-        ? error.message
-        : code.includes("rate_limit") || code.includes("too_many") || value?.status === 429 || message.includes("rate limit")
-          ? "خدمة البريد فرضت مهلة مؤقتة لإعادة الاستعادة. لن نكرر الإرسال تلقائياً؛ انتظر حتى تنتهي مهلة Supabase، واستخدم أحدث رسالة استعادة وصلتك فقط."
-          : mapAuthError(error));
+      setAuthMessage(code.includes("rate_limit") || code.includes("too_many") || value?.status === 429 || message.includes("rate limit")
+        ? "لم يُرسل الطلب بسبب مهلة مؤقتة من خدمة البريد. انتظر انتهاء المهلة؛ لن نكرر الإرسال تلقائياً."
+        : mapAuthError(error));
     } finally {
       setBusy(false);
     }
@@ -490,12 +495,12 @@ export default function App() {
         {!user ? (
           <section className="section split publish-account" id="publish-account">
             <div><p className="eyebrow">خطوة واحدة قبل النشر</p><h2>{passwordRecoveryMode ? "تعيين كلمة مرور جديدة" : resetMode ? "استعادة كلمة المرور" : authMode === "login" ? "مرحباً بعودتك" : "أنشئ حسابك"}</h2><p className="muted">سجّل الدخول أو أنشئ حساباً جديداً، ثم ستظهر لك استمارة نشر الشحنة هنا مباشرة.</p></div>
-            <form className="form-card" onSubmit={passwordRecoveryMode ? submitNewPassword : resetMode ? (e)=>{e.preventDefault();void sendPasswordReset();} : submitAuth}>
+            <form className="form-card" noValidate={resetMode && !passwordRecoveryMode} onSubmit={passwordRecoveryMode ? submitNewPassword : resetMode ? (e)=>{e.preventDefault();void sendPasswordReset();} : submitAuth}>
               {!resetMode && authMode === "signup" && <label>الاسم الكامل<input required maxLength={100} value={fullName} onChange={e=>setFullName(e.target.value)} autoComplete="name"/></label>}
               <label>البريد الإلكتروني<input type="email" required value={email} onChange={e=>setEmail(e.target.value)} autoComplete="email"/></label>
               {(!resetMode || passwordRecoveryMode) && <label>{passwordRecoveryMode ? "كلمة المرور الجديدة" : "كلمة المرور"}<input type="password" minLength={authMode === "signup" || passwordRecoveryMode ? 12 : 6} required value={password} onChange={e=>setPassword(e.target.value)} autoComplete={authMode==="login" && !passwordRecoveryMode ? "current-password" : "new-password"}/></label>}
               {passwordRecoveryMode && <label>تأكيد كلمة المرور الجديدة<input type="password" minLength={12} required value={confirmPassword} onChange={e=>setConfirmPassword(e.target.value)} autoComplete="new-password"/></label>}
-              <button className="button button-primary" disabled={busy}>{busy?"جارٍ التنفيذ…":passwordRecoveryMode?"حفظ كلمة المرور الجديدة":resetMode?"إرسال رابط الاستعادة":authMode==="login"?"تسجيل الدخول":"إنشاء حساب"}</button>
+              <button type="submit" className="button button-primary" disabled={busy}>{busy?(resetMode?"جارٍ إرسال رابط الاستعادة…":"جارٍ التنفيذ…"):passwordRecoveryMode?"حفظ كلمة المرور الجديدة":resetMode?"إرسال رابط الاستعادة":authMode==="login"?"تسجيل الدخول":"إنشاء حساب"}</button>
               {!resetMode && !passwordRecoveryMode && authMode === "login" && <button type="button" className="button button-outline" disabled={passkeyBusy || !db} onClick={()=>void signInWithPasskey()}>{passkeyBusy?"جارٍ التحقق…":"الدخول بالبصمة أو مفتاح المرور"}</button>}
               {passkeyMessage && <p className="form-message" role="status">{passkeyMessage}</p>}
               {!resetMode && !passwordRecoveryMode && authMode==="login" && <button type="button" className="text-button" onClick={()=>{setResetMode(true);setAuthMessage("");}}>نسيت كلمة المرور؟</button>}
@@ -583,12 +588,12 @@ export default function App() {
               <a className="button button-primary" href="?page=services">الدخول إلى الموقع</a>
             </div> : <>
               <div className="approved-login-heading"><span aria-hidden="true">♙</span><h1 id="entry-account-title">{passwordRecoveryMode ? "تعيين كلمة مرور جديدة" : resetMode ? "استعادة كلمة المرور" : authMode === "login" ? "تسجيل الدخول" : "إنشاء حساب جديد"}</h1></div>
-              <form className="approved-login-form" onSubmit={passwordRecoveryMode ? submitNewPassword : resetMode ? (e)=>{e.preventDefault();void sendPasswordReset();} : submitAuth}>
+              <form className="approved-login-form" noValidate={resetMode && !passwordRecoveryMode} onSubmit={passwordRecoveryMode ? submitNewPassword : resetMode ? (e)=>{e.preventDefault();void sendPasswordReset();} : submitAuth}>
                 {!resetMode && authMode === "signup" && <label>الاسم الكامل<input required maxLength={100} value={fullName} onChange={e=>setFullName(e.target.value)} autoComplete="name"/></label>}
                 <label>البريد الإلكتروني<input type="email" required value={email} onChange={e=>setEmail(e.target.value)} autoComplete="email" placeholder="البريد الإلكتروني"/></label>
                 {(!resetMode || passwordRecoveryMode) && <label>{passwordRecoveryMode ? "كلمة المرور الجديدة" : "كلمة المرور"}<input type="password" minLength={authMode === "signup" || passwordRecoveryMode ? 12 : 6} required value={password} onChange={e=>setPassword(e.target.value)} autoComplete={authMode==="login" && !passwordRecoveryMode ? "current-password" : "new-password"} placeholder={passwordRecoveryMode ? "كلمة المرور الجديدة" : "كلمة المرور"}/></label>}
                 {passwordRecoveryMode && <label>تأكيد كلمة المرور الجديدة<input type="password" minLength={12} required value={confirmPassword} onChange={e=>setConfirmPassword(e.target.value)} autoComplete="new-password" placeholder="أعد كتابة كلمة المرور"/></label>}
-                <button className="button button-primary approved-login-submit" disabled={busy}>{busy?"جارٍ التنفيذ…":passwordRecoveryMode?"حفظ كلمة المرور الجديدة":resetMode?"إرسال رابط الاستعادة":authMode==="login"?"دخول":"إنشاء حساب"}</button>
+                <button type="submit" className="button button-primary approved-login-submit" disabled={busy}>{busy?(resetMode?"جارٍ إرسال رابط الاستعادة…":"جارٍ التنفيذ…"):passwordRecoveryMode?"حفظ كلمة المرور الجديدة":resetMode?"إرسال رابط الاستعادة":authMode==="login"?"دخول":"إنشاء حساب"}</button>
                 {!resetMode && !passwordRecoveryMode && authMode === "login" && <button type="button" className="button button-outline" disabled={passkeyBusy || !db} onClick={()=>void signInWithPasskey()}>{passkeyBusy?"جارٍ التحقق…":"الدخول بالبصمة أو مفتاح المرور"}</button>}
                 {passkeyMessage && <p className="form-message" role="status">{passkeyMessage}</p>}
                 {!resetMode && !passwordRecoveryMode && authMode==="login" && <button type="button" className="approved-reset-button" onClick={()=>{setResetMode(true);setAuthMessage("");}}>نسيت كلمة المرور؟</button>}
