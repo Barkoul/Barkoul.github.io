@@ -7,7 +7,7 @@ type AuthErrorShape = {
 };
 
 const cooldownByEmail = new Map<string, number>();
-const DEFAULT_COOLDOWN_MS = 60_000;
+const DEFAULT_COOLDOWN_MS = 15 * 60_000;
 
 function normalizedEmail(email: string): string {
   return email.trim().toLowerCase();
