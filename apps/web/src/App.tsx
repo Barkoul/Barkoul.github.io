@@ -549,7 +549,7 @@ export default function App() {
       if (isAuthRateLimitError(error)) {
         const until = startAuthCooldown(email);
         setAuthCooldownUntil(until);
-        setAuthMessage("وصلنا إلى حد إرسال الرسائل المؤقت. انتظر دقيقة قبل طلب رابط جديد، واستخدم أحدث رسالة وصلتك فقط.");
+        setAuthMessage("خدمة Supabase فرضت مهلة مؤقتة على إرسال البريد. هذا الحد من مزوّد البريد وليس من Barkoul.ma؛ لا تكرر الطلب الآن، وانتظر حتى تسمح الخدمة بإرسال رسالة جديدة.");
       } else {
         setAuthMessage(authErrorMessage(error));
       }
