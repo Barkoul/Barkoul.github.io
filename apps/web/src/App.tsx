@@ -141,11 +141,6 @@ function MoroccoMark() {
 
 export default function App() {
   useEffect(() => { window.dispatchEvent(new Event("barkoul:app-ready")); }, []);
-  useEffect(() => {
-    if (resetCooldown <= 0) return;
-    const timer = window.setInterval(() => setResetCooldown((seconds) => Math.max(0, seconds - 1)), 1000);
-    return () => window.clearInterval(timer);
-  }, [resetCooldown > 0]);
   const db = getSupabase();
   const [cargos, setCargos] = useState<Cargo[]>([]);
   const [loading, setLoading] = useState(true);
@@ -167,6 +162,11 @@ export default function App() {
   const [passkeyStatus, setPasskeyStatus] = useState<"checking" | "registered" | "none" | "error">("checking");
   const [resetMode, setResetMode] = useState(false);
   const [resetCooldown, setResetCooldown] = useState(0);
+  useEffect(() => {
+    if (resetCooldown <= 0) return;
+    const timer = window.setInterval(() => setResetCooldown((seconds) => Math.max(0, seconds - 1)), 1000);
+    return () => window.clearInterval(timer);
+  }, [resetCooldown > 0]);
   const [passwordRecoveryMode, setPasswordRecoveryMode] = useState(false);
   const passwordRecoveryRef = useRef(false);
   const [draft, setDraft] = useState<CargoDraft>(initialDraft);
