@@ -440,7 +440,7 @@ export default function App() {
       const code = String(value?.code ?? "").toLowerCase();
       const message = String(value?.message ?? "").toLowerCase();
       const rateLimited = code.includes("rate_limit") || code.includes("too_many") || value?.status === 429 || message.includes("rate limit");
-      if (rateLimited) setResetCooldown(60);
+      if (rateLimited) setResetCooldown(10);
       setAuthMessage(rateLimited
         ? "خدمة البريد طلبت الانتظار. بدأ عدّ تنازلي لمدة 10 ثوانٍ قبل المحاولة التالية؛ وقد تتطلب الخدمة انتظاراً أطول."
         : mapAuthError(error));
