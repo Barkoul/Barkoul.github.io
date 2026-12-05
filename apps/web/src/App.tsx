@@ -495,10 +495,8 @@ export default function App() {
     }
     setBusy(true); setAuthMessage("");
     try {
-      if (await isPasswordBreached(password)) {
-        setAuthMessage("هذه الكلمة ظهرت في تسريبات معروفة. اختر كلمة مرور مختلفة تماماً.");
-        return;
-      }
+      // Do not gate password recovery on a third-party breach-check API.
+      // Supabase Auth validates and securely stores the new password below.
       const { error } = await db.auth.updateUser({ password });
       if (error) throw error;
       const { error: signOutError } = await db.auth.signOut();
