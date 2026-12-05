@@ -626,7 +626,7 @@ export default function App() {
               {passkeyMessage && <p className="form-message" role="status">{passkeyMessage}</p>}
               {!recoveryMode && !resetMode && authMode==="login" && <button type="button" className="text-button" onClick={()=>{setResetMode(true);setAuthMessage("");}}>نسيت كلمة المرور؟</button>}
               <button type="button" className="text-button" onClick={()=>{if(recoveryMode || resetMode){setRecoveryMode(false);setResetMode(false);setPassword("");setConfirmPassword("");setAuthMode("login");if(recoveryMode) clearRecoveryMarker();}else{setAuthMode(authMode==="login"?"signup":"login");}setAuthMessage("");}}>{recoveryMode?"العودة إلى تسجيل الدخول":resetMode?"العودة إلى الدخول":authMode==="login"?"ليس لديك حساب؟ أنشئ حساباً":"لديك حساب؟ سجل الدخول"}</button>
-              {resetMode && authCountdown > 0 && <p className="form-message" role="status" aria-live="polite">يمكنك إعادة المحاولة بعد <strong>{authCountdown}</strong> ثانية.</p>}
+              {resetMode && authCountdown > 0 && <p className="form-message recovery-countdown" role="status" aria-live="polite"><span>الوقت المتبقي قبل إعادة المحاولة</span> <strong className="recovery-countdown-time">{String(Math.floor(authCountdown / 60)).padStart(2, "0")}:{String(authCountdown % 60).padStart(2, "0")}</strong><span>دقيقة:ثانية — لا تحتاج إلى الضغط مجدداً الآن.</span></p>}
                 {authMessage && <p className="form-message" role="status">{authMessage}</p>}
             </form>
           </section>
