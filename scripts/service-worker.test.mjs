@@ -31,6 +31,9 @@ function bootWorker({ fetchImpl, initialEntries = {}, failCacheWrite = false }) 
     async put(request, response) {
       if (failCacheWrite) throw new Error("storage unavailable");
       entries.set(typeof request === "string" ? request : request.url, response.clone());
+    },
+    async delete(request) {
+      return entries.delete(typeof request === "string" ? request : request.url);
     }
   };
   const caches = {
@@ -84,6 +87,19 @@ describe("Barkoul service worker cache behavior", () => {
     const privateWorker = bootWorker({ fetchImpl: async () => privateHtml });
     await dispatchInstall(privateWorker);
     assert.equal(await privateWorker.caches.match(shell), undefined);
+  });
+
+  it("purges an older cached shell when a later response is private", async () => {
+    const shell = "https://barkoul.test/app/";
+    const worker = bootWorker({
+      fetchImpl: async () => basicResponse("<main>personalized</main>", {
+        "Content-Type": "text/html",
+        "Cache-Control": "private, no-store"
+      }),
+      initialEntries: { [shell]: "previous public shell" }
+    });
+    await dispatchInstall(worker);
+    assert.equal(await worker.caches.match(shell), undefined);
   });
 
   it("does not cache an HTML shell response that sets cookies or varies by request", async () => {
@@ -157,6 +173,20 @@ describe("Barkoul service worker cache behavior", () => {
     });
     const response = await dispatchFetch(worker, { method: "GET", url, mode: "cors" });
     assert.equal(await response.text(), "network response");
+  });
+
+  it("purges a previously cached public asset when it becomes private", async () => {
+    const url = "https://barkoul.test/app/assets/app.js";
+    const worker = bootWorker({
+      fetchImpl: async () => basicResponse("personalized bundle", {
+        "Content-Type": "text/javascript",
+        "Cache-Control": "private, no-store"
+      }),
+      initialEntries: { [url]: "previous public bundle" }
+    });
+    const response = await dispatchFetch(worker, { method: "GET", url, mode: "cors" });
+    assert.equal(await response.text(), "personalized bundle");
+    assert.equal(await worker.caches.match(url), undefined);
   });
 
   it("does not cache responses marked private or no-store", async () => {
