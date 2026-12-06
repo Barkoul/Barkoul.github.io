@@ -61,6 +61,9 @@ self.addEventListener("install", (event) => {
           const response = await fetch(shellUrl);
           if (isCacheableShellResponse(response)) {
             await cache.put(shellUrl, response.clone());
+          } else {
+            // A previously cached public shell may have become personalized.
+            await cache.delete(shellUrl);
           }
         } catch {
           // Installation can still succeed when the shell is temporarily offline.
@@ -102,13 +105,16 @@ self.addEventListener("fetch", (event) => {
 
   event.respondWith(
     fetch(request).then(async (response) => {
-      if (isCacheablePublicResponse(response, url)) {
-        try {
-          const cache = await caches.open(CACHE_NAME);
+      try {
+        const cache = await caches.open(CACHE_NAME);
+        if (isCacheablePublicResponse(response, url)) {
           await cache.put(request, response.clone());
-        } catch {
-          // Storage failures must not discard a successful network response.
+        } else {
+          // Purge a formerly public copy if the server now marks it private.
+          await cache.delete(request);
         }
+      } catch {
+        // Storage failures must not discard a successful network response.
       }
       return response;
     }).catch(async () => {
