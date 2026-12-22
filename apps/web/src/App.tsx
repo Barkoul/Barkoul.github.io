@@ -1,10 +1,14 @@
 import { useCallback, useEffect, useMemo, useState, type FormEvent } from "react";
 import { canPublishCargo, filterCargos, matchesGoodsCategory, normalizeCargoDraft, TRUCK_TYPES, BUS_TYPES, validateCargoDraft, type Cargo, type CargoDraft, type ProfileRole } from "@barkoul/domain";
 import { getCurrentProfileRole, getSupabase, listOpenCargos, publishCargo } from "@barkoul/data";
-import AdminRoom from "./AdminRoom";
+import AdminRoom from "./owner-console/OwnerConsole";
+import { vehiclePhotoFor } from "./vehiclePhotos";
 import Workspace from "./Workspace";
-import { isPasswordBreached, meetsBarkoulPasswordPolicy } from "./security/pwned-password";
+import { meetsBarkoulPasswordPolicy } from "./security/pwned-password";
 import { authErrorMessage, clearAuthCooldown, getAuthCooldownRemaining, isAuthRateLimitError, startAuthCooldown } from "./security/auth-guard";
+import { isPasskeyOriginConfigured } from "./security/passkey-origin";
+
+const PUBLIC_CONTACT_EMAIL = "contact.barkoul@gmail.com";
 
 const initialDraft: CargoDraft = {
   title: "", origin_city: "", destination_city: "", goods_type: "",
@@ -17,7 +21,7 @@ const initialDraft: CargoDraft = {
 const VEHICLE_GROUPS = [
   {
     key: "large", title: "شاحنات كبيرة", subtitle: "للحمولات الثقيلة والمسافات الطويلة",
-    image: "https://upload.wikimedia.org/wikipedia/commons/thumb/f/f1/Volvo_FH_%282024%29.jpg/960px-Volvo_FH_%282024%29.jpg",
+    image: "./vehicles/large-truck-960.webp",
     types: [
       { name: "شاحنة كبيرة", detail: "حمولات كبيرة • نقل بين المدن" },
       { name: "جرار ومقطورة", detail: "حمولات ثقيلة • مقطورة طويلة" },
@@ -30,8 +34,8 @@ const VEHICLE_GROUPS = [
     ]
   },
   {
-    key: "truck", title: "شاحنات", subtitle: "للنقل المتوسط والتوصيل داخل المدن",
-    image: "https://upload.wikimedia.org/wikipedia/commons/thumb/b/bb/2024_Isuzu_NPR-HD_Box_Truck_in_Mineral_White%2C_front_left%2C_2026-05-09.jpg/960px-2024_Isuzu_NPR-HD_Box_Truck_in_Mineral_White%2C_front_left%2C_2026-05-09.jpg",
+    key: "truck", title: "شاحنات صغيرة", subtitle: "للنقل المتوسط والتوصيل داخل المدن",
+    image: "./vehicles/small-truck-960.webp",
     types: [
       { name: "شاحنة متوسطة", detail: "حمولة متوسطة • توزيع جهوي" },
       { name: "شاحنة صغيرة", detail: "حمولات خفيفة • شوارع المدن" },
@@ -44,8 +48,8 @@ const VEHICLE_GROUPS = [
     ]
   },
   {
-    key: "bus", title: "الحافلات", subtitle: "حافلة لنقل الركاب بمختلف المسافات",
-    image: "https://upload.wikimedia.org/wikipedia/commons/6/67/Irizar_i6.jpg",
+    key: "bus", title: "حافلة", subtitle: "حافلة لنقل الركاب بمختلف المسافات",
+    image: "./vehicles/coach-bus-960.webp",
     types: [
       { name: "حافلة سياحية", detail: "رحلات سياحية • مقاعد مريحة" },
       { name: "حافلة بين المدن", detail: "خطوط طويلة • نقل بين المدن" },
@@ -57,33 +61,7 @@ const VEHICLE_GROUPS = [
   }
 ] as const;
 
-function vehiclePhoto(type: string): string {
-  const photos: Record<string, string> = {
-    "شاحنة كبيرة": "https://upload.wikimedia.org/wikipedia/commons/thumb/f/f1/Volvo_FH_%282024%29.jpg/960px-Volvo_FH_%282024%29.jpg",
-    "جرار ومقطورة": "https://upload.wikimedia.org/wikipedia/commons/thumb/5/5e/Volvo_FH_Gas_Powered_2023.jpg/960px-Volvo_FH_Gas_Powered_2023.jpg",
-    "شاحنة تبريد": "https://upload.wikimedia.org/wikipedia/commons/thumb/3/36/2023_Hino_S5_Day_Cab_Refrigerator_Box_Truck_in_White%2C_Front_Right%2C_07-13-2023.jpg/960px-2023_Hino_S5_Day_Cab_Refrigerator_Box_Truck_in_White%2C_Front_Right%2C_07-13-2023.jpg",
-    "شاحنة مسطحة": "https://upload.wikimedia.org/wikipedia/commons/thumb/4/40/International_MV_Flatbed_Truck_Roseville_2025.jpg/960px-International_MV_Flatbed_Truck_Roseville_2025.jpg",
-    "شاحنة مغطاة": "https://upload.wikimedia.org/wikipedia/commons/thumb/e/e7/DAF_XB%2C_IAA_2024%2C_Hanover_%28P1190880%29.jpg/960px-DAF_XB%2C_IAA_2024%2C_Hanover_%28P1190880%29.jpg",
-    "شاحنة بصندوق مغلق": "https://upload.wikimedia.org/wikipedia/commons/thumb/b/bb/2024_Isuzu_NPR-HD_Box_Truck_in_Mineral_White%2C_front_left%2C_2026-05-09.jpg/960px-2024_Isuzu_NPR-HD_Box_Truck_in_Mineral_White%2C_front_left%2C_2026-05-09.jpg",
-    "شاحنة قلاب": "https://upload.wikimedia.org/wikipedia/commons/thumb/4/46/FAW_Tiger_V_4x2_dump_truck.jpg/960px-FAW_Tiger_V_4x2_dump_truck.jpg",
-    "شاحنة صهريج": "https://upload.wikimedia.org/wikipedia/commons/thumb/4/4d/Tanker_truck_washing_Martinkyl%C3%A4ntie_in_April_2024.jpg/960px-Tanker_truck_washing_Martinkyl%C3%A4ntie_in_April_2024.jpg",
-    "شاحنة متوسطة": "https://upload.wikimedia.org/wikipedia/commons/thumb/e/e7/DAF_XB%2C_IAA_2024%2C_Hanover_%28P1190880%29.jpg/960px-DAF_XB%2C_IAA_2024%2C_Hanover_%28P1190880%29.jpg",
-    "شاحنة صغيرة": "https://upload.wikimedia.org/wikipedia/commons/thumb/b/bb/2024_Isuzu_NPR-HD_Box_Truck_in_Mineral_White%2C_front_left%2C_2026-05-09.jpg/960px-2024_Isuzu_NPR-HD_Box_Truck_in_Mineral_White%2C_front_left%2C_2026-05-09.jpg",
-    "شاحنة صغيرة بصندوق مغلق": "https://upload.wikimedia.org/wikipedia/commons/thumb/b/bb/2024_Isuzu_NPR-HD_Box_Truck_in_Mineral_White%2C_front_left%2C_2026-05-09.jpg/960px-2024_Isuzu_NPR-HD_Box_Truck_in_Mineral_White%2C_front_left%2C_2026-05-09.jpg",
-    "شاحنة صغيرة سطحة": "https://upload.wikimedia.org/wikipedia/commons/thumb/4/40/International_MV_Flatbed_Truck_Roseville_2025.jpg/960px-International_MV_Flatbed_Truck_Roseville_2025.jpg",
-    "شاحنة صغيرة مغطاة": "https://upload.wikimedia.org/wikipedia/commons/thumb/b/bb/2024_Isuzu_NPR-HD_Box_Truck_in_Mineral_White%2C_front_left%2C_2026-05-09.jpg/960px-2024_Isuzu_NPR-HD_Box_Truck_in_Mineral_White%2C_front_left%2C_2026-05-09.jpg",
-    "شاحنة صغيرة مبردة": "https://upload.wikimedia.org/wikipedia/commons/thumb/3/36/2023_Hino_S5_Day_Cab_Refrigerator_Box_Truck_in_White%2C_Front_Right%2C_07-13-2023.jpg/960px-2023_Hino_S5_Day_Cab_Refrigerator_Box_Truck_in_White%2C_Front_Right%2C_07-13-2023.jpg",
-    "بيك أب": "https://upload.wikimedia.org/wikipedia/commons/thumb/8/8e/Moscow%2C_Hyundai_PorterII%2C_July_2025_02.jpg/960px-Moscow%2C_Hyundai_PorterII%2C_July_2025_02.jpg",
-    "شاحنة صغيرة قلاب": "https://upload.wikimedia.org/wikipedia/commons/thumb/4/46/FAW_Tiger_V_4x2_dump_truck.jpg/960px-FAW_Tiger_V_4x2_dump_truck.jpg",
-    "حافلة سياحية": "https://upload.wikimedia.org/wikipedia/commons/6/67/Irizar_i6.jpg",
-    "حافلة بين المدن": "https://upload.wikimedia.org/wikipedia/commons/6/67/Irizar_i6.jpg",
-    "حافلة النقل الحضري": "https://commons.wikimedia.org/wiki/Special:FilePath/Superbus_Golden_Dragon_electric_city_bus.jpg?width=960",
-    "حافلة مدرسية": "https://commons.wikimedia.org/wiki/Special:FilePath/Hyundai_County_New_Breeze_2025.jpg?width=960",
-    "حافلة نقل العمال": "https://commons.wikimedia.org/wiki/Special:FilePath/Hyundai_HD50s_GT_Class_2_Modern_Mini_Bus_2025.jpg?width=960",
-    "حافلة صغيرة (ميني باص)": "https://commons.wikimedia.org/wiki/Special:FilePath/Hyundai_H350_Solati_2025.jpg?width=960"
-  };
-  return photos[type] || (type.includes("حافلة") ? photos["حافلة سياحية"] : photos["شاحنة كبيرة"]);
-}
+
 
 function categoryArtwork(kind: "cans" | "plastic" | "paper" | "appliances" | "tractor" | "excavator" | "bricks" | "gravel" | "pipes" | "boxes" | "special" | "generator" | "frozen" | "cement" | "smallTruck" | "bus") {
   const drawings: Record<typeof kind, string> = {
@@ -130,6 +108,12 @@ const todayLocal = () => {
   return [now.getFullYear(), String(now.getMonth()+1).padStart(2,"0"), String(now.getDate()).padStart(2,"0")].join("-");
 };
 
+
+
+function passkeyOriginNotice(): string {
+  return "الدخول بالبصمة متوقف مؤقتاً على هذا النطاق لتجنب خطأ WebAuthn. استخدم البريد وكلمة المرور؛ سيُعاد تفعيله بعد تثبيت النطاق النهائي وضبطه في Supabase.";
+}
+
 function passkeyErrorMessage(error: unknown): string {
   const e = error as { code?: string; error_code?: string; message?: string; name?: string };
   const code = String(e?.code ?? e?.error_code ?? "").toLowerCase();
@@ -166,18 +150,31 @@ function BrandTruck() {
   </svg>;
 }
 
-function MoroccoMark() {
-  return <img
-    className="morocco-mark"
-    src="https://upload.wikimedia.org/wikipedia/commons/d/d1/Morocco_full_map.svg"
-    alt="خريطة المغرب كاملة"
-    loading="eager"
-    decoding="async"
-    fetchPriority="high"
-  />;
+
+function SocialLinks({ shareUrl, shareText, className = "social-links" }: { shareUrl: string; shareText: string; className?: string }) {
+  const items = [
+    { name: "WhatsApp", href: `https://wa.me/?text=${encodeURIComponent(shareText + " " + shareUrl)}`, mark: "☎", color: "#25D366" },
+    { name: "Facebook", href: `https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(shareUrl)}`, mark: "f", color: "#1877F2" },
+    { name: "Instagram", href: "https://www.instagram.com/", mark: "◎", color: "#D62976" },
+    { name: "LinkedIn", href: `https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(shareUrl)}`, mark: "in", color: "#0A66C2" },
+    { name: "Telegram", href: `https://t.me/share/url?url=${encodeURIComponent(shareUrl)}&text=${encodeURIComponent(shareText)}`, mark: "➤", color: "#229ED9" },
+    { name: "X", href: `https://twitter.com/intent/tweet?url=${encodeURIComponent(shareUrl)}&text=${encodeURIComponent(shareText)}`, mark: "𝕏", color: "#111827" },
+    { name: "Messenger", href: "https://www.messenger.com/", mark: "ϟ", color: "#0866FF" },
+    { name: "TikTok", href: "https://www.tiktok.com/", mark: "♪", color: "#111827" },
+    { name: "Snapchat", href: "https://www.snapchat.com/", mark: "👻", color: "#111827" },
+    { name: "YouTube", href: "https://www.youtube.com/", mark: "▶", color: "#FF0033" }
+  ];
+  return <nav className={className} aria-label="روابط التواصل ومشاركة رابط التسجيل">
+    {items.map(item => <a key={item.name} href={item.href} target="_blank" rel="noopener noreferrer" aria-label={item.name} title={item.name} style={{ color: item.color }}>
+      <span aria-hidden="true">{item.mark}</span>
+    </a>)}
+  </nav>;
 }
 
 export default function App() {
+  // Always share the public entry page, not a temporary preview or an internal route.
+  const shareUrl = `${window.location.origin}${window.location.pathname}?join=1#entry-account`;
+  const shareText = "اكتشف منصة Barkoul.ma لربط أصحاب البضائع بسائقي الشاحنات";
   useEffect(() => { window.dispatchEvent(new Event("barkoul:app-ready")); }, []);
   const db = getSupabase();
   const [cargos, setCargos] = useState<Cargo[]>([]);
@@ -192,7 +189,8 @@ export default function App() {
   const [email, setEmail] = useState("");
   const [fullName, setFullName] = useState("");
   const [password, setPassword] = useState("");
-  const [authMode, setAuthMode] = useState<"login"|"signup">("login");
+  const [authMode, setAuthMode] = useState<"login"|"signup">(() => new URLSearchParams(window.location.search).get("join") === "1" ? "signup" : "login");
+  const [selectedAccountType, setSelectedAccountType] = useState<"driver"|"customer"|null>(null);
   const [authMessage, setAuthMessage] = useState("");
   const [authCooldownUntil, setAuthCooldownUntil] = useState(0);
   const [authCountdown, setAuthCountdown] = useState(0);
@@ -220,13 +218,16 @@ export default function App() {
   const [origin, setOrigin] = useState("");
   const [destination, setDestination] = useState("");
   const [truck, setTruck] = useState("");
-  const [selectedVehicleCategory, setSelectedVehicleCategory] = useState<string | null>(null);
-  const [adminRoute, setAdminRoute] = useState(() => window.location.hash === "#admin");
+  const [selectedVehicleCategory, setSelectedVehicleCategory] = useState<string | null>(() => {
+    const requested = new URLSearchParams(window.location.search).get("vehicle");
+    return VEHICLE_GROUPS.some(group => group.key === requested) ? requested : null;
+  });
+  const [adminRoute, setAdminRoute] = useState(() => window.location.hash === "#owner-console");
   const publishRoute = new URLSearchParams(window.location.search).get("page") === "publish";
   const servicesRoute = new URLSearchParams(window.location.search).get("page") === "services";
 
   useEffect(() => {
-    const syncRoute = () => setAdminRoute(window.location.hash === "#admin");
+    const syncRoute = () => setAdminRoute(window.location.hash === "#owner-console");
     window.addEventListener("hashchange", syncRoute);
     return () => window.removeEventListener("hashchange", syncRoute);
   }, []);
@@ -290,10 +291,9 @@ export default function App() {
         setAuthMode("login");
         setAuthMessage("أنشئ كلمة مرور جديدة لحسابك.");
       }
-      // Clear any previous account's role before rendering the next auth state.
-      setProfileRole(null);
-      setProfileError("");
-      setProfileLoading(Boolean(session?.user));
+      // Keep the verified role when Supabase refreshes tokens for the same user.
+      // Clearing it on TOKEN_REFRESHED leaves the admin gate waiting forever because
+      // the role-loading effect is keyed to the user ID, which has not changed.
       setUser(session?.user ? {id:session.user.id} : null);
     });
     refresh();
@@ -368,7 +368,10 @@ export default function App() {
 
   async function submitAuth(event: FormEvent) {
     event.preventDefault();
-    if (!db) return;
+    if (!db) {
+      setAuthMessage("خدمة تسجيل الدخول غير متصلة بهذه النسخة حالياً. لم يتم إرسال بياناتك؛ حدّث الصفحة أو استخدم رابط الموقع الأصلي.");
+      return;
+    }
     const cooldownMs = getAuthCooldownRemaining(email);
     if (cooldownMs > 0) {
       setAuthCooldownUntil(Date.now() + cooldownMs);
@@ -380,24 +383,16 @@ export default function App() {
     try {
       if (authMode === "signup") {
         if (!meetsBarkoulPasswordPolicy(password)) {
-          setAuthMessage("كلمة المرور يجب أن تكون 12 حرفاً على الأقل وتحتوي على حرف صغير وكبير ورقم ورمز.");
+          setAuthMessage("كلمة المرور يجب أن تتكون من 8 أحرف على الأقل.");
           return;
         }
-        let breached = false;
-        try {
-          breached = await isPasswordBreached(password);
-        } catch {
-          setAuthMessage("تعذر التحقق من كلمة المرور حالياً. تحقق من اتصال الإنترنت وحاول مجدداً؛ لم نرسل كلمة المرور إلى الخدمة.");
-          return;
-        }
-        if (breached) {
-          setAuthMessage("هذه كلمة المرور ظهرت في تسريبات معروفة. اختر كلمة مرور مختلفة تماماً.");
-          return;
-        }
+        // Do not make account creation depend on an external password-check service.
+        // Require only eight characters; Supabase remains responsible
+        // for accepting or rejecting the credentials.
       }
       const result = authMode === "login"
         ? await db.auth.signInWithPassword({ email: email.trim(), password })
-        : await db.auth.signUp({ email: email.trim(), password, options: { data: { full_name: fullName.trim() } } });
+        : await db.auth.signUp({ email: email.trim(), password, options: { data: { full_name: fullName.trim(), requested_account_type: selectedAccountType ?? "customer" } } });
       if (result.error) throw result.error;
       clearAuthCooldown(email);
       setAuthCooldownUntil(0);
@@ -412,15 +407,15 @@ export default function App() {
         } catch {
           // A confirmed session is sufficient to enter the public services area.
         }
-        window.location.assign(role === "admin" ? "./#admin" : role === "owner" ? "?page=publish#publish" : "?page=services");
+        window.location.assign(authenticatedUser.id === "a3b23013-76e3-4132-9983-c30230b859b0" ? "./#owner-console" : "?page=services#workspace");
         return;
       }
-      setAuthMessage("تم إنشاء الحساب. تحقق من بريدك الإلكتروني لإكمال التسجيل والدخول.");
+      setAuthMessage("تم إنشاء الحساب بنجاح، لكن لم يبدأ الدخول بعد. افتح رسالة تأكيد البريد الإلكتروني لإكمال التسجيل. إذا لم تجدها، تحقق من الرسائل غير المرغوب فيها.");
     } catch (error) {
       if (isAuthRateLimitError(error)) {
         const until = startAuthCooldown(email);
         setAuthCooldownUntil(until);
-        setAuthMessage("وصلت خدمة الحسابات إلى حد المحاولات المؤقت. أوقفنا إعادة المحاولة لمدة دقيقة لتجنب تمديد المهلة.");
+        setAuthMessage("وصلت خدمة الحسابات إلى حد المحاولات المؤقت. أوقفنا التكرار محلياً لمدة 30 ثانية فقط؛ وقد يستمر تقييد مزود البريد مدة أطول.");
       } else {
         setAuthMessage(authErrorMessage(error));
       }
@@ -447,6 +442,7 @@ export default function App() {
   }, [user?.id, refreshPasskeyStatus]);
 
   async function signInWithPasskey() {
+    if (!isPasskeyOriginConfigured()) { setPasskeyMessage(passkeyOriginNotice()); return; }
     if (!db) { setPasskeyMessage("هذه معاينة للواجهة فقط. لم تُربط بعد بخدمة حسابات اختبارية؛ لذلك لا يعمل الدخول بالبصمة أو بكلمة المرور هنا. لم يتم الاتصال بقاعدة بيانات الإنتاج حفاظاً على بياناتك. سيتم تفعيل تسجيل الدخول بعد تجهيز مشروع اختبار منفصل وآمن."); return; }
     if (!window.isSecureContext || !("credentials" in navigator) || !("PublicKeyCredential" in window)) {
       setPasskeyMessage("هذا المتصفح لا يدعم مفاتيح المرور هنا. افتح الموقع عبر HTTPS في متصفح حديث.");
@@ -472,13 +468,14 @@ export default function App() {
       }
       // Passkey sign-in always lands on the services hub. Publishing remains
       // available there through the existing role-aware publish entry point.
-      window.location.assign(adminRoute ? "./#admin" : "?page=services");
+      window.location.assign(authenticatedUser.id === "a3b23013-76e3-4132-9983-c30230b859b0" ? "./#owner-console" : "?page=services#workspace");
     } catch (error) {
       setPasskeyMessage(passkeyErrorMessage(error));
     } finally { setPasskeyBusy(false); }
   }
 
   async function registerPasskey() {
+    if (!isPasskeyOriginConfigured()) { setPasskeyMessage(passkeyOriginNotice()); return; }
     if (!db || !user) { setPasskeyMessage("سجّل الدخول أولاً قبل إضافة مفتاح المرور."); return; }
     if (passkeyStatus === "registered") { setPasskeyMessage("مفتاح المرور مسجّل بالفعل لهذا الحساب. يمكنك استخدام زر الدخول بالبصمة."); return; }
     if (!window.isSecureContext || !("credentials" in navigator) || !("PublicKeyCredential" in window)) {
@@ -504,7 +501,7 @@ export default function App() {
       return;
     }
     if (!meetsBarkoulPasswordPolicy(password)) {
-      setAuthMessage("كلمة المرور الجديدة يجب أن تكون 12 حرفاً على الأقل وتحتوي على حرف صغير وكبير ورقم ورمز.");
+      setAuthMessage("كلمة المرور الجديدة يجب أن تتكون من 8 أحرف على الأقل.");
       return;
     }
     if (password !== confirmPassword) {
@@ -555,7 +552,7 @@ export default function App() {
       if (isAuthRateLimitError(error)) {
         const until = startAuthCooldown(email);
         setAuthCooldownUntil(until);
-        setAuthMessage("تجاوزت طلبات الاستعادة الحد الذي تسمح به خدمة البريد حالياً. لن يُرسل رابط جديد الآن؛ لا تكرر المحاولة. إذا وصلتك رسالة استعادة سابقة، استخدم أحدث رسالة فقط. قد يستمر التقييد أكثر من 15 دقيقة.");
+        setAuthMessage("تجاوزت طلبات الاستعادة الحد الذي تسمح به خدمة البريد حالياً. أوقفنا التكرار محلياً لمدة 30 ثانية فقط؛ وقد يستمر تقييد مزود البريد مدة أطول. استخدم أحدث رسالة وصلتك فقط.");
       } else {
         setAuthMessage(authErrorMessage(error));
       }
@@ -620,12 +617,13 @@ export default function App() {
             <form className="form-card" onSubmit={recoveryMode ? (e)=>{e.preventDefault();void completePasswordReset();} : resetMode ? (e)=>{e.preventDefault();void sendPasswordReset();} : submitAuth}>
               {!resetMode && authMode === "signup" && <label>الاسم الكامل<input required maxLength={100} value={fullName} onChange={e=>setFullName(e.target.value)} autoComplete="name"/></label>}
               {!recoveryMode && <label>البريد الإلكتروني<input type="email" required value={email} onChange={e=>setEmail(e.target.value)} autoComplete="email"/></label>}
-              {recoveryMode ? <><label>كلمة المرور الجديدة<input type="password" minLength={12} required value={password} onChange={e=>setPassword(e.target.value)} autoComplete="new-password"/></label><label>تأكيد كلمة المرور الجديدة<input type="password" minLength={12} required value={confirmPassword} onChange={e=>setConfirmPassword(e.target.value)} autoComplete="new-password"/></label></> : !resetMode && <label>كلمة المرور<input type="password" minLength={authMode === "signup" ? 12 : 6} required value={password} onChange={e=>setPassword(e.target.value)} autoComplete={authMode==="login"?"current-password":"new-password"}/></label>}
-              <button className="button button-primary" disabled={busy || !db || getAuthCooldownRemaining(email) > 0}>{busy?"جارٍ التنفيذ…":getAuthCooldownRemaining(email) > 0?"انتظر انتهاء المهلة":recoveryMode?"حفظ كلمة المرور الجديدة":resetMode?"إرسال رابط الاستعادة":authMode==="login"?"تسجيل الدخول":"إنشاء حساب"}</button>
-              {!recoveryMode && !resetMode && authMode === "login" && <button type="button" className="button button-outline" disabled={passkeyBusy || !db} onClick={()=>void signInWithPasskey()}>{passkeyBusy?"جارٍ التحقق…":"الدخول بالبصمة أو مفتاح المرور"}</button>}
-              {!resetMode && !recoveryMode && passkeyMessage && <p className="form-message" role="status">{passkeyMessage}</p>}
+              {recoveryMode ? <><label>كلمة المرور الجديدة<input type="password" minLength={8} required value={password} onChange={e=>setPassword(e.target.value)} autoComplete="new-password"/></label><label>تأكيد كلمة المرور الجديدة<input type="password" minLength={8} required value={confirmPassword} onChange={e=>setConfirmPassword(e.target.value)} autoComplete="new-password"/></label></> : !resetMode && <label>كلمة المرور<input type="password" minLength={authMode === "signup" ? 8 : 6} required value={password} onChange={e=>setPassword(e.target.value)} autoComplete={authMode==="login"?"current-password":"new-password"}/></label>}
+              <button className="button button-primary" disabled={busy || getAuthCooldownRemaining(email) > 0}>{busy?"جارٍ التنفيذ…":getAuthCooldownRemaining(email) > 0?"انتظر انتهاء المهلة":recoveryMode?"حفظ كلمة المرور الجديدة":resetMode?"إرسال رابط الاستعادة":authMode==="login"?"تسجيل الدخول":"إنشاء حساب"}</button>
+              {!recoveryMode && !resetMode && authMode === "login" && isPasskeyOriginConfigured() && <button type="button" className="button button-outline" disabled={passkeyBusy || !db} onClick={()=>void signInWithPasskey()}>{passkeyBusy?"جارٍ التحقق…":"الدخول بالبصمة أو مفتاح المرور"}</button>}
+              {!recoveryMode && !resetMode && authMode === "login" && !isPasskeyOriginConfigured() && <p className="form-message" role="status">{passkeyOriginNotice()}</p>}
+              {!resetMode && !recoveryMode && authMode === "login" && passkeyMessage && <p className="form-message" role="status">{passkeyMessage}</p>}
               {!recoveryMode && !resetMode && authMode==="login" && <button type="button" className="text-button" onClick={()=>{setResetMode(true);setAuthMessage("");setPasskeyMessage("");}}>نسيت كلمة المرور؟</button>}
-              <button type="button" className="text-button" onClick={()=>{if(recoveryMode || resetMode){setRecoveryMode(false);setResetMode(false);setPassword("");setConfirmPassword("");setAuthMode("login");if(recoveryMode) clearRecoveryMarker();}else{setAuthMode(authMode==="login"?"signup":"login");}setAuthMessage("");}}>{recoveryMode?"العودة إلى تسجيل الدخول":resetMode?"العودة إلى الدخول":authMode==="login"?"ليس لديك حساب؟ أنشئ حساباً":"لديك حساب؟ سجل الدخول"}</button>
+              <button type="button" className="text-button" onClick={()=>{if(recoveryMode || resetMode){setRecoveryMode(false);setResetMode(false);setPassword("");setConfirmPassword("");setAuthMode("login");if(recoveryMode) clearRecoveryMarker();}else{setAuthMode(authMode==="login"?"signup":"login");}setAuthMessage("");setPasskeyMessage("");}}>{recoveryMode?"العودة إلى تسجيل الدخول":resetMode?"العودة إلى الدخول":authMode==="login"?"ليس لديك حساب؟ أنشئ حساباً":"لديك حساب؟ سجل الدخول"}</button>
               {resetMode && authCountdown > 0 && <p className="form-message recovery-countdown" role="status" aria-live="polite"><span>الوقت المتبقي قبل إعادة المحاولة</span> <strong className="recovery-countdown-time">{String(Math.floor(authCountdown / 60)).padStart(2, "0")}:{String(authCountdown % 60).padStart(2, "0")}</strong><span>دقيقة:ثانية — لا تحتاج إلى الضغط مجدداً الآن.</span></p>}
                 {authMessage && <p className="form-message" role="status">{authMessage}</p>}
             </form>
@@ -676,24 +674,26 @@ export default function App() {
       <header className="topbar home-topbar entry-topbar approved-entry-topbar">
         <a className="brand home-brand" href="./" aria-label="Barkoul.ma الصفحة الرئيسية"><BrandTruck/><span className="brand-word">Barkoul<span>.ma</span></span></a>
         <strong className="entry-country">ربط أصحاب البضائع بسائقي الشاحنات</strong>
-        <nav aria-label="روابط التواصل" className="entry-social-nav">
-          <a href="https://wa.me/" aria-label="واتساب">◉</a><a href="https://facebook.com/" aria-label="فيسبوك">f</a><a href="https://youtube.com/" aria-label="يوتيوب">▶</a><a href="https://linkedin.com/" aria-label="in LinkedIn لينكدإن">in</a><a href="https://x.com/" aria-label="X">𝕏</a>
-        </nav>
+        <a className="public-contact-button" href={user ? "?page=services#workspace" : "#entry-account"}>التواصل بين الأطراف</a>
+        <SocialLinks shareUrl={shareUrl} shareText={shareText} className="entry-social-nav" />
       </header>
       <main className="approved-entry-main">
         <section className="approved-entry-hero" aria-labelledby="entry-title">
           <div className="approved-entry-visual">
-            <div className="approved-entry-map">
-              <div className="approved-map-art">
-                <MoroccoMark/>
-              </div>
-              <span>خريطة المغرب كاملة</span>
-            </div>
-            <div className="approved-entry-vehicles">
-              <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/f/f1/Volvo_FH_%282024%29.jpg/960px-Volvo_FH_%282024%29.jpg" alt="شاحنات كبيرة فولفو للنقل الثقيل" fetchPriority="high" onError={(event)=>{event.currentTarget.onerror=null;event.currentTarget.style.display="none";}}/>
-              <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/b/bb/2024_Isuzu_NPR-HD_Box_Truck_in_Mineral_White%2C_front_left%2C_2026-05-09.jpg/960px-2024_Isuzu_NPR-HD_Box_Truck_in_Mineral_White%2C_front_left%2C_2026-05-09.jpg" alt="شاحنة صغيرة إيسوزو NPR-HD" fetchPriority="high"/>
-              <img src="https://upload.wikimedia.org/wikipedia/commons/6/67/Irizar_i6.jpg" alt="حافلة Irizar Volvo لنقل الركاب" fetchPriority="high"/>
-            </div>
+            <nav className="approved-entry-vehicles" aria-label="اختر فئة المركبة">
+              <a className="approved-entry-vehicle-card" href="?page=services&vehicle=large#vehicle-categories" aria-label="اختيار الشاحنات الكبيرة">
+                <img src="./vehicles/large-truck-960.webp" srcSet="./vehicles/large-truck-480.webp 480w, ./vehicles/large-truck-960.webp 960w, ./vehicles/large-truck-1440.webp 1440w" sizes="(max-width: 600px) 33vw, (max-width: 1000px) 45vw, 30vw" alt="شاحنة كبيرة فولفو للنقل الثقيل" fetchPriority="high" onError={(event)=>{event.currentTarget.onerror=null;event.currentTarget.style.display="none";}}/>
+                <strong>شاحنات كبيرة</strong><small>للنقل الثقيل</small>
+              </a>
+              <a className="approved-entry-vehicle-card" href="?page=services&vehicle=truck#vehicle-categories" aria-label="اختيار الشاحنات الصغيرة">
+                <img src="./vehicles/small-truck-960.webp" srcSet="./vehicles/small-truck-480.webp 480w, ./vehicles/small-truck-960.webp 960w, ./vehicles/small-truck-1440.webp 1440w" sizes="(max-width: 600px) 33vw, (max-width: 1000px) 45vw, 30vw" alt="شاحنة صغيرة إيسوزو NPR-HD" fetchPriority="high"/>
+                <strong>شاحنات صغيرة</strong><small>للنقل داخل المدن</small>
+              </a>
+              <a className="approved-entry-vehicle-card" href="?page=services&vehicle=bus#vehicle-categories" aria-label="اختيار الحافلات">
+                <img src="./vehicles/coach-bus-960.webp" srcSet="./vehicles/coach-bus-480.webp 480w, ./vehicles/coach-bus-960.webp 960w, ./vehicles/coach-bus-1440.webp 1440w" sizes="(max-width: 600px) 33vw, (max-width: 1000px) 45vw, 30vw" alt="حافلة Irizar Volvo لنقل الركاب" fetchPriority="high"/>
+                <strong>حافلة</strong><small>لنقل الركاب</small>
+              </a>
+            </nav>
             <div className="approved-entry-brand">
               <BrandTruck/><strong>Barkoul<span>.ma</span></strong>
               <b>ربط أصحاب البضائع بسائقي الشاحنات</b>
@@ -704,31 +704,41 @@ export default function App() {
               <p className="eyebrow">مرحباً بعودتك</p><h2 id="entry-account-title">أنت مسجل الدخول بالفعل</h2>
               {passkeyStatus === "checking" && <p className="form-message" role="status">جارٍ التحقق من مفاتيح المرور المسجّلة…</p>}
               {passkeyStatus === "registered" && <><p className="form-message" role="status">مفتاح المرور مسجّل لهذا الحساب. لاختبار البصمة، سجّل الخروج أولاً ثم اختر «الدخول بالبصمة أو مفتاح المرور».</p><button type="button" className="button button-outline" disabled={passkeyBusy || !db} onClick={async()=>{setPasskeyBusy(true);setPasskeyMessage("");try{const {error}=await db!.auth.signOut();if(error)throw error;setUser(null);setPasskeyStatus("none");setAuthMode("login");setPasskeyMessage("تم تسجيل الخروج. اختر الآن «الدخول بالبصمة أو مفتاح المرور» لإعادة الدخول.");}catch{setPasskeyMessage("تعذر تسجيل الخروج بأمان. حدّث الصفحة وحاول مجدداً.");}finally{setPasskeyBusy(false);}}}>{passkeyBusy?"جارٍ التنفيذ…":"تسجيل الخروج ثم اختبار الدخول بالبصمة"}</button></>}
-              {passkeyStatus === "none" && <button type="button" className="button button-outline" disabled={passkeyBusy || !db} onClick={()=>void registerPasskey()}>{passkeyBusy?"جارٍ التسجيل…":"تفعيل الدخول بالبصمة على هذا الجهاز"}</button>}
-              {passkeyStatus === "error" && <div><p className="form-message" role="status">تعذر التحقق من المفاتيح المسجّلة. لم نحذف أو نغيّر أي مفتاح.</p><button type="button" className="button button-outline" onClick={()=>void refreshPasskeyStatus()}>إعادة التحقق</button></div>}
-              {passkeyMessage && <p className="form-message" role="status">{passkeyMessage}</p>}
-              <a className="button button-primary" href="?page=services">الدخول إلى الموقع</a>
+              {isPasskeyOriginConfigured() && passkeyStatus === "none" && <button type="button" className="button button-outline" disabled={passkeyBusy || !db} onClick={()=>void registerPasskey()}>{passkeyBusy?"جارٍ التسجيل…":"تفعيل الدخول بالبصمة على هذا الجهاز"}</button>}
+              {isPasskeyOriginConfigured() && passkeyStatus === "error" && <div><p className="form-message" role="status">تعذر التحقق من المفاتيح المسجّلة. لم نحذف أو نغيّر أي مفتاح.</p><button type="button" className="button button-outline" onClick={()=>void refreshPasskeyStatus()}>إعادة التحقق</button></div>}
+              {authMode === "login" && passkeyMessage && <p className="form-message" role="status">{passkeyMessage}</p>}
+              <a className="button button-primary" href={user?.id === "a3b23013-76e3-4132-9983-c30230b859b0" ? "./#owner-console" : "?page=services#workspace"}>{user?.id === "a3b23013-76e3-4132-9983-c30230b859b0" ? "العودة إلى غرفة المدير" : "الدخول إلى الموقع"}</a>
             </div> : <>
               <div className="approved-login-heading"><span aria-hidden="true">♙</span><h1 id="entry-account-title">{recoveryMode ? "تعيين كلمة مرور جديدة" : resetMode ? "استعادة كلمة المرور" : authMode === "login" ? "تسجيل الدخول" : "إنشاء حساب جديد"}</h1></div>
+              {!recoveryMode && !resetMode && authMode === "signup" && <div className="account-type-picker" role="group" aria-label="نوع الحساب">
+                <h2>قبل المتابعة، اختر نوع حسابك</h2>
+                <div className="account-type-options">
+                  <button type="button" className={selectedAccountType==="driver"?"account-type-option selected":"account-type-option"} aria-pressed={selectedAccountType==="driver"} onClick={()=>{setSelectedAccountType("driver");setAuthMode("signup");setAuthMessage("");}}><img className="account-type-image account-type-truck" src={vehiclePhotoFor("شاحنة صغيرة")} alt="" aria-hidden="true" loading="lazy"/><strong>أنا سائق</strong><small>أستقبل طلبات نقل الشحنات</small></button>
+                  <button type="button" className={selectedAccountType==="customer"?"account-type-option selected":"account-type-option"} aria-pressed={selectedAccountType==="customer"} onClick={()=>{setSelectedAccountType("customer");setAuthMode("signup");setAuthMessage("");}}><img className="account-type-image account-type-box" src={categoryArtwork("boxes")} alt="" aria-hidden="true" loading="lazy"/><strong>أنا صاحب بضاعة</strong><small>أطلب خدمة النقل وأتابع شحنتي</small></button>
+                  
+                </div>
+                {!selectedAccountType && <p className="account-type-hint">اختر نوع الحساب للمتابعة.</p>}
+              </div>}
               <form className="approved-login-form" onSubmit={recoveryMode ? (e)=>{e.preventDefault();void completePasswordReset();} : resetMode ? (e)=>{e.preventDefault();void sendPasswordReset();} : submitAuth}>
                 {!resetMode && authMode === "signup" && <label>الاسم الكامل<input required maxLength={100} value={fullName} onChange={e=>setFullName(e.target.value)} autoComplete="name"/></label>}
                 {!recoveryMode && <label>البريد الإلكتروني<input type="email" required value={email} onChange={e=>setEmail(e.target.value)} autoComplete="email" placeholder="البريد الإلكتروني"/></label>}
-                {recoveryMode ? <><label>كلمة المرور الجديدة<input type="password" minLength={12} required value={password} onChange={e=>setPassword(e.target.value)} autoComplete="new-password" placeholder="كلمة المرور الجديدة"/></label><label>تأكيد كلمة المرور الجديدة<input type="password" minLength={12} required value={confirmPassword} onChange={e=>setConfirmPassword(e.target.value)} autoComplete="new-password" placeholder="أعد كتابة كلمة المرور"/></label></> : !resetMode && <label>كلمة المرور<input type="password" minLength={6} required value={password} onChange={e=>setPassword(e.target.value)} autoComplete={authMode==="login"?"current-password":"new-password"} placeholder="كلمة المرور"/></label>}
-                <button className="button button-primary approved-login-submit" disabled={busy || !db || (resetMode && getAuthCooldownRemaining(email) > 0)}>{busy?"جارٍ التنفيذ…":recoveryMode?"حفظ كلمة المرور الجديدة":resetMode && getAuthCooldownRemaining(email) > 0?"الإرسال متوقف مؤقتاً":resetMode?"إرسال رابط الاستعادة":authMode==="login"?"دخول":"إنشاء حساب"}</button>
-                {!recoveryMode && !resetMode && authMode === "login" && <button type="button" className="button button-outline" disabled={passkeyBusy || !db} onClick={()=>void signInWithPasskey()}>{passkeyBusy?"جارٍ التحقق…":"الدخول بالبصمة أو مفتاح المرور"}</button>}
+                {recoveryMode ? <><label>كلمة المرور الجديدة<input type="password" minLength={8} required value={password} onChange={e=>setPassword(e.target.value)} autoComplete="new-password" placeholder="كلمة المرور الجديدة"/></label><label>تأكيد كلمة المرور الجديدة<input type="password" minLength={8} required value={confirmPassword} onChange={e=>setConfirmPassword(e.target.value)} autoComplete="new-password" placeholder="أعد كتابة كلمة المرور"/></label></> : !resetMode && <label>كلمة المرور<input type="password" minLength={authMode==="signup"?8:6} required value={password} onChange={e=>setPassword(e.target.value)} autoComplete={authMode==="login"?"current-password":"new-password"} placeholder="كلمة المرور"/></label>}
+                <button className="button button-primary approved-login-submit" disabled={busy || (!recoveryMode && !resetMode && authMode === "signup" && !selectedAccountType) || (resetMode && getAuthCooldownRemaining(email) > 0)}>{busy?"جارٍ التنفيذ…":recoveryMode?"حفظ كلمة المرور الجديدة":resetMode && getAuthCooldownRemaining(email) > 0?"الإرسال متوقف مؤقتاً":resetMode?"إرسال رابط الاستعادة":authMode==="login"?"دخول":"إنشاء حساب"}</button>
+                {!recoveryMode && !resetMode && authMode === "login" && isPasskeyOriginConfigured() && <button type="button" className="button button-outline" disabled={passkeyBusy || !db} onClick={()=>void signInWithPasskey()}>{passkeyBusy?"جارٍ التحقق…":"الدخول بالبصمة أو مفتاح المرور"}</button>}
+                {!recoveryMode && !resetMode && authMode === "login" && !isPasskeyOriginConfigured() && <p className="form-message" role="status">{passkeyOriginNotice()}</p>}
                 {passkeyMessage && <p className="form-message" role="status">{passkeyMessage}</p>}
                 {!recoveryMode && !resetMode && authMode==="login" && <button type="button" className="approved-reset-button" onClick={()=>{setResetMode(true);setAuthMessage("");}}>نسيت كلمة المرور؟</button>}
                 <button type="button" className="text-button" onClick={()=>{if(recoveryMode || resetMode){if(recoveryMode) clearRecoveryMarker();setRecoveryMode(false);setResetMode(false);setPassword("");setConfirmPassword("");setAuthMode("login");}else{setAuthMode(authMode==="login"?"signup":"login");}setAuthMessage("");}}>{recoveryMode?"العودة إلى تسجيل الدخول":resetMode?"العودة إلى الدخول":authMode==="login"?"ليس لديك حساب؟ أنشئ حساباً":"لديك حساب؟ سجل الدخول"}</button>
                 {resetMode && authCountdown > 0 && <p className="form-message" role="status" aria-live="polite">يمكنك إعادة المحاولة بعد <strong>{String(Math.floor(authCountdown / 60)).padStart(2, "0")}:{String(authCountdown % 60).padStart(2, "0")}</strong> دقيقة:ثانية.</p>}
                 {authMessage && <p className="form-message" role="status">{authMessage}</p>}
               </form>
-              <div className="approved-login-social"><span>أو تابعنا على وسائل التواصل الاجتماعي</span><div className="social-links"><a href="https://wa.me/" aria-label="واتساب">◉</a><a href="https://facebook.com/" aria-label="فيسبوك">f</a><a href="https://youtube.com/" aria-label="يوتيوب">▶</a><a href="https://linkedin.com/" aria-label="in LinkedIn لينكدإن">in</a><a href="https://x.com/" aria-label="X">𝕏</a></div></div>
+              <div className="approved-login-social"><span>أو تابعنا على وسائل التواصل الاجتماعي</span><SocialLinks shareUrl={shareUrl} shareText={shareText} /></div>
             </>}
           </section>
         </section>
         <a className="approved-guest-entry" href="?page=services">تصفح خدمات الموقع كزائر <span>←</span></a>
       </main>
-      <footer className="approved-entry-footer"><span>♧ دعم فني ومساعدة</span><span>✓ أمان وموثوقية</span><span>♧ سهولة في الاستخدام</span><span>▣ نقل سريع ومضمون</span><strong>Barkoul.ma — نقل آمن، تجارتك في أمان</strong><small className="approved-map-attribution">مصدر خريطة المغرب: <a href="https://commons.wikimedia.org/wiki/File:Morocco_full_map.svg" target="_blank" rel="noreferrer">Vegeta228</a>  · <a href="https://commons.wikimedia.org/wiki/File:Moscow,_Hyundai_PorterII,_July_2025_02.jpg" target="_blank" rel="noreferrer">Hyundai Porter II (2025)</a> · <a href="https://commons.wikimedia.org/wiki/File:2024_Isuzu_NPR-HD_Box_Truck_in_Mineral_White,_front_left,_2026-05-09.jpg" target="_blank" rel="noreferrer">Isuzu NPR-HD 2024 — Wikimedia Commons</a>   · <a href="https://commons.wikimedia.org/wiki/File:Irizar_i6.jpg" target="_blank" rel="noreferrer">Irizar i6 con chasis Volvo — Jaime Collado Roldán (CC BY-SA 3.0)</a> · <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noreferrer">CC BY-SA 4.0</a></small></footer>
+      <footer className="approved-entry-footer"><span>♧ دعم فني ومساعدة</span><span>✓ أمان وموثوقية</span><span>♧ سهولة في الاستخدام</span><span>▣ نقل سريع ومضمون</span><strong>Barkoul.ma — نقل آمن، تجارتك في أمان</strong></footer>
     </div>;
   }
 
@@ -770,12 +780,29 @@ export default function App() {
   return <div className="app-shell">
     <header className="topbar home-topbar services-topbar approved-services-topbar">
       <a className="brand home-brand" href="./" aria-label="Barkoul.ma الصفحة الرئيسية"><BrandTruck/><span className="brand-word">Barkoul<span>.ma</span></span></a>
-      <nav aria-label="التنقل"><a className="home-nav-link" href="./">الرئيسية</a><a className="home-nav-link" href="#search">أبحث عن شحنة</a><a className="account-entry" href={user ? "?page=publish#publish" : "?page=publish#publish-account"}>أنشر شحنة</a><a className="home-nav-link" href="#categories">أنواع المركبات</a><a className="home-nav-link" href="#footer">الدعم والمساعدة</a><a className="account-entry" href="#admin">غرفة المدير</a></nav>
+      <nav aria-label="التنقل"><a className="home-nav-link" href="./">الرئيسية</a><a className="home-nav-link" href="#search">أبحث عن شحنة</a><a className="account-entry" href={user ? "?page=publish#publish" : "?page=publish#publish-account"}>أنشر شحنة</a><a className="home-nav-link" href="#categories">أنواع المركبات</a><a className="public-contact-button" href={user ? "#workspace" : "./#entry-account"}>التواصل بين الأطراف</a><a className="home-nav-link" href="#footer">الدعم والمساعدة</a></nav>
     </header>
     <main>
       <section className="approved-services-hero">
         <div className="approved-services-hero-copy"><p className="home-kicker">منصتكم للنقل والشحن في المغرب</p><h1>Barkoul.ma</h1><h2>ربط أصحاب البضائع بسائقي الشاحنات</h2><div className="hero-actions"><a className="button button-primary" href={user ? "?page=publish#publish" : "?page=publish#publish-account"}>أنشر شحنة</a><a className="button button-light" href="#search">أبحث عن شحنة</a></div></div>
-        <div className="approved-services-hero-photo approved-hero-vehicle-showcase"><figure className="approved-hero-vehicle-card"><img src="https://upload.wikimedia.org/wikipedia/commons/thumb/f/f1/Volvo_FH_%282024%29.jpg/960px-Volvo_FH_%282024%29.jpg" alt="شاحنة فولفو كبيرة للنقل الثقيل" fetchPriority="high" decoding="async" onError={event=>{event.currentTarget.onerror=null;event.currentTarget.src=categoryArtwork("smallTruck");}}/><figcaption>شاحنات كبيرة</figcaption></figure><figure className="approved-hero-vehicle-card"><img src="https://upload.wikimedia.org/wikipedia/commons/thumb/b/bb/2024_Isuzu_NPR-HD_Box_Truck_in_Mineral_White%2C_front_left%2C_2026-05-09.jpg/960px-2024_Isuzu_NPR-HD_Box_Truck_in_Mineral_White%2C_front_left%2C_2026-05-09.jpg" alt="شاحنة إيسوزو NPR-HD حديثة" fetchPriority="high" decoding="async" onError={event=>{event.currentTarget.onerror=null;event.currentTarget.src=categoryArtwork("smallTruck");}}/><figcaption>شاحنات صغيرة</figcaption></figure><figure className="approved-hero-vehicle-card"><img src="https://upload.wikimedia.org/wikipedia/commons/6/67/Irizar_i6.jpg" alt="حافلة Irizar i6 على هيكل Volvo" fetchPriority="high" decoding="async" onError={event=>{event.currentTarget.onerror=null;event.currentTarget.src=categoryArtwork("bus");}}/><figcaption>الحافلات</figcaption></figure></div>
+        <div className="approved-services-hero-photo approved-hero-vehicle-showcase"><figure className="approved-hero-vehicle-card"><img src="./vehicles/large-truck-960.webp" srcSet="./vehicles/large-truck-480.webp 480w, ./vehicles/large-truck-960.webp 960w, ./vehicles/large-truck-1440.webp 1440w" sizes="(max-width: 600px) 33vw, (max-width: 1000px) 45vw, 30vw" alt="شاحنة فولفو كبيرة للنقل الثقيل" fetchPriority="high" decoding="async" onError={event=>{event.currentTarget.onerror=null;event.currentTarget.src=categoryArtwork("smallTruck");}}/><figcaption>شاحنات كبيرة</figcaption></figure><figure className="approved-hero-vehicle-card"><img src="./vehicles/small-truck-960.webp" srcSet="./vehicles/small-truck-480.webp 480w, ./vehicles/small-truck-960.webp 960w, ./vehicles/small-truck-1440.webp 1440w" sizes="(max-width: 600px) 33vw, (max-width: 1000px) 45vw, 30vw" alt="شاحنة إيسوزو NPR-HD حديثة" fetchPriority="high" decoding="async" onError={event=>{event.currentTarget.onerror=null;event.currentTarget.src=categoryArtwork("smallTruck");}}/><figcaption>شاحنات صغيرة</figcaption></figure><figure className="approved-hero-vehicle-card"><img src="./vehicles/coach-bus-960.webp" srcSet="./vehicles/coach-bus-480.webp 480w, ./vehicles/coach-bus-960.webp 960w, ./vehicles/coach-bus-1440.webp 1440w" sizes="(max-width: 600px) 33vw, (max-width: 1000px) 45vw, 30vw" alt="حافلة Irizar i6 على هيكل Volvo" fetchPriority="high" decoding="async" onError={event=>{event.currentTarget.onerror=null;event.currentTarget.src=categoryArtwork("bus");}}/><figcaption>الحافلات</figcaption></figure></div>
+      </section>
+      <section className="barkoul-transport-banner" aria-labelledby="barkoul-transport-title">
+        <div className="barkoul-transport-copy">
+          <p className="eyebrow">تغطية النقل والرحلات عبر المغرب</p>
+          <h2 id="barkoul-transport-title">خدمات النقل في جميع أنحاء المغرب</h2>
+          <p>منصة واحدة تجمع أصحاب البضائع بالسائقين، وتسهّل العثور على فرص النقل بين المدن المغربية.</p>
+          <div className="barkoul-transport-actions">
+            <a className="button button-primary" href={user ? "?page=publish#publish" : "?page=publish#publish-account"}>أنا صاحب بضائع</a>
+            <a className="button button-light" href="#available-cargos">أنا سائق — اكتشف الشحنات</a>
+          </div>
+          <a className="barkoul-public-email" href="mailto:contact.barkoul@gmail.com">contact.barkoul@gmail.com</a>
+        </div>
+        <div className="barkoul-transport-vehicles" aria-label="وسائل النقل المتاحة">
+          <figure><img src="./vehicles/large-truck-960.webp" alt="شاحنة كبيرة للنقل بين المدن" loading="eager" decoding="async"/><figcaption>الشاحنات الكبيرة</figcaption></figure>
+          <figure><img src="./vehicles/small-truck-960.webp" alt="شاحنة صغيرة للتوزيع والنقل" loading="eager" decoding="async"/><figcaption>الشاحنات الصغيرة</figcaption></figure>
+          <figure><img src="./vehicles/coach-bus-960.webp" alt="حافلة للنقل" loading="eager" decoding="async"/><figcaption>الحافلات</figcaption></figure>
+        </div>
       </section>
       <section className="approved-search-panel" id="search"><div className="approved-search-actions"><a className="button button-primary" href={user ? "?page=publish#publish" : "?page=publish#publish-account"}>أنشر شحنة</a><a className="button button-light" href="#available-cargos">أبحث عن شحنة</a></div><div className="filters"><label>من مدينة<input value={origin} onChange={e=>setOrigin(e.target.value)} placeholder="مثلاً الدار البيضاء"/></label><label>إلى مدينة<input value={destination} onChange={e=>setDestination(e.target.value)} placeholder="مثلاً مراكش"/></label><label>نوع المركبة<select value={truck} onChange={e=>setTruck(e.target.value)}><option value="">جميع الأنواع</option>{TRUCK_TYPES.map(t=><option key={t}>{t}</option>)}<optgroup label="الحافلات">{BUS_TYPES.map(t=><option key={t}>{t}</option>)}</optgroup></select></label><button className="button button-primary" onClick={()=>document.getElementById("available-cargos")?.scrollIntoView({behavior:"smooth"})}>بحث الآن</button></div></section>
       <section className="approved-categories" id="categories" aria-label="جميع أنواع الشحنات"><div className="category-heading"><p className="eyebrow">كل أنواع النقل</p><h2>جميع أنواع الشحنات والبضائع</h2><p>اختر السلعة لعرض الشحنات المطابقة، أو استخدم «شحنات أخرى» إذا لم تجد نوع بضاعتك.</p></div><div className="approved-category-grid">{cargoCategories.map(([name])=><a key={name} href="#available-cargos" onClick={()=>setSelectedGoods(name)}><img src={categoryImages[name] || categoryImages["بضائع متنوعة"]} alt={name} loading="lazy" decoding="async" onError={(event)=>{event.currentTarget.onerror=null;event.currentTarget.src=categoryImages["بضائع متنوعة"];}}/><strong>{name}</strong></a>)}</div><div className="approved-other-note"><strong>شحنات أخرى</strong><span>لم تجد السلعة؟ يمكنك كتابة اسمها وإضافة صورتها عند نشر الشحنة.</span><a href={user ? "?page=publish#publish" : "?page=publish#publish-account"}>أضف شحنة أخرى</a></div></section>
@@ -791,7 +818,7 @@ export default function App() {
               <div><p className="eyebrow">اختيار حسب حاجتك</p><h3>{group.title}</h3><p>{group.subtitle}</p><strong>{group.types.length} أنواع متاحة</strong></div>
             </div>
             <div className="vehicle-subtype-heading"><div><h3>اختر النوع المناسب</h3><p>اضغط على الصورة أو الاسم لتحديد المركبة</p></div></div>
-            <div className="vehicle-subtype-grid vehicle-icon-grid">{group.types.map(vehicle=><button type="button" className={truck===vehicle.name?"vehicle-subtype-card vehicle-icon-card selected":"vehicle-subtype-card vehicle-icon-card"} key={vehicle.name} onClick={()=>{setTruck(vehicle.name);document.getElementById("search")?.scrollIntoView({behavior:"smooth"});}}><span className="vehicle-type-picture"><img src={vehiclePhoto(vehicle.name)} alt={`صورة ${vehicle.name}`} title={vehicle.name} loading="lazy" decoding="async" onError={event=>{event.currentTarget.onerror=null;event.currentTarget.src=group.image;}}/></span><span><strong>{vehicle.name}</strong><small>{vehicle.detail}</small></span>{truck===vehicle.name&&<b className="vehicle-picked-mark">✓ تم الاختيار</b>}</button>)}</div>
+            <div className="vehicle-subtype-grid vehicle-icon-grid">{group.types.map(vehicle=><button type="button" className={truck===vehicle.name?"vehicle-subtype-card vehicle-icon-card selected":"vehicle-subtype-card vehicle-icon-card"} key={vehicle.name} onClick={()=>{setTruck(vehicle.name);document.getElementById("search")?.scrollIntoView({behavior:"smooth"});}}><span className="vehicle-type-picture"><img src={vehiclePhotoFor(vehicle.name)} alt={`صورة ${vehicle.name}`} title={vehicle.name} loading="lazy" decoding="async" onError={event=>{event.currentTarget.onerror=null;event.currentTarget.src=group.image;}}/></span><span><strong>{vehicle.name}</strong><small>{vehicle.detail}</small></span>{truck===vehicle.name&&<b className="vehicle-picked-mark">✓ تم الاختيار</b>}</button>)}</div>
           </div>})() : <div className="vehicle-empty-state"><span>🚚</span><h3>اختر فئة المركبة</h3><p>ستظهر هنا صورة المركبة وأنواعها لتختار ما يناسب بضاعتك.</p></div>}
         </div>
       </section>
@@ -804,7 +831,7 @@ export default function App() {
       </section>
       {user && (profileRole === "owner" || profileRole === "driver") && <Workspace key={user.id} userId={user.id} role={profileRole} openCargos={cargos}/>}
     </main>
-    <footer className="reference-footer" id="footer"><div className="social-links" aria-label="روابط التواصل"><a href="https://wa.me/" aria-label="واتساب">◉</a><a href="https://facebook.com/" aria-label="فيسبوك">f</a><a href="https://youtube.com/" aria-label="يوتيوب">▶</a><a href="https://linkedin.com/" aria-label="in LinkedIn لينكدإن">in</a><a href="https://x.com/" aria-label="X">𝕏</a></div><small className="vehicle-photo-credits">صور المركبات: <a href="https://commons.wikimedia.org/wiki/File:Volvo_FH_(2024).jpg" target="_blank" rel="noreferrer">Volvo Trucks / Lars Ardarve</a> · <a href="https://commons.wikimedia.org/wiki/File:Volvo_FH_Gas_Powered_2023.jpg" target="_blank" rel="noreferrer">Volvo Trucks DE</a> · <a href="https://commons.wikimedia.org/wiki/File:2023_Hino_S5_Day_Cab_Refrigerator_Box_Truck_in_White,_Front_Right,_07-13-2023.jpg" target="_blank" rel="noreferrer">Elise240SX</a> · <a href="https://commons.wikimedia.org/wiki/File:DAF_XB,_IAA_2024,_Hanover_(P1190880).jpg" target="_blank" rel="noreferrer">Matti Blume</a> · <a href="https://commons.wikimedia.org/wiki/File:FAW_Tiger_V_4x2_dump_truck.jpg" target="_blank" rel="noreferrer">Jamshid Nurkulov</a> · <a href="https://commons.wikimedia.org/wiki/File:Tanker-truck.jpeg" target="_blank" rel="noreferrer">Grandmaster Huon</a> · <a href="https://commons.wikimedia.org/wiki/File:Newer_Prevost_H3-45_coach_bus_at_Mercyhurst_University.jpg" target="_blank" rel="noreferrer">Baron Maddock</a> · <a href="https://commons.wikimedia.org/wiki/File:Hyundai_HD50s_GT_Class_2_Modern_Mini_Bus_2025.jpg" target="_blank" rel="noreferrer">Captainmorlypogi1959</a> · <a href="https://commons.wikimedia.org/wiki/File:Mercedes-Benz_Sprinter_City_65_minibus_of_EMT_Málaga_01.jpg" target="_blank" rel="noreferrer">Daniel Capilla</a> · <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noreferrer">CC BY-SA 4.0</a> / <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noreferrer">CC BY 4.0</a> / CC0.</small><strong>Barkoul.ma — نقل آمن، تجارتك في أمان</strong><p className="footer-contact"><span>فريق Barkoul.ma</span> · البريد الرسمي: <a href="mailto:contact.barkoul@gmail.com">contact.barkoul@gmail.com</a></p></footer>
+    <footer className="reference-footer" id="footer"><SocialLinks shareUrl={shareUrl} shareText={shareText} /><small className="vehicle-photo-credits">صور المركبات: <a href="https://commons.wikimedia.org/wiki/File:Volvo_FH_(2024).jpg" target="_blank" rel="noreferrer">Volvo Trucks / Lars Ardarve</a> · <a href="https://commons.wikimedia.org/wiki/File:Volvo_FH_Gas_Powered_2023.jpg" target="_blank" rel="noreferrer">Volvo Trucks DE</a> · <a href="https://commons.wikimedia.org/wiki/File:2023_Hino_S5_Day_Cab_Refrigerator_Box_Truck_in_White,_Front_Right,_07-13-2023.jpg" target="_blank" rel="noreferrer">Elise240SX</a> · <a href="https://commons.wikimedia.org/wiki/File:DAF_XB,_IAA_2024,_Hanover_(P1190880).jpg" target="_blank" rel="noreferrer">Matti Blume</a> · <a href="https://commons.wikimedia.org/wiki/File:FAW_Tiger_V_4x2_dump_truck.jpg" target="_blank" rel="noreferrer">Jamshid Nurkulov</a> · <a href="https://commons.wikimedia.org/wiki/File:Tanker-truck.jpeg" target="_blank" rel="noreferrer">Grandmaster Huon</a> · <a href="https://commons.wikimedia.org/wiki/File:Newer_Prevost_H3-45_coach_bus_at_Mercyhurst_University.jpg" target="_blank" rel="noreferrer">Baron Maddock</a> · <a href="https://commons.wikimedia.org/wiki/File:Hyundai_HD50s_GT_Class_2_Modern_Mini_Bus_2025.jpg" target="_blank" rel="noreferrer">Captainmorlypogi1959</a> · <a href="https://commons.wikimedia.org/wiki/File:Mercedes-Benz_Sprinter_City_65_minibus_of_EMT_Málaga_01.jpg" target="_blank" rel="noreferrer">Daniel Capilla</a> · <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noreferrer">CC BY-SA 4.0</a> / <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noreferrer">CC BY 4.0</a> / CC0.</small><strong>Barkoul.ma — نقل آمن، تجارتك في أمان</strong><p className="footer-contact"><span>فريق Barkoul.ma</span> · البريد الرسمي: <a href={`mailto:${PUBLIC_CONTACT_EMAIL}`}>{PUBLIC_CONTACT_EMAIL}</a></p></footer>
   </div>;
 
 }
