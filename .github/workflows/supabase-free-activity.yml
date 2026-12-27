@@ -16,7 +16,7 @@ jobs:
       - name: Send a real read-only query to Supabase
         env:
           SUPABASE_URL: https://ptgoviwthscwmefcfmqx.supabase.co
-          SUPABASE_ANON_KEY: sb_publishable_nyihg1mruuMGMaHBSCuigg_lQ0ofmpW
+          SUPABASE_ANON_KEY: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InB0Z292aXd0aHNjd21lZmNmbXF4Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTYxOTk4OTUsImV4cCI6MjExMTc3NTg5NX0.XOHN4xhYtRKlNwmtoMPg33Hfdnp4kDyyzGXh4qezFuE
         run: |
           set -euo pipefail
           curl --fail --silent --show-error \
