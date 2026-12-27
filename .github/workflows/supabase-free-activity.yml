@@ -1,0 +1,28 @@
+name: Supabase free activity check
+
+on:
+  schedule:
+    - cron: "0 6,12,18 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  database-read:
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - name: Send a real read-only query to Supabase
+        env:
+          SUPABASE_URL: https://ptgoviwthscwmefcfmqx.supabase.co
+          SUPABASE_ANON_KEY: sb_publishable_nyihg1mruuMGMaHBSCuigg_lQ0ofmpW
+        run: |
+          set -euo pipefail
+          curl --fail --silent --show-error \
+            "$SUPABASE_URL/rest/v1/profiles?select=id&limit=1" \
+            -H "apikey: $SUPABASE_ANON_KEY" \
+            -H "Authorization: Bearer $SUPABASE_ANON_KEY" \
+            -H "Accept: application/json"
+          echo
+          echo "Supabase read-only database request completed."
