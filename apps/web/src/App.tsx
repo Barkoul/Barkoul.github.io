@@ -420,7 +420,7 @@ export default function App() {
       if (isAuthRateLimitError(error)) {
         const until = startAuthCooldown(email);
         setAuthCooldownUntil(until);
-        setAuthMessage("وصلت خدمة الحسابات إلى حد المحاولات المؤقت. أوقفنا إعادة المحاولة لمدة دقيقة لتجنب تمديد المهلة.");
+        setAuthMessage("وصلت خدمة الحسابات إلى حد المحاولات المؤقت. أوقفنا إعادة المحاولة لمدة 15 دقيقة لتجنب تمديد المهلة.");
       } else {
         setAuthMessage(authErrorMessage(error));
       }
