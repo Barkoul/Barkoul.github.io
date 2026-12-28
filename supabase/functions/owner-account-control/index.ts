@@ -4,11 +4,25 @@ import { createClient } from "npm:@supabase/supabase-js@2";
 const OWNER_ID = "a3b23013-76e3-4132-9983-c30230b859b0";
 const allowedOrigins = new Set([
   "https://hadanizakaria08-svg.github.io",
+  "https://barkoul.github.io",
+  "https://barkoul.ma",
+  "https://www.barkoul.ma",
   "capacitor://localhost",
   "http://localhost",
 ]);
+const isAllowedOrigin = (origin: string): boolean => {
+  if (allowedOrigins.has(origin)) return true;
+  try {
+    const parsed = new URL(origin);
+    return parsed.protocol === "https:" &&
+      (parsed.hostname === "barkoul-ma-3ik.pages.dev" || parsed.hostname === "barkoul-ma-6xl.pages.dev") &&
+      parsed.origin === origin;
+  } catch {
+    return false;
+  }
+};
 const corsHeaders = (origin: string | null): HeadersInit => ({
-  ...(origin && allowedOrigins.has(origin) ? { "Access-Control-Allow-Origin": origin, "Vary": "Origin" } : {}),
+  ...(origin && isAllowedOrigin(origin) ? { "Access-Control-Allow-Origin": origin, "Vary": "Origin" } : {}),
   "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
   "Access-Control-Allow-Methods": "POST, OPTIONS",
   "Content-Type": "application/json",
@@ -18,7 +32,7 @@ const reply = (status: number, body: Record<string, unknown>, origin: string | n
 
 Deno.serve(async (req: Request) => {
   const origin = req.headers.get("Origin");
-  if (origin && !allowedOrigins.has(origin)) return new Response("Origin not allowed", { status: 403 });
+  if (origin && !isAllowedOrigin(origin)) return new Response("Origin not allowed", { status: 403 });
   if (req.method === "OPTIONS") return new Response("ok", { headers: corsHeaders(origin) });
   if (req.method !== "POST") return reply(405, { error: "Method not allowed" }, origin);
   const authHeader = req.headers.get("Authorization") ?? "";
@@ -42,7 +56,7 @@ Deno.serve(async (req: Request) => {
   if (body.action === "list") {
     const { data, error } = await admin.from("profiles")
       .select("id,full_name,phone,role,created_at")
-      .in("role", ["user", "driver", "owner"])
+      .eq("role", "driver")
       .order("created_at", { ascending: false }).limit(200);
     if (error) return reply(500, { error: "تعذر تحميل الحسابات." }, origin);
     return reply(200, { accounts: data ?? [] }, origin);
@@ -55,7 +69,7 @@ Deno.serve(async (req: Request) => {
   const { data: target, error: targetError } = await admin.from("profiles")
     .select("id,role").eq("id", body.userId).maybeSingle();
   if (targetError || !target) return reply(404, { error: "الحساب غير موجود في ملفات المنصة." }, origin);
-  if (!["user", "driver", "owner"].includes(target.role)) return reply(403, { error: "حذف حسابات الإدارة محمي." }, origin);
+  if (target.role !== "driver") return reply(403, { error: "يسمح بحذف حسابات السائقين فقط." }, origin);
 
   const { data: adminMembership, error: adminMembershipError } = await admin
     .from("admin_users").select("user_id").eq("user_id", body.userId).limit(1);
